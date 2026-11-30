@@ -20,7 +20,7 @@ export function AccountProfileForm({
   image: string | null;
   name: string;
   phone: string | null;
-  role?: Extract<UserRole, "customer" | "agent">;
+  role?: Extract<UserRole, "customer" | "agent" | "admin">;
 }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
@@ -184,14 +184,14 @@ export function AccountProfileForm({
               />
             ) : (
               <span aria-hidden="true">
-                {name.trim().slice(0, 1).toUpperCase() || (role === "agent" ? "A" : "C")}
+                {name.trim().slice(0, 1).toUpperCase() || (role === "agent" ? "A" : role === "admin" ? "A" : "C")}
               </span>
             )}
           </span>
           <div>
-            <p className="eyebrow">{role === "agent" ? "Agent account" : "Account details"}</p>
+            <p className="eyebrow">{role === "admin" ? "Administrator account" : role === "agent" ? "Agent account" : "Account details"}</p>
             <h1 id="customer-profile-title">Your profile</h1>
-            <p>{role === "agent" ? "Keep your contact details up to date." : "Keep your contact details current for a seamless visit."}</p>
+            <p>{role === "customer" ? "Keep your contact details current for a seamless visit." : "Keep your contact details up to date."}</p>
           </div>
         </div>
 

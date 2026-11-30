@@ -13,13 +13,13 @@ type AccountProfileResult =
   | { success: true }
   | { success: false; message: string };
 
-type ProfileRole = "customer" | "agent";
+type ProfileRole = "customer" | "agent" | "admin";
 
 export async function updateAccountProfile(
   changes: unknown,
   role: ProfileRole,
 ): Promise<AccountProfileResult> {
-  if (role !== "customer" && role !== "agent") {
+  if (role !== "customer" && role !== "agent" && role !== "admin") {
     return { success: false, message: "This profile cannot be updated." };
   }
   const session = await getAuth().api.getSession({ headers: await headers() });
@@ -167,7 +167,7 @@ export async function changeAccountPassword(
   newPassword: unknown,
   role: ProfileRole,
 ): Promise<AccountProfileResult> {
-  if (role !== "customer" && role !== "agent") {
+  if (role !== "customer" && role !== "agent" && role !== "admin") {
     return { success: false, message: "This password cannot be changed here." };
   }
   const requestHeaders = await headers();

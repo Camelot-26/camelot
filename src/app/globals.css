@@ -1063,7 +1063,8 @@ a {
 }
 
 .portal-sidebar.is-collapsed .portal-nav-section-toggle,
-.portal-sidebar.is-collapsed .portal-nav-section-items a {
+.portal-sidebar.is-collapsed .portal-nav-section-items a,
+.portal-sidebar.is-collapsed .portal-nav.portal-nav-grouped > a {
   justify-content: center;
   padding-inline: 8px;
 }
@@ -1185,6 +1186,13 @@ a {
 }
 
 .portal-nav-section-items a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px 9px 20px;
+}
+
+.portal-nav.portal-nav-grouped > a {
   display: flex;
   align-items: center;
   gap: 9px;

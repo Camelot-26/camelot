@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import {
   getAdminPermissionForPath,
@@ -88,7 +88,7 @@ function AdminNavigationIconView({ icon }: { icon: AdminNavigationIcon }) {
   );
 }
 
-const navigation: Record<Exclude<UserRole, "admin">, NavigationItem[]> = {
+const navigation: Record<"customer", NavigationItem[]> = {
   customer: [
     { href: "/customer/dashboard", icon: "dashboard", label: "Dashboard" },
     { href: "/customer/bookings", icon: "booking", label: "My Bookings" },
@@ -96,12 +96,6 @@ const navigation: Record<Exclude<UserRole, "admin">, NavigationItem[]> = {
     { href: "/customer/events", icon: "calendar", label: "My Events" },
     { icon: "bell", label: "Notifications" },
     { href: "/customer/profile", icon: "user", label: "My Profile" },
-  ],
-  agent: [
-    { href: "/agent/dashboard", icon: "dashboard", label: "Overview" },
-    { href: "/agent/referrals", icon: "referral", label: "Referrals" },
-    { href: "/agent/enquiries", icon: "mail", label: "Enquiries" },
-    { href: "/agent/profile", icon: "user", label: "My Profile" },
   ],
 };
 
@@ -183,6 +177,20 @@ const adminNavigation: AdminNavigationSection[] = [
   },
 ];
 
+const agentNavigation: AdminNavigationSection[] = [
+  {
+    id: "agent-workspace",
+    icon: "dashboard",
+    label: "Workspace",
+    items: [
+      { href: "/agent/dashboard", icon: "dashboard", label: "Overview" },
+      { href: "/agent/referrals", icon: "referral", label: "Referrals" },
+      { href: "/agent/enquiries", icon: "mail", label: "Enquiries" },
+      { href: "/agent/profile", icon: "user", label: "My Profile" },
+    ],
+  },
+];
+
 export function PortalNavigation({
   adminPermissions = [],
   isSuperAdmin = false,
@@ -202,12 +210,24 @@ export function PortalNavigation({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const groupedNavigation =
+    role === "admin"
+      ? adminNavigation
+      : role === "agent"
+        ? agentNavigation
+        : [];
   const [expandedSection, setExpandedSection] = useState<string | null>(
     () =>
-      adminNavigation.find((section) =>
+      groupedNavigation.find((section) =>
         section.items.some((item) => item.href === pathname),
-      )?.id ?? "overview",
+      )?.id ?? groupedNavigation[0]?.id ?? null,
   );
+  useEffect(() => {
+    const activeSection = groupedNavigation.find((section) =>
+      section.items.some((item) => item.href === pathname),
+    );
+    if (activeSection) setExpandedSection(activeSection.id);
+  }, [groupedNavigation, pathname]);
   const visibleAdminNavigation = adminNavigation
     .map((section) => ({
       ...section,
@@ -221,6 +241,8 @@ export function PortalNavigation({
       }),
     }))
     .filter((section) => section.items.length > 0);
+  const visibleNavigationSections =
+    role === "admin" ? visibleAdminNavigation : groupedNavigation;
 
   return (
     <aside
@@ -244,23 +266,21 @@ export function PortalNavigation({
             CAMELOT<span>.</span>
           </span>
         </Link>
-        {role !== "agent" && (
-          <button
-            aria-controls="portal-navigation"
-            aria-expanded={!isSidebarCollapsed}
-            aria-label={
-              isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
-            }
-            className="portal-sidebar-collapse-toggle"
-            onClick={onToggleSidebar}
-            title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            type="button"
-          >
-            <span aria-hidden="true">
-              {isSidebarCollapsed ? "›" : "‹"}
-            </span>
-          </button>
-        )}
+        <button
+          aria-controls="portal-navigation"
+          aria-expanded={!isSidebarCollapsed}
+          aria-label={
+            isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
+          }
+          className="portal-sidebar-collapse-toggle"
+          onClick={onToggleSidebar}
+          title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          type="button"
+        >
+          <span aria-hidden="true">
+            {isSidebarCollapsed ? "›" : "‹"}
+          </span>
+        </button>
         <button
           aria-controls="portal-navigation"
           aria-expanded={menuOpen}
@@ -305,10 +325,10 @@ export function PortalNavigation({
         <p className="portal-title">{title}</p>
         <nav
           aria-label={`${title} navigation`}
-          className={`portal-nav${role === "admin" ? " portal-nav-grouped" : ""}`}
+          className={`portal-nav${role === "admin" || role === "agent" ? " portal-nav-grouped" : ""}`}
         >
-          {role === "admin"
-            ? visibleAdminNavigation.map((section) => {
+          {visibleNavigationSections.length > 0
+            ? visibleNavigationSections.map((section) => {
                 const expanded = expandedSection === section.id;
                 const panelId = `admin-navigation-${section.id}`;
 
@@ -388,7 +408,7 @@ export function PortalNavigation({
                   </section>
                 );
               })
-            : navigation[role].map((item) =>
+            : navigation.customer.map((item) =>
                 item.href ? (
                   <Link
                     aria-current={
@@ -428,6 +448,19 @@ export function PortalNavigation({
                   </span>
                 ),
               )}
+          {role === "admin" && (
+            <Link
+              aria-label={isSidebarCollapsed ? "My Profile" : undefined}
+              aria-current={pathname === "/admin/profile" ? "page" : undefined}
+              className={pathname === "/admin/profile" ? "is-active" : undefined}
+              href="/admin/profile"
+              onClick={() => setMenuOpen(false)}
+              title={isSidebarCollapsed ? "My Profile" : undefined}
+            >
+              <AdminNavigationIconView icon="user" />
+              <span className="portal-nav-item-label">My Profile</span>
+            </Link>
+          )}
         </nav>
         <SignOutButton
           collapsed={isSidebarCollapsed}
