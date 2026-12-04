@@ -14,8 +14,8 @@ Open [http://localhost:3000](http://localhost:3000) to view the site.
 
 ## Application structure
 
-- `src/app/(public)` contains the public website: home, about, contact, and
-  experiences.
+- `src/app/(public)` contains the public website: home, about, contact, general
+  enquiries, private events, and experiences.
 - `src/app/(auth)` contains the login workspace selector and registration
   entry point.
 - `src/app/(customer)`, `src/app/(agent)`, and `src/app/(admin)` contain the
@@ -42,6 +42,15 @@ receives the admin role; later public registrations are customers. Agent roles
 must be assigned to existing users by an administrator. Portal layouts check
 the authenticated user's role before showing a workspace.
 
+Private event submissions are stored as unconfirmed requests in the existing
+Enquiry workflow and appear in Admin → Operations → Enquiry. They are tracked
+in My Events for signed-in customers. Admin conversion creates a draft Event;
+availability, pricing, and arrangements still require review and confirmation.
+The Estimated Budget dropdown is configured with
+`PRIVATE_EVENT_BUDGET_OPTIONS`, a JSON array of client-approved labels. It
+defaults to no price ranges. The current schema has no venue configuration, so
+the public form does not list or imply availability of specific spaces.
+
 ### Local database setup
 
 1. In pgAdmin, create the `camelot_db` database owned by your local PostgreSQL
@@ -59,6 +68,11 @@ the authenticated user's role before showing a workspace.
    `http://localhost:3000` for local development. Configure `SMTP_HOST`,
    `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASSWORD` with your email provider's
    SMTP settings. Set `SMTP_FROM` to a sender address verified by that provider.
+   To show client-approved budget ranges on the private event form, set
+   `PRIVATE_EVENT_BUDGET_OPTIONS` to a JSON array, for example
+   `["<approved budget label>"]`. Leave it as `[]` until Camelot approves
+   options. Private event confirmation and staff notification emails are only
+   sent when SMTP is configured.
 4. Apply the database migration:
 
    ```bash

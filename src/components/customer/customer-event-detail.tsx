@@ -41,6 +41,10 @@ type EventRequestDetails = {
   preferredDate: string;
   preferredStartTime: string;
   preferredEndTime: string;
+  alternativeDate: string;
+  preferredVenue: string;
+  estimatedBudget: string;
+  preferredContactMethod: string;
 };
 
 function formatDate(value: string) {
@@ -97,7 +101,11 @@ export function CustomerEventDetail({
   eventDescription: string;
   eventName: string;
   eventRequestId: string;
-  guestCount: { expected: number; adults: number; children: number };
+  guestCount: {
+    expected: number;
+    adults?: number;
+    children?: number;
+  };
   messages: EventMessage[];
   recordId: string;
   request: EventRequestDetails;
@@ -195,13 +203,40 @@ export function CustomerEventDetail({
             </div>
             <div>
               <dt>Preferred time</dt>
-              <dd>{request.preferredStartTime}–{request.preferredEndTime}</dd>
+              <dd>
+                {request.preferredStartTime && request.preferredEndTime
+                  ? `${request.preferredStartTime}–${request.preferredEndTime}`
+                  : "To be arranged"}
+              </dd>
             </div>
             <div>
               <dt>Expected guests</dt>
               <dd>
-                {guestCount.expected} ({guestCount.adults} adults, {guestCount.children} children)
+                {guestCount.expected}
+                {guestCount.adults !== undefined &&
+                  guestCount.children !== undefined &&
+                  ` (${guestCount.adults} adults, ${guestCount.children} children)`}
               </dd>
+            </div>
+            <div>
+              <dt>Alternative date</dt>
+              <dd>
+                {request.alternativeDate
+                  ? formatDate(request.alternativeDate)
+                  : "Not provided"}
+              </dd>
+            </div>
+            <div>
+              <dt>Preferred venue / space</dt>
+              <dd>{visibleText(request.preferredVenue)}</dd>
+            </div>
+            <div>
+              <dt>Estimated budget</dt>
+              <dd>{visibleText(request.estimatedBudget)}</dd>
+            </div>
+            <div>
+              <dt>Preferred contact method</dt>
+              <dd>{visibleText(request.preferredContactMethod)}</dd>
             </div>
             <div>
               <dt>Event description</dt>

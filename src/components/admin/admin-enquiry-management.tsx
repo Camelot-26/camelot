@@ -16,6 +16,7 @@ import {
   enquirySources,
   enquiryStatuses,
   enquiryTypes,
+  enquiryTypeLabel,
   type EnquiryInput,
   type EnquiryPriorityValue,
   type EnquiryStatusValue,
@@ -24,6 +25,7 @@ import {
   formatCustomerEventRequest,
   parseCustomerEventRequest,
 } from "@/lib/customer-event-requests";
+import { privateEventRequestKind } from "@/lib/private-event-constants";
 
 type Customer = {
   id: string;
@@ -67,13 +69,13 @@ type Enquiry = {
   internalNotes: string | null;
   nextFollowUpAt: string | null;
   convertedBookingId: string | null;
-  createdById: string;
+  createdById: string | null;
   createdAt: string;
   updatedAt: string;
   customer: Customer | null;
   assignedAgent: Agent | null;
   assignedBy: { name: string } | null;
-  createdBy: { name: string };
+  createdBy: { name: string } | null;
   convertedBooking: { id: string; bookingNumber: string } | null;
   events: { id: string; eventNumber: string; name: string; status: string }[];
   followups: Followup[];
@@ -243,7 +245,9 @@ export function AdminEnquiryManagement({
       setNotice(
         result.enquiryNumber
           ? `Enquiry ${result.enquiryNumber} created.`
-          : "Enquiry updated.",
+          : result.agentEmailSent
+            ? "Enquiry updated. The assigned Agent was notified by email."
+            : "Enquiry updated.",
       );
       router.refresh();
     } catch (actionError) {
@@ -387,6 +391,8 @@ export function AdminEnquiryManagement({
         cleanupEndTime: String(data.get("cleanupEndTime") ?? ""),
         venue: String(data.get("venue") ?? ""),
         contactNumber: String(data.get("contactNumber") ?? ""),
+        adults: Number(data.get("adults")),
+        children: Number(data.get("children")),
         venueCapacity: String(data.get("venueCapacity") ?? "")
           ? Number(data.get("venueCapacity"))
           : null,
@@ -423,7 +429,14 @@ export function AdminEnquiryManagement({
         return;
       }
       setViewing(null);
-      setNotice(`Response sent for ${viewing.enquiryNumber}.`);
+      setNotice(
+        result.customerEmailSent
+          ? `Response emailed for ${viewing.enquiryNumber}.`
+          : viewingEventRequest?.requestKind === privateEventRequestKind &&
+              !viewing.customerId
+            ? "Response saved, but no email was sent. Contact the guest directly if needed."
+            : `Response saved for ${viewing.enquiryNumber}.`,
+      );
       router.refresh();
     } catch (actionError) {
       console.error("Could not send an enquiry response.", actionError);
@@ -534,7 +547,7 @@ export function AdminEnquiryManagement({
               <option value="">All types</option>
               {enquiryTypes.map((type) => (
                 <option key={type} value={type}>
-                  {type}
+                  {enquiryTypeLabel(type)}
                 </option>
               ))}
             </select>
@@ -680,7 +693,7 @@ export function AdminEnquiryManagement({
                       </td>
                       <td className="admin-enquiry-subject">{enquiry.subject}</td>
                       <td>
-                        {enquiry.enquiryType}
+                        {enquiryTypeLabel(enquiry.enquiryType)}
                         <span className="admin-enquiry-cell-subtitle">
                           {enquiry.source}
                         </span>
@@ -928,7 +941,7 @@ export function AdminEnquiryManagement({
                     >
                       {enquiryTypes.map((type) => (
                         <option key={type} value={type}>
-                          {type}
+                          {enquiryTypeLabel(type)}
                         </option>
                       ))}
                     </select>
@@ -1115,7 +1128,10 @@ export function AdminEnquiryManagement({
                 <h3>Enquiry information</h3>
                 <dl className="admin-booking-details">
                   <Detail label="Subject" value={viewing.subject} />
-                  <Detail label="Type" value={viewing.enquiryType} />
+                  <Detail
+                    label="Type"
+                    value={enquiryTypeLabel(viewing.enquiryType)}
+                  />
                   <Detail
                     label="Description"
                     value={
@@ -1164,10 +1180,12 @@ export function AdminEnquiryManagement({
                 ) : (
                   <p>No customer messages yet.</p>
                 )}
-                {viewing.customerId ? (
+                {viewing.customerId ||
+                (viewingEventRequest?.requestKind === privateEventRequestKind &&
+                  viewing.customerEmail) ? (
                   <form onSubmit={respondToCustomer}>
                     <label>
-                      Reply to customer
+                      Reply to {viewing.customerId ? "customer" : "guest"}
                       <textarea
                         maxLength={10000}
                         name="message"
@@ -1184,8 +1202,8 @@ export function AdminEnquiryManagement({
                   </form>
                 ) : (
                   <p>
-                    A customer account is not linked, so a portal response
-                    cannot be sent.
+                    A customer account or email address is not linked, so a
+                    response cannot be sent from Camelot.
                   </p>
                 )}
               </section>
@@ -1565,6 +1583,11 @@ export function AdminEnquiryManagement({
               onSubmit={convertToEvent}
             >
               <div className="admin-enquiry-form-grid">
+                <p className="admin-enquiry-conversion-summary">
+                  Estimated total: {convertingEventDetails.expectedGuests}.
+                  Confirm the adult and child counts so they add up to this
+                  total.
+                </p>
                 <label>
                   Event category
                   <select
@@ -1598,6 +1621,36 @@ export function AdminEnquiryManagement({
                     name="eventDate"
                     required
                     type="date"
+                  />
+                </label>
+                <label>
+                  Adults
+                  <input
+                    defaultValue={
+                      convertingEventDetails.requestKind ===
+                      privateEventRequestKind
+                        ? ""
+                        : convertingEventDetails.adults
+                    }
+                    min={0}
+                    name="adults"
+                    required
+                    type="number"
+                  />
+                </label>
+                <label>
+                  Children
+                  <input
+                    defaultValue={
+                      convertingEventDetails.requestKind ===
+                      privateEventRequestKind
+                        ? ""
+                        : convertingEventDetails.children
+                    }
+                    min={0}
+                    name="children"
+                    required
+                    type="number"
                   />
                 </label>
                 <label>

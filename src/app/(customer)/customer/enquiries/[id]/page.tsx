@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CustomerEnquiryConversation } from "@/components/customer/customer-enquiry-conversation";
 import { CustomerEnquiryLoading } from "@/components/customer/customer-enquiry-loading";
-import { customerEnquiryTypes } from "@/lib/enquiry-constants";
+import {
+  customerEnquiryFilterTypes,
+  enquiryTypeLabel,
+} from "@/lib/enquiry-constants";
 import { getCustomerBookingUser } from "@/lib/customer-booking";
 import { getPrisma } from "@/lib/prisma";
 import { parseCustomerEventRequest } from "@/lib/customer-event-requests";
@@ -135,8 +138,8 @@ async function CustomerEnquiryDetailsContent({
       ? enquiry.convertedBooking
       : null;
   const typeLabel =
-    customerEnquiryTypes.find((type) => type.value === enquiry.enquiryType)
-      ?.label ?? enquiry.enquiryType;
+    customerEnquiryFilterTypes.find((type) => type.value === enquiry.enquiryType)
+      ?.label ?? enquiryTypeLabel(enquiry.enquiryType);
   const messages = enquiry.activities
     .filter((activity) =>
       isCustomerVisibleMessageType(activity.activityType),

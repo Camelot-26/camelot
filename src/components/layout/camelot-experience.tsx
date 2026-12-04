@@ -132,6 +132,14 @@ const products = [
 const tourUrl =
   "https://vr.justeasy.cn/view/w1me6u894i0610g3-1758796686.html";
 
+const sectionNavigation = [
+  { id: "experience", label: "Experience", href: "#experience" },
+  { id: "performance", label: "What's On", href: "#performance" },
+  { id: "menu", label: "Food & Drinks", href: "#menu" },
+  { id: "spaces", label: "Venue", href: "#spaces" },
+  { id: "reserve", label: "Private Events", href: "#reserve" },
+] as const;
+
 export function CamelotExperience() {
   const [filter, setFilter] = useState("all");
   const [selectedImage, setSelectedImage] = useState<
@@ -140,6 +148,7 @@ export function CamelotExperience() {
   const [roomIndex, setRoomIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [heroFilmPlaying, setHeroFilmPlaying] = useState(true);
+  const [activeSection, setActiveSection] = useState("experience");
   const lightboxRef = useRef<HTMLDialogElement>(null);
   const heroFilmRef = useRef<HTMLVideoElement>(null);
 
@@ -202,6 +211,28 @@ export function CamelotExperience() {
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
+  useEffect(() => {
+    const sections = sectionNavigation
+      .map(({ id }) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null);
+
+    const updateActiveSection = () => {
+      const marker = window.innerHeight * 0.4;
+      let currentSection = sections[0]?.id ?? "experience";
+
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > marker) break;
+        currentSection = section.id;
+      }
+
+      setActiveSection(currentSection);
+    };
+
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    updateActiveSection();
+    return () => window.removeEventListener("scroll", updateActiveSection);
+  }, []);
+
   const closeMenu = () => setMenuOpen(false);
 
   const toggleHeroFilm = async () => {
@@ -224,6 +255,23 @@ export function CamelotExperience() {
     <>
       <div className="noise" aria-hidden="true" />
       <div className="page-progress" aria-hidden="true" />
+      <nav className="section-pagination" aria-label="Page sections">
+        {sectionNavigation.map((section) => (
+          <Link
+            aria-label={section.label}
+            aria-current={
+              activeSection === section.id ? "location" : undefined
+            }
+            className="section-pagination-link"
+            href={section.href}
+            key={section.id}
+          >
+            <span className="section-pagination-label" aria-hidden="true">
+              {section.label}
+            </span>
+          </Link>
+        ))}
+      </nav>
       <header className="nav" aria-label="Primary navigation">
         <a className="brand" href="#top" aria-label="Camelot home">
           <Image
@@ -885,7 +933,7 @@ export function CamelotExperience() {
               Transportive within.
             </h2>
             <p>
-              The architectural rendering shows Camelot&apos;s planned
+              The architectural rendering shows Camelot’s planned
               Downtown Riverside façade. Inside, black lacquer, oxblood
               textiles, antique gold, layered light and multimedia scenography
               define the visual language.
@@ -978,9 +1026,9 @@ export function CamelotExperience() {
             Currently in development · Downtown Riverside
           </p>
           <h2>
-            A new world
+            Camelot is
             <br />
-            is taking <em>shape.</em>
+            taking <em>shape.</em>
           </h2>
           <p className="closing-copy">
             Explore the architectural vision now. Opening details,
@@ -1013,7 +1061,6 @@ export function CamelotExperience() {
           Dining · Performance · Private Celebrations · House Collection
         </p>
         <p>© 2026 Camelot</p>
-        <Link href="/login">Account access</Link>
       </footer>
 
       <dialog

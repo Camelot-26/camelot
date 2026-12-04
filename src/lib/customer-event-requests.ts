@@ -1,3 +1,5 @@
+import { privateEventRequestKind } from "@/lib/private-event-constants";
+
 export type CustomerEventRequestDetails = {
   eventName: string;
   categoryId: string;
@@ -16,6 +18,11 @@ export type CustomerEventRequestDetails = {
   entertainmentRequirements: string;
   specialRequirements: string;
   additionalNotes: string;
+  requestKind?: typeof privateEventRequestKind;
+  alternativeDate?: string;
+  preferredVenue?: string;
+  estimatedBudget?: string;
+  preferredContactMethod?: string;
 };
 
 const requestPrefix = "CAMELOT_CUSTOMER_EVENT_REQUEST_V1\n";
@@ -39,6 +46,8 @@ export function parseCustomerEventRequest(
   if (typeof value !== "object" || value === null) return null;
 
   const record = value as Record<string, unknown>;
+  const isPrivateEventRequest = record.requestKind === privateEventRequestKind;
+  if (record.requestKind !== undefined && !isPrivateEventRequest) return null;
   const stringKeys = [
     "eventName",
     "categoryId",
@@ -63,6 +72,17 @@ export function parseCustomerEventRequest(
   ) {
     return null;
   }
+  if (
+    isPrivateEventRequest &&
+    (typeof record.alternativeDate !== "string" ||
+      typeof record.preferredVenue !== "string" ||
+      typeof record.estimatedBudget !== "string" ||
+      (record.preferredContactMethod !== "" &&
+        record.preferredContactMethod !== "EMAIL" &&
+        record.preferredContactMethod !== "PHONE"))
+  ) {
+    return null;
+  }
 
   return record as CustomerEventRequestDetails;
 }
@@ -70,19 +90,39 @@ export function parseCustomerEventRequest(
 export function formatCustomerEventRequest(
   details: CustomerEventRequestDetails,
 ) {
-  return [
-    `Event name: ${details.eventName}`,
+  const lines = [
+    `Event name: ${details.eventName || "Not provided"}`,
     `Event category: ${details.categoryName}`,
-    `Event description: ${details.eventDescription || "Not provided"}`,
     `Preferred date: ${details.preferredDate}`,
-    `Preferred time: ${details.preferredStartTime}–${details.preferredEndTime}`,
-    `Company: ${details.companyName || "Not provided"}`,
-    `Expected guests: ${details.expectedGuests} (${details.adults} adults, ${details.children} children)`,
-    `Preferred seating: ${details.seatingArrangement || "Not provided"}`,
-    `Food and beverage: ${details.foodBeverageRequirements || "Not provided"}`,
-    `Decorations: ${details.decorationRequirements || "Not provided"}`,
-    `Entertainment: ${details.entertainmentRequirements || "Not provided"}`,
-    `Special requirements: ${details.specialRequirements || "Not provided"}`,
-    `Additional notes: ${details.additionalNotes || "Not provided"}`,
-  ].join("\n");
+  ];
+  if (details.requestKind === privateEventRequestKind) {
+    lines.push(
+      `Alternative date: ${details.alternativeDate || "Not provided"}`,
+      `Expected guests: ${details.expectedGuests}`,
+      `Preferred venue/space: ${details.preferredVenue || "No preference"}`,
+      `Estimated budget: ${details.estimatedBudget || "Not provided"}`,
+      `Preferred contact method: ${
+        details.preferredContactMethod === "EMAIL"
+          ? "Email"
+          : details.preferredContactMethod === "PHONE"
+            ? "Phone"
+            : "No preference"
+      }`,
+      `Additional requirements: ${details.specialRequirements || "Not provided"}`,
+    );
+  } else {
+    lines.push(
+      `Event description: ${details.eventDescription || "Not provided"}`,
+      `Preferred time: ${details.preferredStartTime}–${details.preferredEndTime}`,
+      `Company: ${details.companyName || "Not provided"}`,
+      `Expected guests: ${details.expectedGuests} (${details.adults} adults, ${details.children} children)`,
+      `Preferred seating: ${details.seatingArrangement || "Not provided"}`,
+      `Food and beverage: ${details.foodBeverageRequirements || "Not provided"}`,
+      `Decorations: ${details.decorationRequirements || "Not provided"}`,
+      `Entertainment: ${details.entertainmentRequirements || "Not provided"}`,
+      `Special requirements: ${details.specialRequirements || "Not provided"}`,
+      `Additional notes: ${details.additionalNotes || "Not provided"}`,
+    );
+  }
+  return lines.join("\n");
 }

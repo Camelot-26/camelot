@@ -20,6 +20,8 @@ import {
 } from "@/lib/enquiry-constants";
 import { validateEnquiryDetails } from "@/lib/enquiry-validation";
 import { parseCustomerEventRequest } from "@/lib/customer-event-requests";
+import { privateEventRequestKind } from "@/lib/private-event-constants";
+import { sendPrivateEventEmail } from "@/lib/private-event-notifications";
 import { getPrisma } from "@/lib/prisma";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -241,7 +243,14 @@ export async function saveEnquiry(value: unknown): Promise<EnquiryActionResult> 
               createdById: actorId,
             });
           }
-          return enquiry.enquiryNumber;
+          return {
+            enquiryNumber: enquiry.enquiryNumber,
+            reference: enquiry.enquiryNumber,
+            agentAssigned: !!input.assignedAgentId,
+            isPrivateEventRequest:
+              parseCustomerEventRequest(input.description)?.requestKind ===
+              privateEventRequestKind,
+          };
         }
 
         const current = await transaction.enquiry.findFirst({
@@ -252,6 +261,7 @@ export async function saveEnquiry(value: unknown): Promise<EnquiryActionResult> 
             assignedAgentId: true,
             internalNotes: true,
             convertedBookingId: true,
+            enquiryNumber: true,
             subject: true,
             description: true,
             events: { select: { id: true }, take: 1 },
@@ -344,12 +354,63 @@ export async function saveEnquiry(value: unknown): Promise<EnquiryActionResult> 
             createdById: actorId,
           });
         }
-        return null;
+        return {
+          enquiryNumber: null,
+          reference: current.enquiryNumber,
+          agentAssigned:
+            current.assignedAgentId !== (input.assignedAgentId || null) &&
+            !!input.assignedAgentId,
+          isPrivateEventRequest:
+            parseCustomerEventRequest(current.description)?.requestKind ===
+            privateEventRequestKind,
+        };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
     revalidatePath("/admin/enquiries");
-    return { success: true, ...(result ? { enquiryNumber: result } : {}) };
+    let agentEmailSent = false;
+    if (
+      result.agentAssigned &&
+      result.isPrivateEventRequest &&
+      input.assignedAgentId
+    ) {
+      try {
+        const assignedAgent = await prisma.user.findFirst({
+          where: {
+            id: input.assignedAgentId,
+            role: "agent",
+            banned: false,
+          },
+          select: { name: true, email: true },
+        });
+        if (assignedAgent) {
+          agentEmailSent = await sendPrivateEventEmail(
+            assignedAgent.email,
+            "A private event enquiry has been assigned to you",
+            [
+              `Hello ${assignedAgent.name},`,
+              "",
+              `Private event enquiry ${result.reference} has been assigned to you.`,
+              "Review the guest's requirements and follow up in Agent Workspace → Enquiries.",
+            ].join("\n"),
+          );
+        }
+      } catch (error) {
+        console.error(
+          "Could not notify an Agent about a private event assignment.",
+          error,
+        );
+      }
+    }
+    return {
+      success: true,
+      ...(result.enquiryNumber
+        ? { enquiryNumber: result.enquiryNumber }
+        : {}),
+      ...(result.agentAssigned && result.isPrivateEventRequest
+        ? { agentEmailSent }
+        : {}),
+    };
   } catch (error) {
     if (error instanceof Error && error.message === "ENQUIRY_NOT_FOUND") {
       return { success: false, message: "This enquiry no longer exists." };
@@ -400,10 +461,15 @@ export async function replyToCustomerEnquiry(
   const prisma = getPrisma();
   try {
     const enquiryId = value.enquiryId;
-    await prisma.$transaction(async (transaction) => {
+    const responseInfo = await prisma.$transaction(async (transaction) => {
       const enquiry = await transaction.enquiry.findFirst({
         where: { id: enquiryId, deletedAt: null },
-        select: { id: true, description: true },
+        select: {
+          id: true,
+          description: true,
+          enquiryNumber: true,
+          customerEmail: true,
+        },
       });
       if (!enquiry) {
         throw new Error("ENQUIRY_NOT_FOUND");
@@ -444,15 +510,42 @@ export async function replyToCustomerEnquiry(
         where: { id: enquiry.id },
         data: { updatedAt: new Date() },
       });
+      return {
+        customerEmail: enquiry.customerEmail,
+        enquiryNumber: enquiry.enquiryNumber,
+        isPrivateEventRequest:
+          parseCustomerEventRequest(enquiry.description)?.requestKind ===
+          privateEventRequestKind,
+      };
     });
 
+    const customerEmailSent =
+      responseInfo.isPrivateEventRequest && responseInfo.customerEmail
+        ? await sendPrivateEventEmail(
+            responseInfo.customerEmail,
+            `Update to private event enquiry ${responseInfo.enquiryNumber}`,
+            [
+              "Hello,",
+              "",
+              `The Camelot team has responded to private event enquiry ${responseInfo.enquiryNumber}.`,
+              "",
+              message,
+              "",
+              "This enquiry is not a confirmed event or booking.",
+              "Camelot Dining Entertainment",
+            ].join("\n"),
+          )
+        : false;
     revalidatePath("/admin/enquiries");
     revalidatePath("/customer/enquiries");
     revalidatePath(`/customer/enquiries/${enquiryId}`);
     revalidatePath("/customer/events");
     revalidatePath(`/customer/events/${enquiryId}`);
     revalidatePath("/admin/events");
-    return { success: true };
+    return {
+      success: true,
+      ...(responseInfo.isPrivateEventRequest ? { customerEmailSent } : {}),
+    };
   } catch (error) {
     if (error instanceof Error && error.message === "ENQUIRY_NOT_FOUND") {
       return { success: false, message: "This enquiry no longer exists." };

@@ -4,6 +4,7 @@ import { CustomerEventDetail } from "@/components/customer/customer-event-detail
 import { CustomerEventLoading } from "@/components/customer/customer-event-loading";
 import { getCustomerEventStatus } from "@/lib/customer-event-constants";
 import { parseCustomerEventRequest } from "@/lib/customer-event-requests";
+import { privateEventEnquiryTypes } from "@/lib/private-event-constants";
 import { getCustomerBookingUser } from "@/lib/customer-booking";
 import { getPrisma } from "@/lib/prisma";
 
@@ -42,7 +43,10 @@ async function CustomerEventDetailsContent({
       id,
       customerId: customer.id,
       deletedAt: null,
-      eventCategoryId: { not: null },
+      OR: [
+        { eventCategoryId: { not: null } },
+        { enquiryType: { in: privateEventEnquiryTypes } },
+      ],
     },
     select: {
       id: true,
@@ -124,12 +128,18 @@ async function CustomerEventDetailsContent({
         categoryName={event?.category.name ?? request.eventCategory?.name ?? details.categoryName}
         event={publicEvent}
         eventDescription={details.eventDescription}
-        eventName={event?.name ?? request.subject}
+        eventName={event?.name ?? (details.eventName || request.subject)}
         eventRequestId={request.enquiryNumber}
         guestCount={{
           expected: event?.expectedGuests ?? details.expectedGuests,
-          adults: details.adults,
-          children: details.children,
+          adults:
+            details.requestKind === "PRIVATE_EVENT_ENQUIRY"
+              ? undefined
+              : details.adults,
+          children:
+            details.requestKind === "PRIVATE_EVENT_ENQUIRY"
+              ? undefined
+              : details.children,
         }}
         messages={request.activities.map((activity) => ({
           id: activity.id,
@@ -147,8 +157,18 @@ async function CustomerEventDetailsContent({
           specialRequirements: details.specialRequirements,
           additionalNotes: details.additionalNotes,
           preferredDate: details.preferredDate,
-          preferredStartTime: details.preferredStartTime,
-          preferredEndTime: details.preferredEndTime,
+          preferredStartTime:
+            details.preferredStartTime || "To be arranged",
+          preferredEndTime: details.preferredEndTime || "",
+          alternativeDate: details.alternativeDate ?? "",
+          preferredVenue: details.preferredVenue ?? "",
+          estimatedBudget: details.estimatedBudget ?? "",
+          preferredContactMethod:
+            details.preferredContactMethod === "EMAIL"
+              ? "Email"
+              : details.preferredContactMethod === "PHONE"
+                ? "Phone"
+                : "",
         }}
         status={getCustomerEventStatus(event?.status ?? null, request.status)}
         submittedAt={request.createdAt.toISOString()}
@@ -245,6 +265,10 @@ async function CustomerEventDetailsContent({
         preferredDate: event.eventDate.toISOString().slice(0, 10),
         preferredStartTime: event.startTime,
         preferredEndTime: event.endTime,
+        alternativeDate: "",
+        preferredVenue: "",
+        estimatedBudget: "",
+        preferredContactMethod: "",
       }}
       status={getCustomerEventStatus(event.status, null)}
       submittedAt={event.createdAt.toISOString()}

@@ -9,6 +9,7 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { getCustomerBookingUser } from "@/lib/customer-booking";
+import { privateEventEnquiryTypes } from "@/lib/private-event-constants";
 import {
   parseCustomerEventRequest,
   serializeCustomerEventRequest,
@@ -261,7 +262,10 @@ export async function sendCustomerEventMessage(
             id: requestIdValue,
             customerId: customer.id,
             deletedAt: null,
-            eventCategoryId: { not: null },
+            OR: [
+              { eventCategoryId: { not: null } },
+              { enquiryType: { in: privateEventEnquiryTypes } },
+            ],
           },
           select: {
             id: true,
@@ -407,7 +411,10 @@ export async function requestCustomerEventCancellation(
             id: recordIdValue,
             customerId: customer.id,
             deletedAt: null,
-            eventCategoryId: { not: null },
+            OR: [
+              { eventCategoryId: { not: null } },
+              { enquiryType: { in: privateEventEnquiryTypes } },
+            ],
           },
           select: {
             id: true,

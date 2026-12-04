@@ -12,6 +12,7 @@ import {
 import {
   parseCustomerEventRequest,
 } from "@/lib/customer-event-requests";
+import { privateEventEnquiryTypes, privateEventRequestKind } from "@/lib/private-event-constants";
 import { getAuth } from "@/lib/auth";
 import { requireAdminPermission } from "@/lib/authorization";
 import {
@@ -582,6 +583,8 @@ export async function convertCustomerEventRequest(
     typeof value.cleanupEndTime !== "string" ||
     typeof value.venue !== "string" ||
     typeof value.contactNumber !== "string" ||
+    typeof value.adults !== "number" ||
+    typeof value.children !== "number" ||
     (value.venueCapacity !== null && typeof value.venueCapacity !== "number")
   ) {
     return { success: false, message: "Enter the required event schedule." };
@@ -595,6 +598,8 @@ export async function convertCustomerEventRequest(
   const cleanupEndTime = value.cleanupEndTime;
   const venue = value.venue.trim();
   const contactNumber = value.contactNumber.trim();
+  const adults = value.adults;
+  const children = value.children;
   const venueCapacity = value.venueCapacity as number | null;
   if (
     !enquiryId ||
@@ -613,6 +618,10 @@ export async function convertCustomerEventRequest(
     venue.length > 120 ||
     !contactNumber ||
     contactNumber.length > 40 ||
+    !Number.isSafeInteger(adults) ||
+    adults < 0 ||
+    !Number.isSafeInteger(children) ||
+    children < 0 ||
     (venueCapacity !== null &&
       (!Number.isSafeInteger(venueCapacity) || venueCapacity < 1))
   ) {
@@ -629,8 +638,16 @@ export async function convertCustomerEventRequest(
           where: {
             id: enquiryId,
             deletedAt: null,
-            eventCategoryId: { not: null },
-            source: "Customer Portal",
+            OR: [
+              {
+                eventCategoryId: { not: null },
+                source: "Customer Portal",
+              },
+              {
+                enquiryType: { in: privateEventEnquiryTypes },
+                source: "Website",
+              },
+            ],
           },
           select: {
             id: true,
@@ -639,6 +656,7 @@ export async function convertCustomerEventRequest(
             customerName: true,
             customerEmail: true,
             customerPhone: true,
+            subject: true,
             description: true,
             status: true,
             convertedBookingId: true,
@@ -647,8 +665,15 @@ export async function convertCustomerEventRequest(
         });
         if (!enquiry) throw new Error("EVENT_REQUEST_NOT_FOUND");
         const request = parseCustomerEventRequest(enquiry.description);
-        if (!request || !enquiry.customerId) {
+        if (!request) {
           throw new Error("EVENT_REQUEST_NOT_ELIGIBLE");
+        }
+        if (
+          request.requestKind === privateEventRequestKind
+            ? adults + children !== request.expectedGuests
+            : adults !== request.adults || children !== request.children
+        ) {
+          throw new Error("EVENT_GUEST_BREAKDOWN_INVALID");
         }
         if (
           enquiry.status === EnquiryStatus.CLOSED ||
@@ -662,16 +687,24 @@ export async function convertCustomerEventRequest(
           throw new Error(`EVENT_ALREADY_CREATED:${enquiry.events[0].eventNumber}`);
         }
         const [customer, category] = await Promise.all([
-          transaction.user.findFirst({
-            where: { id: enquiry.customerId, role: "customer", banned: false },
-            select: { id: true },
-          }),
+          enquiry.customerId
+            ? transaction.user.findFirst({
+                where: {
+                  id: enquiry.customerId,
+                  role: "customer",
+                  banned: false,
+                },
+                select: { id: true },
+              })
+            : Promise.resolve(null),
           transaction.eventCategory.findFirst({
             where: { id: categoryId, isActive: true },
             select: { id: true },
           }),
         ]);
-        if (!customer) throw new Error("EVENT_REQUEST_CUSTOMER_NOT_FOUND");
+        if (enquiry.customerId && !customer) {
+          throw new Error("EVENT_REQUEST_CUSTOMER_NOT_FOUND");
+        }
         if (!category) throw new Error("EVENT_CATEGORY_NOT_ACTIVE");
 
         const id = randomUUID();
@@ -680,7 +713,7 @@ export async function convertCustomerEventRequest(
           data: {
             id,
             eventNumber: number,
-            name: request.eventName,
+            name: request.eventName || enquiry.subject,
             categoryId,
             description: request.eventDescription || `Created from event request ${enquiry.enquiryNumber}.`,
             eventDate,
@@ -689,14 +722,14 @@ export async function convertCustomerEventRequest(
             endTime,
             cleanupEndTime,
             status: EventStatus.DRAFT,
-            customerId: customer.id,
+            customerId: customer?.id ?? null,
             customerName: enquiry.customerName,
             contactNumber,
             emailAddress: enquiry.customerEmail,
             companyName: request.companyName || null,
             expectedGuests: request.expectedGuests,
-            adults: request.adults,
-            children: request.children,
+            adults,
+            children,
             occasion: request.categoryName,
             seatingArrangement: request.seatingArrangement || null,
             venue,
@@ -705,7 +738,28 @@ export async function convertCustomerEventRequest(
             foodBeverageRequirements: request.foodBeverageRequirements || null,
             decorationRequirements: request.decorationRequirements || null,
             entertainmentRequirements: request.entertainmentRequirements || null,
-            additionalNotes: request.additionalNotes || null,
+            additionalNotes:
+              [
+                request.additionalNotes,
+                request.requestKind === privateEventRequestKind &&
+                  request.alternativeDate
+                  ? `Alternative requested date: ${request.alternativeDate}`
+                  : "",
+                request.requestKind === privateEventRequestKind &&
+                  request.preferredVenue
+                  ? `Preferred venue: ${request.preferredVenue}`
+                  : "",
+                request.requestKind === privateEventRequestKind &&
+                  request.estimatedBudget
+                  ? `Estimated budget: ${request.estimatedBudget}`
+                  : "",
+                request.requestKind === privateEventRequestKind &&
+                  request.preferredContactMethod
+                  ? `Preferred contact method: ${request.preferredContactMethod}`
+                  : "",
+              ]
+                .filter(Boolean)
+                .join("\n") || null,
             enquiryId: enquiry.id,
             createdById: actorId,
           },
@@ -773,6 +827,8 @@ export async function convertCustomerEventRequest(
         EVENT_REQUEST_NOT_FOUND: "This event request no longer exists.",
         EVENT_REQUEST_NOT_ELIGIBLE: "This event request is not eligible for conversion.",
         EVENT_REQUEST_CUSTOMER_NOT_FOUND: "The linked customer account is no longer available.",
+        EVENT_GUEST_BREAKDOWN_INVALID:
+          "Adult and child counts must match the requested guest total.",
         EVENT_CATEGORY_NOT_ACTIVE: "Select an active event category.",
         ENQUIRY_ALREADY_HAS_EVENT: "This event request is already linked to an event.",
       };

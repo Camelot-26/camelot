@@ -9,6 +9,7 @@ import {
   type CustomerEventStatus,
 } from "@/lib/customer-event-constants";
 import { parseCustomerEventRequest } from "@/lib/customer-event-requests";
+import { privateEventEnquiryTypes } from "@/lib/private-event-constants";
 import { getCustomerBookingUser } from "@/lib/customer-booking";
 import { getPrisma } from "@/lib/prisma";
 
@@ -182,8 +183,11 @@ async function CustomerEventsContent({
   const requestConditions: Prisma.EnquiryWhereInput[] = [
     {
       customerId: customer.id,
-      eventCategoryId: { not: null },
       deletedAt: null,
+      OR: [
+        { eventCategoryId: { not: null } },
+        { enquiryType: { in: privateEventEnquiryTypes } },
+      ],
     },
   ];
   if (categoryId) {
@@ -349,9 +353,18 @@ async function CustomerEventsContent({
     return {
       id: request.id,
       requestId: request.enquiryNumber,
-      eventName: event?.name ?? request.subject,
-      categoryId: event?.category.id ?? request.eventCategoryId ?? "",
-      categoryName: event?.category.name ?? request.eventCategory?.name ?? details?.categoryName ?? "Event",
+      eventName:
+        event?.name ?? (details?.eventName || request.subject),
+      categoryId:
+        event?.category.id ??
+        request.eventCategoryId ??
+        details?.categoryId ??
+        "",
+      categoryName:
+        event?.category.name ??
+        request.eventCategory?.name ??
+        details?.categoryName ??
+        "Event",
       eventDate: (event?.eventDate ?? request.preferredEventDate)?.toISOString().slice(0, 10) ?? "",
       expectedGuests: event?.expectedGuests ?? request.eventExpectedGuests ?? details?.expectedGuests ?? 0,
       venue:

@@ -1,3 +1,8 @@
+import {
+  privateEventTypes,
+  privateEventTypeLabel,
+} from "@/lib/private-event-constants";
+
 export const enquiryStatuses = [
   "NEW",
   "OPEN",
@@ -9,9 +14,35 @@ export const enquiryStatuses = [
   "LOST",
 ] as const;
 
+export const agentEnquiryStatuses = [
+  "NEW",
+  "OPEN",
+  "IN_PROGRESS",
+  "WAITING_FOR_CUSTOMER",
+  "FOLLOW_UP_REQUIRED",
+  "CLOSED",
+  "LOST",
+] as const;
+
 export const enquiryPriorities = ["LOW", "MEDIUM", "HIGH"] as const;
 
+export const generalEnquiryTypes = [
+  { label: "Dining & Restaurant", value: "GENERAL_DINING_RESTAURANT" },
+  { label: "Food & Drinks", value: "GENERAL_FOOD_DRINKS" },
+  {
+    label: "Entertainment & Performances",
+    value: "GENERAL_ENTERTAINMENT_PERFORMANCES",
+  },
+  { label: "Venue & Facilities", value: "GENERAL_VENUE_FACILITIES" },
+  { label: "Group Dining", value: "GENERAL_GROUP_DINING" },
+  { label: "General Questions", value: "GENERAL_QUESTIONS" },
+  { label: "Other", value: "GENERAL_OTHER" },
+] as const;
+
 export const enquiryTypes = [
+  "CONTACT",
+  ...generalEnquiryTypes.map((type) => type.value),
+  ...privateEventTypes.map((type) => type.value),
   "Dining",
   "General dining",
   "Group dining",
@@ -45,6 +76,25 @@ export const customerEnquiryTypes = [
   { label: "Other", value: "Other" },
 ] as const;
 
+export const customerEnquiryFilterTypes = [
+  { label: "Contact", value: "CONTACT" },
+  ...generalEnquiryTypes,
+  ...privateEventTypes,
+  ...customerEnquiryTypes,
+] as const;
+
+export function enquiryTypeLabel(value: string) {
+  if (value === "CONTACT") return "Contact";
+  return (
+    generalEnquiryTypes.find((type) => type.value === value)?.label ??
+    privateEventTypeLabel(value)
+  );
+}
+
+export function isPublicEnquiryType(value: string) {
+  return value === "CONTACT" || generalEnquiryTypes.some((type) => type.value === value);
+}
+
 export type EnquiryStatusValue = (typeof enquiryStatuses)[number];
 export type EnquiryPriorityValue = (typeof enquiryPriorities)[number];
 export type EnquiryTypeValue = (typeof enquiryTypes)[number];
@@ -68,5 +118,11 @@ export type EnquiryInput = {
 };
 
 export type EnquiryActionResult =
-  | { success: true; enquiryNumber?: string; bookingNumber?: string }
+  | {
+      success: true;
+      enquiryNumber?: string;
+      bookingNumber?: string;
+      customerEmailSent?: boolean;
+      agentEmailSent?: boolean;
+    }
   | { success: false; message: string };

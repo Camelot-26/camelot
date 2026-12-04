@@ -9,7 +9,7 @@ const globalForPrisma = globalThis as typeof globalThis & {
 };
 
 // Bump this when regenerating Prisma after a schema change; the dev global survives HMR.
-const prismaSchemaVersion = "restaurant-menu-categories-v1";
+const prismaSchemaVersion = "public-contact-enquiries-v1";
 
 function normalizePostgresSslMode(connectionString: string) {
   const url = new URL(connectionString);

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import {
-  customerEnquiryTypes,
+  customerEnquiryFilterTypes,
+  enquiryTypeLabel,
   enquiryStatuses,
   type EnquiryStatusValue,
 } from "@/lib/enquiry-constants";
@@ -94,7 +95,7 @@ export function CustomerEnquiries({
             <span className="sr-only">Filter by enquiry type</span>
             <select defaultValue={filters.type} name="type">
               <option value="">All enquiry types</option>
-              {customerEnquiryTypes.map((type) => (
+              {customerEnquiryFilterTypes.map((type) => (
                 <option key={type.value} value={type.value}>
                   {type.label}
                 </option>
@@ -141,7 +142,11 @@ export function CustomerEnquiries({
                       <strong>{enquiry.enquiryNumber}</strong>
                     </td>
                     <td data-label="Subject">{enquiry.subject}</td>
-                    <td data-label="Enquiry type">{enquiry.enquiryType}</td>
+                    <td data-label="Enquiry type">
+                      {customerEnquiryFilterTypes.find(
+                        (type) => type.value === enquiry.enquiryType,
+                      )?.label ?? enquiryTypeLabel(enquiry.enquiryType)}
+                    </td>
                     <td data-label="Created date">
                       {formatDate(enquiry.createdAt)}
                     </td>

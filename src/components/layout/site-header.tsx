@@ -1,9 +1,12 @@
 import Link from "next/link";
 
 const navigation = [
-  { href: "/about", label: "Our story" },
-  { href: "/experiences", label: "Experiences" },
-  { href: "/contact", label: "Contact" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#performance", label: "What's On" },
+  { href: "/#menu", label: "Food & Drinks" },
+  { href: "/#spaces", label: "Venue" },
+  { href: "/private-events", label: "Private Events" },
+  { href: "/contact", label: "Contact Us" },
 ];
 
 export function SiteHeader() {
@@ -19,9 +22,30 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
-      <Link className="header-login" href="/login">
-        Account <span aria-hidden="true">↗</span>
-      </Link>
+      <div className="site-header-actions">
+        <Link className="header-account" href="/login">
+          Account
+        </Link>
+        <Link className="header-booking" href="/customer/bookings/new">
+          Book a Table
+        </Link>
+        <details className="site-menu">
+          <summary aria-label="Toggle main navigation menu">
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </summary>
+          <nav aria-label="Mobile main navigation" className="site-menu-panel">
+            {navigation.map((item) => (
+              <Link href={item.href} key={item.href}>
+                {item.label}
+              </Link>
+            ))}
+            <Link href="/general-enquiry">General Enquiry</Link>
+            <Link href="/login">Account</Link>
+          </nav>
+        </details>
+      </div>
     </header>
   );
 }

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CustomerEnquiryLoading } from "@/components/customer/customer-enquiry-loading";
 import { CustomerEnquiries } from "@/components/customer/customer-enquiries";
 import {
-  customerEnquiryTypes,
+  customerEnquiryFilterTypes,
   enquiryStatuses,
   type EnquiryStatusValue,
 } from "@/lib/enquiry-constants";
@@ -49,9 +49,8 @@ async function CustomerEnquiriesContent({
   const params = await searchParams;
   const query = firstValue(params.q)?.trim().slice(0, 120) ?? "";
   const typeValue = firstValue(params.type);
-  const enquiryType = customerEnquiryTypes.find(
-    (type) => type.value === typeValue,
-  )?.value;
+  const enquiryType =
+    customerEnquiryFilterTypes.find((type) => type.value === typeValue)?.value;
   const statusValue = firstValue(params.status);
   const status = enquiryStatuses.find(
     (value) => value === statusValue,
