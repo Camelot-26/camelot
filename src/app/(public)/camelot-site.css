@@ -1021,3 +1021,29 @@ body:has(.camelot-home) .site-footer {
     transition: none;
   }
 }
+
+.hero-film {
+  filter: saturate(0.92) contrast(1.05) brightness(1.05);
+}
+
+.hero-shade {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 4, 5, 0.82) 0%,
+      rgba(12, 6, 8, 0.43) 48%,
+      rgba(12, 6, 8, 0.05) 82%
+    ),
+    linear-gradient(0deg, rgba(8, 4, 6, 0.68), transparent 48%);
+}
+
+@media (max-width: 850px) {
+  .hero-shade {
+    background: linear-gradient(
+      0deg,
+      rgba(8, 4, 6, 0.86) 8%,
+      rgba(8, 4, 6, 0.34) 64%,
+      rgba(8, 4, 6, 0.42)
+    );
+  }
+}
