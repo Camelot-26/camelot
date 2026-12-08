@@ -118,6 +118,16 @@ const adminNavigation: AdminNavigationSection[] = [
     ],
   },
   {
+    id: "marketing",
+    icon: "mail",
+    label: "Marketing",
+    items: [
+      { href: "/admin/marketing/opening-list", icon: "calendar", label: "Opening List" },
+      { href: "/admin/marketing/subscribers", icon: "users", label: "Subscribers" },
+      { href: "/admin/marketing/announcements", icon: "bell", label: "Announcements" },
+    ],
+  },
+  {
     id: "users",
     icon: "users",
     label: "Users",
@@ -172,6 +182,8 @@ const adminNavigation: AdminNavigationSection[] = [
     label: "Settings",
     items: [
       { href: "/admin/settings", icon: "settings", label: "General Settings" },
+      { href: "/admin/settings/reservation", icon: "booking", label: "Reservation Settings" },
+      { href: "/admin/settings/venue", icon: "page", label: "Venue Information" },
       { icon: "bell", label: "Notifications" },
     ],
   },

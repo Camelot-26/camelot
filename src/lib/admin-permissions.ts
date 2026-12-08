@@ -6,6 +6,7 @@ export const adminPermissionSections = [
   { key: "users", label: "Users & back-office accounts", canManage: true },
   { key: "restaurant", label: "Restaurant", canManage: true },
   { key: "website", label: "Website content", canManage: true },
+  { key: "marketing", label: "Marketing", canManage: true },
   { key: "settings", label: "Settings", canManage: true },
   { key: "roles", label: "Roles & permissions", canManage: true },
 ] as const;
@@ -77,6 +78,7 @@ export function getAdminPermissionForPath(path: string): AdminPermission | null 
   if (path.startsWith("/admin/pages") || path.startsWith("/admin/banners")) {
     return "website.view";
   }
+  if (path.startsWith("/admin/marketing")) return "marketing.view";
   if (path.startsWith("/admin/settings")) return "settings.view";
   if (path.startsWith("/admin/roles") || path.startsWith("/admin/permissions")) {
     return "roles.view";

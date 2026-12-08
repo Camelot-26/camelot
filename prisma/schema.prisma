@@ -540,3 +540,73 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
+
+model MarketingSubscriber {
+  id          String    @id
+  name        String
+  email       String    @unique
+  phone       String?
+  source      String    @default("admin")
+  isSubscribed Boolean   @default(true) @map("is_subscribed")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([isSubscribed, createdAt])
+  @@map("marketing_subscribers")
+}
+
+model OpeningListEntry {
+  id          String   @id
+  name        String
+  email       String
+  phone       String?
+  partySize   Int      @default(1) @map("party_size")
+  notes       String?  @db.Text
+  status      String   @default("WAITING")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("opening_list_entries")
+}
+
+model MarketingAnnouncement {
+  id          String    @id
+  title       String
+  content     String    @db.Text
+  isPublished Boolean   @default(false) @map("is_published")
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([isPublished, publishedAt])
+  @@map("marketing_announcements")
+}
+
+model ReservationSettings {
+  id                    String   @id @default("default")
+  reservationsEnabled   Boolean  @default(true) @map("reservations_enabled")
+  bookingLeadTimeHours  Int      @default(2) @map("booking_lead_time_hours")
+  bookingWindowDays     Int      @default(90) @map("booking_window_days")
+  maxPartySize          Int      @default(12) @map("max_party_size")
+  defaultDurationMinutes Int     @default(120) @map("default_duration_minutes")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@map("reservation_settings")
+}
+
+model VenueInformation {
+  id          String   @id @default("default")
+  name        String   @default("Camelot")
+  address     String   @db.Text
+  phone       String?
+  email       String?
+  description String   @default("") @db.Text
+  openingHours String  @default("") @map("opening_hours") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("venue_information")
+}

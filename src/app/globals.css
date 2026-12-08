@@ -5180,6 +5180,49 @@ a {
   flex: 1;
 }
 
+.admin-marketing-modal {
+  width: min(100%, 680px);
+}
+
+.admin-marketing-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  padding: 20px 24px 24px;
+}
+
+.admin-marketing-form label {
+  min-width: 0;
+}
+
+.admin-marketing-form textarea {
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  border: 1px solid var(--admin-line, var(--line));
+  border-radius: 6px;
+  padding: 9px 10px;
+  background: var(--admin-surface, white);
+  color: var(--admin-ink, var(--ink));
+  font: inherit;
+  font-size: 13px;
+}
+
+.admin-marketing-form label:has(textarea),
+.admin-marketing-form label:has(input[type="checkbox"]),
+.admin-marketing-form .admin-event-modal-actions {
+  grid-column: 1 / -1;
+}
+
+.admin-marketing-form .admin-event-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding-top: 16px;
+  border-top: 1px solid var(--admin-line, var(--line));
+}
+
 .admin-event-category-list {
   display: grid;
   gap: 8px;
