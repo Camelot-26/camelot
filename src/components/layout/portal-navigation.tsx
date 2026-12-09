@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import {
   getAdminPermissionForPath,
@@ -172,8 +172,10 @@ const adminNavigation: AdminNavigationSection[] = [
     icon: "chart",
     label: "Reports",
     items: [
-      { icon: "chart", label: "Booking Reports" },
-      { icon: "chart", label: "Agent Reports" },
+      { href: "/admin/reports/enquiries", icon: "chart", label: "Enquiry Report" },
+      { href: "/admin/reports/events", icon: "chart", label: "Event Report" },
+      { href: "/admin/reports/bookings", icon: "chart", label: "Booking Report" },
+      { href: "/admin/reports/agents", icon: "chart", label: "Agent Report" },
     ],
   },
   {
@@ -184,7 +186,7 @@ const adminNavigation: AdminNavigationSection[] = [
       { href: "/admin/settings", icon: "settings", label: "General Settings" },
       { href: "/admin/settings/reservation", icon: "booking", label: "Reservation Settings" },
       { href: "/admin/settings/venue", icon: "page", label: "Venue Information" },
-      { icon: "bell", label: "Notifications" },
+      { href: "/admin/settings/notifications", icon: "bell", label: "Notifications" },
     ],
   },
 ];
@@ -222,12 +224,15 @@ export function PortalNavigation({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const groupedNavigation =
-    role === "admin"
+  const groupedNavigation = useMemo(
+    () =>
+      role === "admin"
       ? adminNavigation
       : role === "agent"
         ? agentNavigation
-        : [];
+        : [],
+    [role],
+  );
   const [expandedSection, setExpandedSection] = useState<string | null>(
     () =>
       groupedNavigation.find((section) =>
@@ -238,7 +243,13 @@ export function PortalNavigation({
     const activeSection = groupedNavigation.find((section) =>
       section.items.some((item) => item.href === pathname),
     );
-    if (activeSection) setExpandedSection(activeSection.id);
+    if (activeSection) {
+      const timeout = window.setTimeout(
+        () => setExpandedSection(activeSection.id),
+        0,
+      );
+      return () => window.clearTimeout(timeout);
+    }
   }, [groupedNavigation, pathname]);
   const visibleAdminNavigation = adminNavigation
     .map((section) => ({

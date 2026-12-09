@@ -53,3 +53,26 @@ export async function saveVenueInformation(value: unknown): Promise<ActionResult
   revalidatePath("/admin/settings");
   return { success: true };
 }
+
+export async function saveNotificationSettings(value: unknown): Promise<ActionResult> {
+  await requireAdminPermission("settings.manage");
+  if (typeof value !== "object" || value === null) {
+    return { success: false, message: "Enter valid notification settings." };
+  }
+  const data = value as Record<string, unknown>;
+  const notificationSettings = {
+    bookingNotifications: data.bookingNotifications === true,
+    enquiryNotifications: data.enquiryNotifications === true,
+    eventNotifications: data.eventNotifications === true,
+    followupNotifications: data.followupNotifications === true,
+    emailNotifications: data.emailNotifications === true,
+  };
+  await getPrisma().notificationSettings.upsert({
+    where: { id: "default" },
+    create: { id: "default", ...notificationSettings },
+    update: notificationSettings,
+  });
+  revalidatePath("/admin/settings/notifications");
+  revalidatePath("/admin/settings");
+  return { success: true };
+}

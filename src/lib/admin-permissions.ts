@@ -79,6 +79,8 @@ export function getAdminPermissionForPath(path: string): AdminPermission | null 
     return "website.view";
   }
   if (path.startsWith("/admin/marketing")) return "marketing.view";
+  if (path.startsWith("/admin/reports/enquiries")) return "enquiries.view";
+  if (path.startsWith("/admin/reports/events")) return "events.view";
   if (path.startsWith("/admin/settings")) return "settings.view";
   if (path.startsWith("/admin/roles") || path.startsWith("/admin/permissions")) {
     return "roles.view";

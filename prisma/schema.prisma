@@ -610,3 +610,16 @@ model VenueInformation {
 
   @@map("venue_information")
 }
+
+model NotificationSettings {
+  id                    String   @id @default("default")
+  bookingNotifications  Boolean  @default(true) @map("booking_notifications")
+  enquiryNotifications  Boolean  @default(true) @map("enquiry_notifications")
+  eventNotifications    Boolean  @default(true) @map("event_notifications")
+  followupNotifications Boolean  @default(true) @map("followup_notifications")
+  emailNotifications    Boolean  @default(true) @map("email_notifications")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@map("notification_settings")
+}
