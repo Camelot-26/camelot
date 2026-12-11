@@ -295,13 +295,16 @@ export function CamelotExperience() {
           <a href="#spaces" onClick={closeMenu}>
             Venue
           </a>
-          <a href="#reserve" onClick={closeMenu}>
+          <Link href="/private-events" onClick={closeMenu}>
             Private Events
-          </a>
+          </Link>
+          <Link href="/contact" onClick={closeMenu}>
+            Contact Us
+          </Link>
         </nav>
-        <a className="nav-cta" href="#reserve">
-          Opening updates <span>↓</span>
-        </a>
+        <Link className="nav-cta" href="/customer/bookings/new">
+          Book a Table <span>↗</span>
+        </Link>
         <button
           className="menu"
           type="button"
@@ -754,8 +757,8 @@ export function CamelotExperience() {
               <em>to enter Camelot.</em>
             </h2>
             <p>
-              Opening reservations and private-event inquiries will launch
-              here after operating details and guest systems are confirmed.
+              Request a table, enquire about a private event, or get in touch
+              with our team. We will follow up to confirm the details.
             </p>
           </div>
           <div className="reserve-options">
@@ -764,12 +767,12 @@ export function CamelotExperience() {
               <p className="eyebrow">Dinner &amp; Performance</p>
               <h3>Your Night at Camelot</h3>
               <p>
-                Future access to opening reservations, food-and-drink previews
-                and confirmed programming.
+                Send your preferred date and party details to our team. We will
+                review your request and follow up to confirm availability.
               </p>
-              <span className="button primary status-button" aria-disabled="true">
-                Opening list coming soon
-              </span>
+              <Link className="button primary" href="/general-enquiry">
+                Make an Enquiry <span>↗</span>
+              </Link>
             </article>
             <article className="reserve-card buyout-card reveal">
               <span>02</span>
@@ -777,23 +780,24 @@ export function CamelotExperience() {
               <h3>Make the Room Yours</h3>
               <p>
                 Milestone celebrations, corporate gatherings, private-room
-                experiences and full-venue buyouts are planned.
+                experiences and full-venue buyouts. Tell us about your plans
+                and our team will follow up.
               </p>
-              <span className="button text status-button" aria-disabled="true">
-                Event inquiries coming soon
-              </span>
+              <Link className="button primary" href="/private-events">
+                Plan Your Event <span>↗</span>
+              </Link>
             </article>
             <article className="reserve-card bottle-card reveal">
               <span>03</span>
-              <p className="eyebrow">Opening Updates</p>
-              <h3>Be First Inside</h3>
+              <p className="eyebrow">Get in Touch</p>
+              <h3>Questions for Our Team</h3>
               <p>
-                Opening news, preview opportunities and confirmed event
-                announcements will be available here.
+                Ask about opening details, dining, entertainment, facilities,
+                or anything else. We are here to help.
               </p>
-              <span className="button text status-button" aria-disabled="true">
-                Updates coming soon
-              </span>
+              <Link className="button primary" href="/contact">
+                Contact Us <span>↗</span>
+              </Link>
             </article>
           </div>
         </section>
@@ -1045,23 +1049,42 @@ export function CamelotExperience() {
         </section>
       </div>
 
+      <footer className="camelot-footer">
+        <div className="camelot-footer-brand">
+          <Link href="/" aria-label="Camelot home">
+            <Image
+              src="/assets/camelot-mark.jpg"
+              alt="Camelot"
+              width={44}
+              height={44}
+            />
+          </Link>
+          <p>Dining · Performance · Private Celebrations</p>
+        </div>
+        <nav aria-label="Explore Camelot" className="camelot-footer-column">
+          <h2>Explore</h2>
+          <Link href="/#experience">Experience</Link>
+          <Link href="/#performance">What&apos;s On</Link>
+          <Link href="/#menu">Food &amp; Drinks</Link>
+          <Link href="/#spaces">Venue</Link>
+        </nav>
+        <nav aria-label="Get in touch" className="camelot-footer-column">
+          <h2>Get in Touch</h2>
+          <Link href="/contact">Contact Us</Link>
+          <Link href="/general-enquiry">General Enquiry</Link>
+          <Link href="/private-events">Private Events</Link>
+          <Link href="/customer/bookings/new">Book a Table</Link>
+        </nav>
+        <div className="camelot-footer-meta">
+          <small>© 2026 Camelot Dining Entertainment</small>
+          <Link href="/login">Account</Link>
+        </div>
+      </footer>
+
       <a className="mobile-reserve" href="#reserve">
         <span>Opening updates</span>
         <b>↓</b>
       </a>
-
-      <footer className="camelot-footer">
-        <Image
-          src="/assets/camelot-mark.jpg"
-          alt="Camelot"
-          width={52}
-          height={52}
-        />
-        <p>
-          Dining · Performance · Private Celebrations · House Collection
-        </p>
-        <p>© 2026 Camelot</p>
-      </footer>
 
       <dialog
         className="lightbox"

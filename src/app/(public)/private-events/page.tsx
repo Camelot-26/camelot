@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PrivateEventForm } from "@/components/private-events/private-event-form";
+import { PageBackLink } from "@/components/layout/page-back-link";
 import { getPrivateEventBudgetOptions } from "@/lib/private-event-options";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function PrivateEventsPage() {
         />
         <div className="private-events-hero-shade" />
         <div className="private-events-hero-copy">
+          <PageBackLink href="/">Back to Camelot</PageBackLink>
           <p className="eyebrow">Private events at Camelot</p>
           <h1>Celebrate Something Extraordinary at Camelot.</h1>
           <p>

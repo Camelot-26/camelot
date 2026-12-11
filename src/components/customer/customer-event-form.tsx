@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createCustomerEventRequest } from "@/app/(customer)/customer/events/actions";
+import { PageBackLink } from "@/components/layout/page-back-link";
 
 type EventCategoryOption = { id: string; name: string };
 
@@ -59,6 +59,7 @@ export function CustomerEventForm({
     <section className="admin-bookings-page customer-events-page">
       <header className="admin-bookings-header">
         <div>
+          <PageBackLink href="/customer/events">Back to my events</PageBackLink>
           <p className="eyebrow">Plan something memorable</p>
           <h1>Submit an event request</h1>
           <p>
@@ -188,9 +189,6 @@ export function CustomerEventForm({
           </p>
         )}
         <div className="customer-event-form-actions">
-          <Link className="admin-modal-secondary" href="/customer/events">
-            Back to my events
-          </Link>
           <button
             className="button button-dark"
             disabled={busy || categories.length === 0}

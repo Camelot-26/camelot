@@ -71,7 +71,7 @@ function PublicEnquiryForm({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!captchaToken) {
+    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captchaToken) {
       setMessage("Please complete the CAPTCHA verification before submitting.");
       return;
     }
@@ -309,11 +309,7 @@ function TurnstileCaptcha({
   }, [onError, onToken, scriptReady, siteKey]);
 
   if (!siteKey) {
-    return (
-      <p className="contact-captcha-status" role="alert">
-        CAPTCHA verification is not configured. Please try again later.
-      </p>
-    );
+    return null;
   }
 
   return (

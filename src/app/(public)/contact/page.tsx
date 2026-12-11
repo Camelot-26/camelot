@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/contact-form";
+import { PageBackLink } from "@/components/layout/page-back-link";
 
 export const metadata: Metadata = {
   title: "Get in Touch | Camelot",
@@ -11,6 +12,7 @@ export default function ContactPage() {
   return (
     <div className="contact-page">
       <header className="contact-hero contact-hero--contact">
+        <PageBackLink href="/">Back to Camelot</PageBackLink>
         <p className="eyebrow">Camelot Dining Entertainment</p>
         <h1>Get in Touch</h1>
         <p>

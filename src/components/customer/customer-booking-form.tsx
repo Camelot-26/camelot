@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createCustomerBooking } from "@/app/(customer)/customer/bookings/actions";
 import { bookingTypes } from "@/lib/booking-constants";
+import { PageBackLink } from "@/components/layout/page-back-link";
 
 export function CustomerBookingForm({
   profile,
@@ -48,6 +48,7 @@ export function CustomerBookingForm({
     <section className="admin-bookings-page customer-bookings-page">
       <header className="admin-bookings-header">
         <div>
+          <PageBackLink href="/customer/bookings">Back to my bookings</PageBackLink>
           <p className="eyebrow">Your visits</p>
           <h1>Request a booking</h1>
           <p>Send your preferred details to the Camelot team for confirmation.</p>
@@ -120,9 +121,6 @@ export function CustomerBookingForm({
           </p>
         )}
         <div className="customer-booking-form-actions">
-          <Link className="admin-modal-secondary" href="/customer/bookings">
-            Back to my bookings
-          </Link>
           <button className="button button-dark" disabled={busy} type="submit">
             {busy ? "Sending request…" : "Submit booking request"}
           </button>

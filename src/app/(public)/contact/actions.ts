@@ -61,25 +61,31 @@ export async function submitPublicEnquiry(
     };
   }
   const captchaToken = readText(formData, "captchaToken")?.trim();
-  if (!captchaToken) {
+  const captchaConfigured = Boolean(
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() &&
+      process.env.TURNSTILE_SECRET_KEY?.trim(),
+  );
+  if (captchaConfigured && !captchaToken) {
     return {
       success: false,
       message: "Please complete the CAPTCHA verification and try again.",
     };
   }
-  try {
-    if (!(await verifyTurnstileToken(captchaToken))) {
+  if (captchaConfigured) {
+    try {
+      if (!(await verifyTurnstileToken(captchaToken!))) {
+        return {
+          success: false,
+          message: "CAPTCHA verification failed or expired. Please try again.",
+        };
+      }
+    } catch (error) {
+      console.error("Could not verify the public enquiry CAPTCHA.", error);
       return {
         success: false,
-        message: "CAPTCHA verification failed or expired. Please try again.",
+        message: "CAPTCHA verification is temporarily unavailable. Please try again later.",
       };
     }
-  } catch (error) {
-    console.error("Could not verify the public enquiry CAPTCHA.", error);
-    return {
-      success: false,
-      message: "CAPTCHA verification is temporarily unavailable. Please try again later.",
-    };
   }
 
   const values = {

@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createCustomerEnquiry } from "@/app/(customer)/customer/enquiries/actions";
 import { customerEnquiryTypes } from "@/lib/enquiry-constants";
+import { PageBackLink } from "@/components/layout/page-back-link";
 
 export function CustomerEnquiryForm({
   profile,
@@ -43,6 +43,7 @@ export function CustomerEnquiryForm({
     <section className="admin-enquiries-page customer-enquiries-page">
       <header className="admin-enquiries-header">
         <div>
+          <PageBackLink href="/customer/enquiries">Back to my enquiries</PageBackLink>
           <p className="eyebrow">Get in touch</p>
           <h1>New enquiry</h1>
           <p>Send your question to the Camelot team.</p>
@@ -98,9 +99,6 @@ export function CustomerEnquiryForm({
           </p>
         )}
         <div className="customer-enquiry-form-actions">
-          <Link className="admin-modal-secondary" href="/customer/enquiries">
-            Back to my enquiries
-          </Link>
           <button className="button button-dark" disabled={busy} type="submit">
             {busy ? "Submitting…" : "Submit enquiry"}
           </button>

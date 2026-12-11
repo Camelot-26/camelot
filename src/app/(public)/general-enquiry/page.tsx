@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GeneralEnquiryForm } from "@/components/contact/contact-form";
+import { PageBackLink } from "@/components/layout/page-back-link";
 
 export const metadata: Metadata = {
   title: "General Enquiry | Camelot",
@@ -11,6 +12,7 @@ export default function GeneralEnquiryPage() {
   return (
     <div className="contact-page">
       <header className="contact-hero contact-hero--general">
+        <PageBackLink href="/">Back to Camelot</PageBackLink>
         <p className="eyebrow">Camelot Dining Entertainment</p>
         <h1>How Can We Help?</h1>
         <p>
