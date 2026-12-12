@@ -751,9 +751,9 @@ export function CamelotExperience() {
           <div className="founding-copy reveal">
             <p className="eyebrow">Founding members</p>
             <h2>
-              Be first through
+              Be the first
               <br />
-              <em>the gates.</em>
+              <em>to know.</em>
             </h2>
             <p>
               Join the founding list for first access to opening-night tables,
