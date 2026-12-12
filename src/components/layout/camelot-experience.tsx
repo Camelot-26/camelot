@@ -749,7 +749,7 @@ export function CamelotExperience() {
 
         <section className="founding-section" id="founding">
           <div className="founding-copy reveal">
-            <p className="eyebrow">The Round Table · Founding members</p>
+            <p className="eyebrow">Founding members</p>
             <h2>
               Be first through
               <br />
@@ -758,7 +758,7 @@ export function CamelotExperience() {
             <p>
               Join the founding list for first access to opening-night tables,
               performance presales and member-only evenings. Founding members
-              start Camelot&apos;s rewards program one tier up, with a birthday and anniversary gift from the house.
+              get a birthday and anniversary gift from the house.
             </p>
           </div>
           <FoundingListForm />

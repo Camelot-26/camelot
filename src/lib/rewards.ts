@@ -1,4 +1,4 @@
-// Three Gates rewards: shared rules (no server-only imports, safe for client too).
+// Rewards (internal plan name: Three Gates): shared rules (no server-only imports, safe for client too).
 
 /** Letters/digits that are hard to confuse when hand-written or read aloud. */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -59,22 +59,22 @@ export function formatPhone(phone: string) {
 export const REWARD_GATES = [
   {
     gate: 1,
-    label: "Gate 1 · First visit",
-    hint: "Given at the end of a first visit. Brings the guest back for visit 2.",
+    label: "1st visit",
+    hint: "Give at the end of the guest's first visit. Good for their next visit.",
     defaultOffer: "Complimentary signature entrée on your next visit",
     defaultCost: 7,
   },
   {
     gate: 2,
-    label: "Gate 2 · Second visit",
-    hint: "Hand-written by the manager on visit 2. Brings the guest back for visit 3.",
+    label: "2nd visit",
+    hint: "Manager writes it by hand on the second visit. Good for their next visit.",
     defaultOffer: "$10 off a cocktail flight on your next visit",
     defaultCost: 0,
   },
   {
     gate: 3,
-    label: "Gate 3 · Third visit",
-    hint: "Given on visit 3. After this the guest joins the Round Table membership.",
+    label: "3rd visit",
+    hint: "Give on the third visit. The guest is now a regular.",
     defaultOffer: "Complimentary signature dessert",
     defaultCost: 4,
   },

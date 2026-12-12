@@ -41,7 +41,7 @@ export async function issueRewardCard(value: unknown): Promise<RewardActionResul
   if (!record(value)) return { success: false, message: "Enter the card details." };
 
   const gate = Number(value.gate);
-  if (![1, 2, 3].includes(gate)) return { success: false, message: "Choose gate 1, 2 or 3." };
+  if (![1, 2, 3].includes(gate)) return { success: false, message: "Choose 1st, 2nd or 3rd visit." };
 
   const offer = cleanText(value.offer, 160);
   if (!offer) return { success: false, message: "Write the offer exactly as on the card." };
@@ -194,8 +194,8 @@ export async function redeemRewardCard(value: unknown): Promise<RewardActionResu
   revalidatePath("/admin/rewards");
   const next =
     returnVisit >= 3
-      ? "Third visit: give the Gate 3 reward and enrol them in the Round Table."
-      : `Visit ${returnVisit}: manager should visit the table and hand-write the Gate ${returnVisit} card.`;
+      ? "Third visit: give the 3rd visit gift. This guest is now a regular."
+      : `Visit ${returnVisit}: manager should visit the table and hand-write the 2nd visit gift card.`;
   return { success: true, message: `Redeemed: ${card.offer}. ${next}` };
 }
 

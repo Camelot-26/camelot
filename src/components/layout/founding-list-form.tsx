@@ -38,7 +38,7 @@ export function FoundingListForm() {
   if (done) {
     return (
       <div className="founding-success" role="status">
-        <h3>Welcome to the Round Table.</h3>
+        <h3>You&apos;re on the list.</h3>
         <p>{status}</p>
       </div>
     );

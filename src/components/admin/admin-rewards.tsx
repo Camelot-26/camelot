@@ -78,11 +78,10 @@ export function AdminRewards({
     <section className="admin-events-page admin-menu-page admin-rewards-page">
       <header className="admin-events-header">
         <div>
-          <p className="eyebrow">Marketing · Three Gates</p>
-          <h1>Three Gates Rewards</h1>
+          <p className="eyebrow">Marketing</p>
+          <h1>Rewards</h1>
           <p>
-            Every guest gets three reasons to return. Log each hand-written card here at the
-            table, and redeem it when the guest comes back.
+            Log each gift card the manager gives at the table, and redeem it when the guest returns.
           </p>
         </div>
       </header>
@@ -98,7 +97,7 @@ export function AdminRewards({
       <div className="rewards-stats">
         {stats.map((item) => (
           <article key={item.gate}>
-            <span>Gate {item.gate}</span>
+            <span>{["1st", "2nd", "3rd"].at(item.gate - 1)} visit gift</span>
             <strong>
               {item.issued ? Math.round((item.redeemed / item.issued) * 100) : 0}%
             </strong>
@@ -136,7 +135,7 @@ export function AdminRewards({
 
         <form className="admin-bookings-panel rewards-form" onSubmit={onIssue}>
           <h2>Log a card at the table</h2>
-          <div className="rewards-gate-picker" role="radiogroup" aria-label="Gate">
+          <div className="rewards-gate-picker" role="radiogroup" aria-label="Which visit">
             {REWARD_GATES.map((item) => (
               <button
                 aria-checked={gate === item.gate}
@@ -195,7 +194,7 @@ export function AdminRewards({
             <thead>
               <tr>
                 <th>Code</th>
-                <th>Gate</th>
+                <th>Visit</th>
                 <th>Offer</th>
                 <th>Guest</th>
                 <th>Issued</th>
@@ -208,7 +207,7 @@ export function AdminRewards({
               {cards.map((card) => (
                 <tr key={card.id}>
                   <td><strong>{card.code}</strong><br /><small>{card.channel}</small></td>
-                  <td>{card.gate}</td>
+                  <td>{["1st", "2nd", "3rd"].at(card.gate - 1)}</td>
                   <td>{card.offer}</td>
                   <td>{card.guest}</td>
                   <td>{card.issuedAt}<br /><small>{card.issuedBy}</small></td>
