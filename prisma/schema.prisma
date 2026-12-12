@@ -689,3 +689,79 @@ model RewardCard {
   @@index([issuedAt])
   @@map("reward_cards")
 }
+
+// ── Tasks and checklists ───────────────────────────────────────────────
+// Every piece of work is a task with a role, a due time and an owner when done.
+// The system creates tasks itself (enquiry replies, follow-ups, first-time
+// tables, daily checklists); managers can add their own.
+
+enum StaffTaskStatus {
+  OPEN
+  DONE
+  CANCELLED
+}
+
+model StaffTask {
+  id              String          @id
+  title           String
+  details         String?         @db.Text
+  kind            String          @default("manual")
+  role            String
+  dueAt           DateTime        @map("due_at")
+  status          StaffTaskStatus @default(OPEN)
+  requiresPhoto   Boolean         @default(false) @map("requires_photo")
+  sourceKey       String?         @unique @map("source_key")
+  link            String?
+  completedAt     DateTime?       @map("completed_at")
+  completedById   String?         @map("completed_by")
+  completedByName String?         @map("completed_by_name")
+  completionNote  String?         @map("completion_note") @db.Text
+  photoId         String?         @map("photo_id")
+  createdByName   String?         @map("created_by_name")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  photo           ProofPhoto?     @relation(fields: [photoId], references: [id], onDelete: SetNull)
+
+  @@index([status, dueAt])
+  @@index([role, status])
+  @@map("staff_tasks")
+}
+
+model ChecklistTemplate {
+  id        String                  @id
+  name      String
+  role      String
+  dueTime   String                  @map("due_time") @db.VarChar(5)
+  isActive  Boolean                 @default(true) @map("is_active")
+  sortOrder Int                     @default(0) @map("sort_order")
+  createdAt DateTime                @default(now()) @map("created_at")
+  updatedAt DateTime                @updatedAt @map("updated_at")
+  items     ChecklistTemplateItem[]
+
+  @@map("checklist_templates")
+}
+
+model ChecklistTemplateItem {
+  id            String            @id
+  templateId    String            @map("template_id")
+  label         String
+  requiresPhoto Boolean           @default(false) @map("requires_photo")
+  sortOrder     Int               @default(0) @map("sort_order")
+  template      ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId, sortOrder])
+  @@map("checklist_template_items")
+}
+
+// Small, compressed photos kept as proof (checklists, deliveries, temperatures).
+model ProofPhoto {
+  id          String      @id
+  mimeType    String      @map("mime_type")
+  data        Bytes
+  sizeBytes   Int         @map("size_bytes")
+  takenByName String?     @map("taken_by_name")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  tasks       StaffTask[]
+
+  @@map("proof_photos")
+}

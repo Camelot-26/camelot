@@ -19,6 +19,7 @@ export function AdminTonight({ data }: { data: TonightData }) {
     { label: "First-time guests", value: data.firstTimers, detail: "Manager visits every table" },
     { label: "Gifts expiring", value: data.expiringCards.length, detail: "In the next 3 days" },
     { label: "Follow-ups due", value: data.followUps.length, detail: `${data.newEnquiries} new enquiries` },
+    { label: "Overdue tasks", value: data.overdueTasks, detail: "Across all roles", href: "/admin/tasks" },
   ];
 
   return (
@@ -36,7 +37,7 @@ export function AdminTonight({ data }: { data: TonightData }) {
 
       <div className="admin-metrics" aria-label="Today at a glance">
         {metrics.map((metric, index) => (
-          <article className="admin-metric" key={metric.label}>
+          <article className={`admin-metric${metric.label === "Overdue tasks" && metric.value > 0 ? " is-alert" : ""}`} key={metric.label}>
             <div className="admin-metric-top">
               <span>{metric.label}</span>
               <span className="admin-metric-index">0{index + 1}</span>

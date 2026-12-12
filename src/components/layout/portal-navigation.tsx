@@ -115,6 +115,7 @@ const adminNavigation: AdminNavigationSection[] = [
       { href: "/admin/enquiries", icon: "mail", label: "Enquiry" },
       { href: "/admin/event-categories", icon: "category", label: "Event Category" },
       { href: "/admin/events", icon: "calendar", label: "Events" },
+      { href: "/admin/tasks", icon: "calendar", label: "Tasks and checklists" },
     ],
   },
   {
