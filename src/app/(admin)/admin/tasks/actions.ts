@@ -7,6 +7,7 @@ import { getAuth } from "@/lib/auth";
 import { requireAdminPermission } from "@/lib/authorization";
 import { getPrisma } from "@/lib/prisma";
 import { isStaffRole, venueDateTime } from "@/lib/tasks";
+import { trainingBlocker } from "@/lib/training";
 import { venueToday } from "@/lib/tonight";
 
 export type TaskActionResult = { success: true; message: string } | { success: false; message: string };
@@ -47,6 +48,8 @@ export async function completeTask(value: unknown): Promise<TaskActionResult> {
   if (task.requiresPhoto && !photo) return { success: false, message: "This task needs a photo as proof." };
   const note = text(value.note, 1000) || null;
   const staff = await staffName();
+  const blocker = await trainingBlocker(staff.id);
+  if (blocker) return { success: false, message: blocker };
 
   await prisma.$transaction(async (tx) => {
     let photoId: string | null = null;

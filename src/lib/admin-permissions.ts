@@ -8,6 +8,7 @@ export const adminPermissionSections = [
   { key: "website", label: "Website content", canManage: true },
   { key: "marketing", label: "Marketing", canManage: true },
   { key: "tasks", label: "Tasks and checklists", canManage: true },
+  { key: "training", label: "Training and policies (edit, assign roles)", canManage: true },
   { key: "settings", label: "Settings", canManage: true },
   { key: "roles", label: "Roles & permissions", canManage: true },
 ] as const;
@@ -80,6 +81,8 @@ export function getAdminPermissionForPath(path: string): AdminPermission | null 
     return "website.view";
   }
   if (path.startsWith("/admin/tasks")) return "tasks.view";
+  // Every staff member can open their own training; editing needs training.manage.
+  if (path.startsWith("/admin/training")) return "dashboard.view";
   if (path.startsWith("/admin/marketing") || path.startsWith("/admin/rewards")) {
     return "marketing.view";
   }

@@ -765,3 +765,50 @@ model ProofPhoto {
 
   @@map("proof_photos")
 }
+
+// ── Training, procedures and policies ──────────────────────────────────
+// A procedure (SOP) or policy applies to one or more staff roles. Staff must
+// sign each one for their role; a new version needs a new signature.
+
+model StaffProfile {
+  id        String   @id
+  userId    String   @unique @map("user_id")
+  staffRole String   @map("staff_role")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("staff_profiles")
+}
+
+model Sop {
+  id              String              @id
+  title           String
+  category        String              @default("Procedure")
+  roles           String[]
+  summary         String?             @db.Text
+  steps           String[]
+  videoUrl        String?             @map("video_url")
+  isPolicy        Boolean             @default(false) @map("is_policy")
+  version         Int                 @default(1)
+  isActive        Boolean             @default(true) @map("is_active")
+  updatedByName   String?             @map("updated_by_name")
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
+  acknowledgements SopAcknowledgement[]
+
+  @@map("sops")
+}
+
+model SopAcknowledgement {
+  id        String   @id
+  sopId     String   @map("sop_id")
+  userId    String   @map("user_id")
+  userName  String   @map("user_name")
+  version   Int
+  signedAt  DateTime @default(now()) @map("signed_at")
+  sop       Sop      @relation(fields: [sopId], references: [id], onDelete: Cascade)
+
+  @@unique([sopId, userId, version])
+  @@index([userId])
+  @@map("sop_acknowledgements")
+}
