@@ -104,7 +104,10 @@ const adminNavigation: AdminNavigationSection[] = [
     id: "overview",
     icon: "dashboard",
     label: "Overview",
-    items: [{ href: "/admin/dashboard", icon: "dashboard", label: "Dashboard" }],
+    items: [
+      { href: "/admin/dashboard", icon: "dashboard", label: "Dashboard" },
+      { href: "/admin/scorecard", icon: "dashboard", label: "Scorecard" },
+    ],
   },
   {
     id: "operations",

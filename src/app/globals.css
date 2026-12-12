@@ -7986,3 +7986,11 @@ a {
 .admin-shows-page .shows-item table{margin-top:14px}
 .admin-shows-page .shows-request-actions button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:6px;padding:5px 10px;margin-right:6px;cursor:pointer;font-size:12px}
 .admin-shows-page .training-form textarea{width:100%;padding:10px 12px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;font-size:15px}
+
+/* Scorecard */
+.admin-scorecard-page .scorecard-heading{font-size:18px;margin:28px 0 12px}
+.admin-scorecard-page .scorecard-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.admin-scorecard-page .tasks-summary small{opacity:.65;font-size:12px}
+.admin-scorecard-page .scorecard-table{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;overflow:hidden}
+.admin-scorecard-page .tasks-roles a{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;color:inherit}
+.admin-scorecard-page .tasks-roles a.active{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
