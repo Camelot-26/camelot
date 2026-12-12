@@ -111,7 +111,9 @@ async function AdminDashboardData({
 
   return (
     <>
-      <AdminTonight data={tonight} />
+      {hasAdminPermission(adminPermissions, "bookings.view", isSuperAdmin) && (
+        <AdminTonight data={tonight} fullPhone={hasAdminPermission(adminPermissions, "guests.manage", isSuperAdmin)} />
+      )}
 
       <div className="admin-panel-heading admin-accounts-heading">
         <div>

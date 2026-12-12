@@ -7,7 +7,14 @@ export const adminPermissionSections = [
   { key: "restaurant", label: "Restaurant", canManage: true },
   { key: "website", label: "Website content", canManage: true },
   { key: "marketing", label: "Marketing", canManage: true },
-  { key: "tasks", label: "Tasks and checklists", canManage: true },
+  { key: "scorecard", label: "Scorecard", canManage: false },
+  { key: "guests", label: "Guests (manage = full phone numbers and edits)", canManage: true },
+  { key: "guestExport", label: "Export the guest list", canManage: false },
+  { key: "rewards", label: "Rewards (view = redeem cards, manage = give and void)", canManage: true },
+  { key: "feedback", label: "Guest feedback", canManage: true },
+  { key: "tasks", label: "Tasks (view = do own tasks, manage = add, cancel, edit checklists)", canManage: true },
+  { key: "foodSafety", label: "Food safety logs (manage = record deliveries and temperatures)", canManage: true },
+  { key: "comps", label: "Comps (manage = record comps)", canManage: true },
   { key: "training", label: "Training and policies (edit, assign roles)", canManage: true },
   { key: "settings", label: "Settings", canManage: true },
   { key: "roles", label: "Roles & permissions", canManage: true },
@@ -81,11 +88,15 @@ export function getAdminPermissionForPath(path: string): AdminPermission | null 
   if (path.startsWith("/admin/pages") || path.startsWith("/admin/banners")) {
     return "website.view";
   }
-  if (path.startsWith("/admin/tasks") || path.startsWith("/admin/food-safety")) return "tasks.view";
+  if (path.startsWith("/admin/tasks")) return "tasks.view";
+  if (path.startsWith("/admin/food-safety")) return "foodSafety.view";
+  if (path.startsWith("/admin/guests")) return "guests.view";
+  if (path.startsWith("/admin/rewards")) return "rewards.view";
+  if (path.startsWith("/admin/feedback")) return "feedback.view";
   // Every staff member can open their own training; editing needs training.manage.
   if (path.startsWith("/admin/training")) return "dashboard.view";
-  if (path.startsWith("/admin/scorecard")) return "dashboard.view";
-  if (path.startsWith("/admin/marketing") || path.startsWith("/admin/rewards") || path.startsWith("/admin/feedback")) {
+  if (path.startsWith("/admin/scorecard")) return "scorecard.view";
+  if (path.startsWith("/admin/marketing")) {
     return "marketing.view";
   }
   if (path.startsWith("/admin/reports/enquiries")) return "enquiries.view";

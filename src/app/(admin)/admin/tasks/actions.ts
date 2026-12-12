@@ -27,7 +27,7 @@ async function staffName() {
 
 
 export async function completeTask(value: unknown): Promise<TaskActionResult> {
-  await requireAdminPermission("tasks.manage");
+  await requireAdminPermission("tasks.view");
   if (!record(value) || typeof value.id !== "string") return { success: false, message: "Select a task." };
   const prisma = getPrisma();
   const task = await prisma.staffTask.findUnique({ where: { id: value.id } });

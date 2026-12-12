@@ -1,13 +1,3 @@
-CREATE TABLE "staff_profiles" (
-    "id" TEXT NOT NULL,
-    "user_id" TEXT NOT NULL,
-    "staff_role" TEXT NOT NULL,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "staff_profiles_pkey" PRIMARY KEY ("id")
-);
-CREATE UNIQUE INDEX "staff_profiles_user_id_key" ON "staff_profiles"("user_id");
-
 CREATE TABLE "sops" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
@@ -72,7 +62,7 @@ INSERT INTO "sops" ("id", "title", "category", "roles", "summary", "steps", "is_
        'Any reading out of range: take the corrective action and record it at the same time.',
        'Tell the manager on duty immediately if equipment is failing.'],
  false, CURRENT_TIMESTAMP),
-('policy-tasks', 'Task Accountability Policy', 'Policy', ARRAY['GM','Manager','Host','Events','Kitchen','Bar'],
+('policy-tasks', 'Task Accountability Policy', 'Policy', ARRAY['GM','Manager','Host','Server / Bar','Kitchen','Events','Marketing'],
  'Assigned tasks are completed on time and recorded in the system. Missed tasks follow one ladder for everyone.',
  ARRAY['Every assigned task has an owner and a due time in the system.',
        'A task is complete only when it is marked done in the system, with proof where required.',
@@ -80,7 +70,7 @@ INSERT INTO "sops" ("id", "title", "category", "roles", "summary", "steps", "is_
        'Missed tasks or deadlines: 1st time written warning; 2nd time one-day unpaid suspension; 3rd time three-day unpaid suspension; 4th time termination.',
        'Late arrival: time not worked is not paid.'],
  true, CURRENT_TIMESTAMP),
-('policy-comps', 'Comps and guest recovery', 'Policy', ARRAY['GM','Manager','Bar'],
+('policy-comps', 'Comps and guest recovery', 'Policy', ARRAY['GM','Manager','Server / Bar'],
  'Anything given free is logged with a reason and the manager who approved it.',
  ARRAY['Only managers approve comps.',
        'Every comp is logged: item, amount, reason, guest, manager.',

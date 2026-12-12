@@ -8,6 +8,8 @@ import {
 } from "@/lib/admin-permissions";
 import { getPrisma } from "@/lib/prisma";
 
+const STAFF_SESSION_HOURS = 12;
+
 const rolePaths: Record<UserRole, string> = {
   customer: "/customer/dashboard",
   agent: "/agent/dashboard",
@@ -51,10 +53,25 @@ export async function requireUserRole(expectedRole: UserRole) {
       where: { id: session.user.id },
       select: {
         adminRoleId: true,
-        adminRole: { select: { permissions: true } },
+        twoFactorEnabled: true,
+        adminRole: { select: { permissions: true, name: true } },
       },
     });
+    // Back-office sessions end after 12 hours, so a forgotten tablet does not stay signed in.
+    if (Date.now() - new Date(session.session.createdAt).getTime() > STAFF_SESSION_HOURS * 3600_000) {
+      await getPrisma().session.deleteMany({ where: { id: session.session.id } });
+      redirect("/admin/login?expired=1");
+    }
     isSuperAdmin = account !== null && account.adminRoleId === null;
+    // Owner and GM accounts must use two-step sign-in.
+    if (
+      process.env.ADMIN_TWO_STEP !== "off" &&
+      account &&
+      (isSuperAdmin || account.adminRole?.name === "GM") &&
+      !account.twoFactorEnabled
+    ) {
+      redirect("/admin/two-step");
+    }
     adminRoleId = account?.adminRoleId ?? null;
     adminPermissions = account?.adminRole?.permissions ?? [];
   }
@@ -92,4 +109,10 @@ export async function requirePasswordChange() {
   if (!session.user.passwordChangeRequired) {
     redirect(rolePaths[role]);
   }
+}
+
+/** For showing or hiding controls: does the signed-in admin hold this permission? */
+export async function adminCan(...permissions: AdminPermission[]) {
+  const user = await requireUserRole("admin");
+  return permissions.map((permission) => hasAdminPermission(user.adminPermissions, permission, user.isSuperAdmin));
 }

@@ -7,7 +7,7 @@ import { requireAdminPermission } from "@/lib/authorization";
 import { getPrisma } from "@/lib/prisma";
 
 export async function markFeedbackHandled(value: unknown): Promise<{ success: boolean; message: string }> {
-  await requireAdminPermission("marketing.manage");
+  await requireAdminPermission("feedback.manage");
   if (typeof value !== "object" || value === null) return { success: false, message: "Select feedback." };
   const data = value as Record<string, unknown>;
   const id = typeof data.id === "string" ? data.id : "";

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { archiveSop, saveSop, setStaffRole, signSop } from "@/app/(admin)/admin/training/actions";
+import { archiveSop, saveSop, signSop } from "@/app/(admin)/admin/training/actions";
 
 export type SopRow = {
   id: string;
@@ -109,26 +109,16 @@ export function AdminTraining({
         ))}
       </div>
 
-      {tab === "mine" && (myRole ? list(mine) : <p className="training-empty">No role assigned yet. A manager assigns your role in Training → Team.</p>)}
+      {tab === "mine" && (myRole ? list(mine) : <p className="training-empty">No staff role on your account. Roles are set in Users → Roles &amp; permissions.</p>)}
       {tab === "library" && list(sops)}
       {tab === "team" && canManage && (
         <table className="admin-tonight-table training-team">
-          <thead><tr><th>Person</th><th>Role</th><th>Training</th><th>Still to sign</th></tr></thead>
+          <thead><tr><th>Person</th><th>Role (from Roles &amp; permissions)</th><th>Training</th><th>Still to sign</th></tr></thead>
           <tbody>
             {team.map((person) => (
               <tr key={person.userId}>
                 <td><strong>{person.name}</strong><br /><small>{person.email}</small></td>
-                <td>
-                  <select
-                    aria-label={`Role for ${person.name}`}
-                    defaultValue={person.role ?? ""}
-                    disabled={pending}
-                    onChange={(event) => run(() => setStaffRole({ userId: person.userId, role: event.currentTarget.value }))}
-                  >
-                    <option value="">No role (owner/office)</option>
-                    {roles.map((role) => <option key={role}>{role}</option>)}
-                  </select>
-                </td>
+                <td>{person.role ?? "Owner / no staff role"}</td>
                 <td>{person.role ? `${person.signed} of ${person.required}` : "—"}</td>
                 <td>{person.missing.length ? person.missing.join(", ") : person.role ? "Complete" : "—"}</td>
               </tr>

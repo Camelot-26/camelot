@@ -52,7 +52,31 @@ export function AuthForm({
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [needCode, setNeedCode] = useState(false);
+  const [code, setCode] = useState("");
   const isRegister = mode === "register";
+
+  async function handleCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setPending(true);
+    try {
+      const clean = code.replace(/\s/g, "");
+      const result = /^\d{6}$/.test(clean)
+        ? await authClient.twoFactor.verifyTotp({ code: clean })
+        : await authClient.twoFactor.verifyBackupCode({ code: code.trim() });
+      if (result.error) {
+        setError("That code did not work. Use the 6-digit code from your authenticator app, or one backup code.");
+        return;
+      }
+      router.replace(rolePaths[role]);
+      router.refresh();
+    } catch {
+      setError("We couldn’t check the code. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,6 +100,10 @@ export function AuthForm({
 
       if (result.error) {
         setError(result.error.message ?? "We couldn’t complete that request.");
+        return;
+      }
+      if (!isRegister && result.data && "twoFactorRedirect" in result.data && result.data.twoFactorRedirect) {
+        setNeedCode(true);
         return;
       }
 
@@ -151,6 +179,17 @@ export function AuthForm({
         </div>
       )}
 
+      {needCode ? (
+        <form className="auth-form" onSubmit={handleCode}>
+          <p>Two-step sign-in: enter the 6-digit code from your authenticator app. Lost your phone? Enter one of your backup codes.</p>
+          <label>
+            Code
+            <input autoComplete="one-time-code" autoFocus inputMode="numeric" onChange={(event) => setCode(event.target.value)} required value={code} />
+          </label>
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <button className="button button-dark" disabled={pending} type="submit">{pending ? "Checking…" : "Sign in"}</button>
+        </form>
+      ) : (
       <form className="auth-form" onSubmit={handleSubmit}>
         {isRegister && (
           <label>
@@ -219,6 +258,7 @@ export function AuthForm({
               : "Sign in"}
         </button>
       </form>
+      )}
 
       {!isRegister && fixedRole === "admin" && (
         <p className="admin-auth-notice">

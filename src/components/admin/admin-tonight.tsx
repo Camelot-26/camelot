@@ -6,7 +6,7 @@ function shortDate(value: Date) {
   return value.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
 }
 
-export function AdminTonight({ data }: { data: TonightData }) {
+export function AdminTonight({ data, fullPhone = true }: { data: TonightData; fullPhone?: boolean }) {
   const monthName = MONTH_NAMES.at(data.today.month - 1) ?? "";
   const todayLabel = new Date(`${data.today.iso}T12:00:00Z`).toLocaleDateString("en-US", {
     weekday: "long",
@@ -17,9 +17,10 @@ export function AdminTonight({ data }: { data: TonightData }) {
   const metrics = [
     { label: "Bookings today", value: data.tonight.length, detail: `${data.covers} guests` },
     { label: "First-time guests", value: data.firstTimers, detail: "Manager visits every table" },
-    { label: "Gifts expiring", value: data.expiringCards.length, detail: "In the next 3 days" },
-    { label: "Follow-ups due", value: data.followUps.length, detail: `${data.newEnquiries} new enquiries` },
+    { label: "Gifts expiring", value: data.expiringCards.length, detail: "In the next 3 days", href: "/admin/rewards" },
+    { label: "Follow-ups due", value: data.followUps.length, detail: `${data.newEnquiries} new enquiries`, href: "/admin/enquiries" },
     { label: "Overdue tasks", value: data.overdueTasks, detail: "Across all roles", href: "/admin/tasks" },
+    { label: "Unhappy guests", value: data.unhappyGuests, detail: "Callback within 24 hours", href: "/admin/feedback" },
   ];
 
   return (
@@ -37,9 +38,9 @@ export function AdminTonight({ data }: { data: TonightData }) {
 
       <div className="admin-metrics" aria-label="Today at a glance">
         {metrics.map((metric, index) => (
-          <article className={`admin-metric${metric.label === "Overdue tasks" && metric.value > 0 ? " is-alert" : ""}`} key={metric.label}>
+          <article className={`admin-metric${(metric.label === "Overdue tasks" || metric.label === "Unhappy guests") && metric.value > 0 ? " is-alert" : ""}`} key={metric.label}>
             <div className="admin-metric-top">
-              <span>{metric.label}</span>
+              <span>{metric.href ? <Link href={metric.href}>{metric.label} →</Link> : metric.label}</span>
               <span className="admin-metric-index">0{index + 1}</span>
             </div>
             <strong>{metric.value}</strong>
@@ -91,34 +92,12 @@ export function AdminTonight({ data }: { data: TonightData }) {
               {data.occasions.slice(0, 12).map((item) => (
                 <li key={item.id}>
                   <span className="tonight-day">{monthName.slice(0, 3)} {item.day}</span>
-                  <span><strong>{item.name}</strong> · {item.kind}<small>{formatPhone(item.phone)} · {item.visits} {item.visits === 1 ? "visit" : "visits"}</small></span>
+                  <span><strong>{item.name}</strong> · {item.kind}<small>{fullPhone ? formatPhone(item.phone) : `••• •••-${item.phone.slice(-4)}`} · {item.visits} {item.visits === 1 ? "visit" : "visits"}</small></span>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="admin-tonight-empty">No birthdays or anniversaries this month.</p>
-          )}
-        </section>
-
-        <section className="admin-dashboard-panel">
-          <div className="admin-panel-heading">
-            <div>
-              <p className="eyebrow">Rewards</p>
-              <h2>Gifts expiring soon</h2>
-            </div>
-            <Link href="/admin/rewards">Rewards <span aria-hidden="true">→</span></Link>
-          </div>
-          {data.expiringCards.length ? (
-            <ul className="admin-tonight-list">
-              {data.expiringCards.map((card) => (
-                <li key={card.id}>
-                  <span className="tonight-day">{shortDate(card.expiresAt)}</span>
-                  <span><strong>{card.guest}</strong> · {card.offer}<small>{card.code}{card.phone ? ` · ${formatPhone(card.phone)}` : ""}</small></span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="admin-tonight-empty">No gifts expire in the next 3 days.</p>
           )}
         </section>
 

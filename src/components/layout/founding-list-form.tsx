@@ -58,7 +58,7 @@ export function FoundingListForm() {
             setStatus(
               result.alreadyJoined
                 ? "Your details are updated. We will be in touch before opening."
-                : "You are on the founding list. Founding members hear first about opening night, presale tables and member perks.",
+                : "You are on the Opening List. Members hear first about opening night, presale tables and member perks.",
             );
           } else {
             setStatus(result.message);
@@ -103,7 +103,7 @@ export function FoundingListForm() {
         aria-hidden="true"
       />
       <button className="button primary" type="submit" disabled={pending}>
-        {pending ? "Joining…" : "Join the founding list"} <span>↗</span>
+        {pending ? "Joining…" : "Join the Opening List"} <span>↗</span>
       </button>
       <p className="founding-status" aria-live="polite">
         {status}

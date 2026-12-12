@@ -1,3 +1,4 @@
+import { adminCan } from "@/lib/authorization";
 import { AdminPermissionBoundary } from "@/components/admin/admin-permission-boundary";
 import { AdminRewards, type RewardCardRow, type RewardGateStats } from "@/components/admin/admin-rewards";
 import { getPrisma } from "@/lib/prisma";
@@ -7,7 +8,7 @@ export const instant = false;
 
 export default function AdminRewardsPage() {
   return (
-    <AdminPermissionBoundary permission="marketing.view">
+    <AdminPermissionBoundary permission="rewards.view">
       <RewardsContent />
     </AdminPermissionBoundary>
   );
@@ -59,6 +60,6 @@ async function RewardsContent() {
   }));
 
   return (
-    <AdminRewards cards={rows} guestsTotal={guestsTotal} regulars={regulars} stats={stats} />
+    <AdminRewards canManage={(await adminCan("rewards.manage"))[0]} cards={rows} guestsTotal={guestsTotal} regulars={regulars} stats={stats} />
   );
 }

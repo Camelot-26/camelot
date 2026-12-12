@@ -29,7 +29,7 @@ async function staff() {
 const HOUR = 60 * 60 * 1000;
 
 export async function logDelivery(value: unknown): Promise<SafetyResult> {
-  await requireAdminPermission("tasks.manage");
+  await requireAdminPermission("foodSafety.manage");
   if (!record(value)) return { success: false, message: "Enter the delivery." };
   const supplier = text(value.supplier, 120);
   const items = text(value.items, 2000);
@@ -85,7 +85,7 @@ export async function logDelivery(value: unknown): Promise<SafetyResult> {
 }
 
 export async function logTemperature(value: unknown): Promise<SafetyResult> {
-  await requireAdminPermission("tasks.manage");
+  await requireAdminPermission("foodSafety.manage");
   if (!record(value)) return { success: false, message: "Enter the reading." };
   const unit = text(value.unit, 80);
   const kind = text(value.kind, 10) as TempKind;
@@ -128,7 +128,7 @@ export async function logTemperature(value: unknown): Promise<SafetyResult> {
 }
 
 export async function logComp(value: unknown): Promise<SafetyResult> {
-  await requireAdminPermission("tasks.manage");
+  await requireAdminPermission("comps.manage");
   if (!record(value)) return { success: false, message: "Enter the comp." };
   const item = text(value.item, 160);
   const amount = number(value.amount);

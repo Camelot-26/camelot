@@ -1,3 +1,4 @@
+import { adminCan } from "@/lib/authorization";
 import { AdminPermissionBoundary } from "@/components/admin/admin-permission-boundary";
 import { AdminTasks, type TaskRow, type ChecklistRow } from "@/components/admin/admin-tasks";
 import { getPrisma } from "@/lib/prisma";
@@ -60,6 +61,7 @@ async function TasksContent() {
 
   return (
     <AdminTasks
+      canManage={(await adminCan("tasks.manage"))[0]}
       open={open.map(toRow)}
       done={doneToday.map(toRow)}
       checklists={checklists}

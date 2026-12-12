@@ -2,7 +2,7 @@ import "server-only";
 
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { admin } from "better-auth/plugins";
+import { admin, twoFactor } from "better-auth/plugins";
 import { getPrisma } from "@/lib/prisma";
 
 function createAuth() {
@@ -26,6 +26,7 @@ function createAuth() {
         defaultRole: "customer",
         adminRoles: ["admin"],
       }),
+      twoFactor({ issuer: "Camelot" }),
     ],
     emailAndPassword: {
       enabled: true,
@@ -58,16 +59,11 @@ function createAuth() {
     databaseHooks: {
       user: {
         create: {
-          before: async (user) => {
-            const userCount = await getPrisma().user.count();
-
-            return {
-              data: {
-                ...user,
-                role: userCount === 0 ? "admin" : "customer",
-              },
-            };
-          },
+          // Public sign-up only ever creates guest accounts. Staff accounts are
+          // created by the owner or GM in Users, never through the website.
+          before: async (user) => ({
+            data: { ...user, role: "customer" },
+          }),
         },
       },
     },

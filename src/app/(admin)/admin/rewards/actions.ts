@@ -37,7 +37,7 @@ async function currentStaff() {
  * Giving a card on gate N means the guest is on visit N now.
  */
 export async function issueRewardCard(value: unknown): Promise<RewardActionResult> {
-  await requireAdminPermission("marketing.manage");
+  await requireAdminPermission("rewards.manage");
   if (!record(value)) return { success: false, message: "Enter the card details." };
 
   const gate = Number(value.gate);
@@ -136,7 +136,7 @@ export async function issueRewardCard(value: unknown): Promise<RewardActionResul
 
 /** Staff redeems a card on the guest's return visit. Counts the visit. */
 export async function redeemRewardCard(value: unknown): Promise<RewardActionResult> {
-  await requireAdminPermission("marketing.manage");
+  await requireAdminPermission("rewards.view");
   if (!record(value)) return { success: false, message: "Enter a card code." };
   const code = normalizeRewardCode(value.code);
   if (!code) return { success: false, message: "That code is not valid. It looks like CM-4K7P9X." };
@@ -200,7 +200,7 @@ export async function redeemRewardCard(value: unknown): Promise<RewardActionResu
 }
 
 export async function voidRewardCard(value: unknown): Promise<RewardActionResult> {
-  await requireAdminPermission("marketing.manage");
+  await requireAdminPermission("rewards.manage");
   if (!record(value) || typeof value.id !== "string") return { success: false, message: "Select a card." };
   const updated = await getPrisma().rewardCard.updateMany({
     where: { id: value.id, status: "ISSUED" },

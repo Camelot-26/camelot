@@ -31,7 +31,9 @@ export function AdminRewards({
   stats,
   guestsTotal,
   regulars,
+  canManage = true,
 }: {
+  canManage?: boolean;
   cards: RewardCardRow[];
   stats: RewardGateStats[];
   guestsTotal: number;
@@ -133,7 +135,7 @@ export function AdminRewards({
           </button>
         </form>
 
-        <form className="admin-bookings-panel rewards-form" onSubmit={onIssue}>
+        {canManage && <form className="admin-bookings-panel rewards-form" onSubmit={onIssue}>
           <h2>Log a card at the table</h2>
           <div className="rewards-gate-picker" role="radiogroup" aria-label="Which visit">
             {REWARD_GATES.map((item) => (
@@ -185,7 +187,7 @@ export function AdminRewards({
           <button className="button button-dark" disabled={pending} type="submit">
             {pending ? "Saving…" : "Log card"}
           </button>
-        </form>
+        </form>}
       </div>
 
       <section className="admin-bookings-panel">
@@ -214,7 +216,7 @@ export function AdminRewards({
                   <td>{card.expiresAt}</td>
                   <td>{card.status.toLowerCase()}</td>
                   <td>
-                    {card.status === "ISSUED" && (
+                    {canManage && card.status === "ISSUED" && (
                       <div className="admin-event-row-actions">
                         <button
                           disabled={pending}

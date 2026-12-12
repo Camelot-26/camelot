@@ -39,7 +39,7 @@ export async function requestSeats(formData: FormData): Promise<SeatResult> {
   if (state === "full") return { success: false, message: "This show is full." };
   if (state === "not-yet") return { success: false, message: "Seat requests for this show are not open yet." };
   if (state === "members" && !isMember) {
-    return { success: false, message: "Right now only members can request seats. Join the founding list on our home page to get early access next time." };
+    return { success: false, message: "Right now only members can request seats. Join the Opening List on our home page to get early access next time." };
   }
   if (show.capacity !== null && seatsTaken + partySize > show.capacity) {
     return { success: false, message: `Only ${show.capacity - seatsTaken} seats left. Please choose a smaller party.` };

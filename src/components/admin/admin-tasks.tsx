@@ -47,7 +47,9 @@ export function AdminTasks({
   checklists,
   roles,
   todayIso,
+  canManage = true,
 }: {
+  canManage?: boolean;
   open: TaskRow[];
   done: TaskRow[];
   checklists: ChecklistRow[];
@@ -111,7 +113,7 @@ export function AdminTasks({
       </div>
 
       <div className="tasks-tabs" role="tablist">
-        {(["today", "done", "checklists"] as Tab[]).map((value) => (
+        {((canManage ? ["today", "done", "checklists"] : ["today", "done"]) as Tab[]).map((value) => (
           <button aria-selected={tab === value} className={tab === value ? "active" : ""} key={value} onClick={() => setTab(value)} role="tab" type="button">
             {value === "today" ? "To do" : value === "done" ? "Done today" : "Checklists"}
           </button>
@@ -142,7 +144,7 @@ export function AdminTasks({
                 </div>
                 <div className="tasks-actions">
                   <button className="button button-dark" disabled={pending} onClick={() => { setCompleting(task); setPhoto(""); setError(""); }} type="button">Done</button>
-                  <button
+                  {canManage && <button
                     className="tasks-cancel"
                     disabled={pending}
                     onClick={() => {
@@ -152,14 +154,14 @@ export function AdminTasks({
                     type="button"
                   >
                     Cancel
-                  </button>
+                  </button>}
                 </div>
               </li>
             ))}
             {!visible.length && <li className="tasks-empty">Nothing open for {role === "All" ? "anyone" : role} today.</li>}
           </ul>
 
-          <form className="admin-bookings-panel tasks-add" onSubmit={(event) => {
+          {canManage && <form className="admin-bookings-panel tasks-add" onSubmit={(event) => {
             event.preventDefault();
             const form = event.currentTarget;
             const data = Object.fromEntries(new FormData(form));
@@ -175,7 +177,7 @@ export function AdminTasks({
             <label>Details (optional)<input name="details" maxLength={1000} /></label>
             <label className="tasks-check"><input name="requiresPhoto" type="checkbox" /> Photo required to close</label>
             <button className="button button-dark" disabled={pending} type="submit">Add task</button>
-          </form>
+          </form>}
         </>
       )}
 
@@ -194,7 +196,7 @@ export function AdminTasks({
         </ul>
       )}
 
-      {tab === "checklists" && (
+      {canManage && tab === "checklists" && (
         <div className="tasks-checklists">
           {checklists.map((list) => (
             <section className="admin-bookings-panel" key={list.id}>

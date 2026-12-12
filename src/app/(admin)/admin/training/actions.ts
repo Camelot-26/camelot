@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getAuth } from "@/lib/auth";
 import { requireAdminPermission } from "@/lib/authorization";
 import { getPrisma } from "@/lib/prisma";
-import { isStaffRole, STAFF_ROLES } from "@/lib/tasks";
+import { isStaffRole } from "@/lib/tasks";
 
 export type TrainingResult = { success: true; message: string } | { success: false; message: string };
 
@@ -85,23 +85,4 @@ export async function archiveSop(value: unknown): Promise<TrainingResult> {
   await getPrisma().sop.updateMany({ where: { id: value.id }, data: { isActive: false } });
   revalidatePath("/admin/training");
   return { success: true, message: "Document archived." };
-}
-
-export async function setStaffRole(value: unknown): Promise<TrainingResult> {
-  await requireAdminPermission("training.manage");
-  if (!record(value) || typeof value.userId !== "string") return { success: false, message: "Select a person." };
-  const prisma = getPrisma();
-  if (value.role === "" || value.role === null) {
-    await prisma.staffProfile.deleteMany({ where: { userId: value.userId } });
-  } else if (isStaffRole(value.role)) {
-    await prisma.staffProfile.upsert({
-      where: { userId: value.userId },
-      create: { id: randomUUID(), userId: value.userId, staffRole: value.role },
-      update: { staffRole: value.role },
-    });
-  } else {
-    return { success: false, message: `Choose one of: ${STAFF_ROLES.join(", ")}.` };
-  }
-  revalidatePath("/admin/training");
-  return { success: true, message: "Role updated." };
 }

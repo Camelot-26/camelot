@@ -8,7 +8,7 @@ export const instant = false;
 
 export default function AdminFeedbackPage() {
   return (
-    <AdminPermissionBoundary permission="marketing.view">
+    <AdminPermissionBoundary permission="feedback.view">
       <FeedbackContent />
     </AdminPermissionBoundary>
   );

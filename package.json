@@ -16,9 +16,11 @@
     "@better-auth/prisma-adapter": "^1.7.18",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@types/qrcode": "^1.5.5",
     "better-auth": "^1.7.18",
     "next": "16.4.5",
     "nodemailer": "^10.5.0",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

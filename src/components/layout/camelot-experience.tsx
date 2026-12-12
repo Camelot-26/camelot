@@ -752,15 +752,15 @@ export function CamelotExperience() {
 
         <section className="founding-section" id="founding">
           <div className="founding-copy reveal">
-            <p className="eyebrow">Founding members</p>
+            <p className="eyebrow">Opening List</p>
             <h2>
               Be the first
               <br />
               <em>to know.</em>
             </h2>
             <p>
-              Join the founding list for first access to opening-night tables,
-              performance presales and member-only evenings. Founding members
+              Join the Opening List for first access to opening-night tables,
+              performance presales and member-only evenings. Members
               get a birthday and anniversary gift from the house.
             </p>
           </div>
@@ -1094,7 +1094,7 @@ export function CamelotExperience() {
           <Link href="/contact">Contact Us</Link>
           <Link href="/general-enquiry">General Enquiry</Link>
           <Link href="/private-events">Private Events</Link>
-          <a href="#founding">Founding List</a>
+          <a href="#founding">Opening List</a>
         </nav>
         <div className="camelot-footer-meta">
           <small>© 2026 Camelot Dining Entertainment</small>
@@ -1103,7 +1103,7 @@ export function CamelotExperience() {
       </footer>
 
       <a className="mobile-reserve" href="#founding">
-        <span>Join the founding list</span>
+        <span>Join the Opening List</span>
         <b>↓</b>
       </a>
 

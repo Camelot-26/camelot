@@ -24,7 +24,7 @@ export async function getScorecard(days: number, now = new Date()) {
     bookings,
   ] = await Promise.all([
     prisma.guest.count({ where: { createdAt: inPeriod } }),
-    prisma.guest.count({ where: { createdAt: inPeriod, source: "founding-list" } }),
+    prisma.guest.count({ where: { createdAt: inPeriod, source: { in: ["opening-list", "founding-list"] } } }),
     prisma.guest.count(),
     prisma.guest.count({ where: { visitCount: { gte: 3 } } }),
     prisma.rewardCard.groupBy({ by: ["gate"], where: { issuedAt: inPeriod, status: { not: "VOID" } }, _count: { _all: true } }),

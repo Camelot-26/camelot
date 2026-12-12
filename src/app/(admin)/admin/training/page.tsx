@@ -6,6 +6,7 @@ import { requireUserRole } from "@/lib/authorization";
 import { hasAdminPermission } from "@/lib/admin-permissions";
 import { getPrisma } from "@/lib/prisma";
 import { STAFF_ROLES } from "@/lib/tasks";
+import { staffRoleOf } from "@/lib/training";
 
 export const instant = false;
 
@@ -24,9 +25,9 @@ async function TrainingContent() {
   const canManage = hasAdminPermission(actor.adminPermissions, "training.manage", actor.isSuperAdmin);
   const prisma = getPrisma();
 
-  const [sops, profile, mySignatures] = await Promise.all([
+  const [sops, myRole, mySignatures] = await Promise.all([
     prisma.sop.findMany({ where: { isActive: true }, orderBy: [{ isPolicy: "desc" }, { title: "asc" }] }),
-    prisma.staffProfile.findUnique({ where: { userId } }),
+    staffRoleOf(userId),
     prisma.sopAcknowledgement.findMany({ where: { userId } }),
   ]);
   const signed = new Map(mySignatures.map((row) => [`${row.sopId}:${row.version}`, row.signedAt]));
@@ -44,21 +45,20 @@ async function TrainingContent() {
       isPolicy: sop.isPolicy,
       version: sop.version,
       signedAt: signedAt ? signedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null,
-      requiredForMe: profile ? sop.roles.includes(profile.staffRole) : false,
+      requiredForMe: myRole ? sop.roles.includes(myRole) : false,
     };
   });
 
   let team: TeamRow[] = [];
   if (canManage) {
-    const [staff, profiles, signatures] = await Promise.all([
-      prisma.user.findMany({ where: { role: "admin" }, orderBy: { name: "asc" }, select: { id: true, name: true, email: true } }),
-      prisma.staffProfile.findMany(),
+    const [staff, signatures] = await Promise.all([
+      prisma.user.findMany({ where: { role: "admin", banned: false }, orderBy: { name: "asc" }, select: { id: true, name: true, email: true, adminRole: { select: { name: true } } } }),
       prisma.sopAcknowledgement.findMany({ select: { sopId: true, userId: true, version: true } }),
     ]);
-    const roleOf = new Map(profiles.map((item) => [item.userId, item.staffRole]));
     const signedSet = new Set(signatures.map((row) => `${row.userId}:${row.sopId}:${row.version}`));
     team = staff.map((person) => {
-      const role = roleOf.get(person.id) ?? null;
+      const roleName = person.adminRole?.name ?? null;
+      const role = roleName && (STAFF_ROLES as readonly string[]).includes(roleName) ? roleName : null;
       const required = role ? sops.filter((sop) => sop.roles.includes(role)) : [];
       const done = required.filter((sop) => signedSet.has(`${person.id}:${sop.id}:${sop.version}`));
       return {
@@ -76,7 +76,7 @@ async function TrainingContent() {
   return (
     <AdminTraining
       sops={rows}
-      myRole={profile?.staffRole ?? null}
+      myRole={myRole}
       canManage={canManage}
       team={team}
       roles={[...STAFF_ROLES]}

@@ -7883,7 +7883,7 @@ a {
 .admin-rewards-page .rewards-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .admin-rewards-page .rewards-gate-picker{display:flex;flex-wrap:wrap;gap:8px}
 .admin-rewards-page .rewards-gate-picker button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
-.admin-rewards-page .rewards-gate-picker button.active{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
+.admin-rewards-page .rewards-gate-picker button.active{background:#34483a;color:#fff;border-color:#34483a}
 @media(max-width:900px){.admin-rewards-page .rewards-stats{grid-template-columns:1fr 1fr}.admin-rewards-page .rewards-forms,.admin-rewards-page .rewards-row{grid-template-columns:1fr}}
 
 /* Tonight panel (admin dashboard) */
@@ -7896,7 +7896,7 @@ a {
 .admin-tonight-table tr.is-first td{background:rgba(184,130,53,.07)}
 .admin-tonight-table small{opacity:.65}
 .tonight-badge{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid rgba(0,0,0,.15);font-size:12px;white-space:nowrap}
-.tonight-badge.is-first{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
+.tonight-badge.is-first{background:#34483a;color:#fff;border-color:#34483a}
 .admin-tonight-list{list-style:none;margin:0;padding:0}
 .admin-tonight-list li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:14px}
 .admin-tonight-list small{display:block;opacity:.6;margin-top:2px;font-size:12px}
@@ -7913,7 +7913,7 @@ a {
 .admin-tasks-page .tasks-summary .is-alert{border-color:#b3261e;background:#fdf1f0}
 .admin-tasks-page .tasks-tabs,.admin-tasks-page .tasks-roles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .admin-tasks-page .tasks-tabs button,.admin-tasks-page .tasks-roles button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
-.admin-tasks-page .tasks-tabs button.active,.admin-tasks-page .tasks-roles button.active{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
+.admin-tasks-page .tasks-tabs button.active,.admin-tasks-page .tasks-roles button.active{background:#34483a;color:#fff;border-color:#34483a}
 .admin-tasks-page .tasks-list{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px}
 .admin-tasks-page .tasks-list li{display:flex;justify-content:space-between;gap:16px;align-items:center;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:14px 16px}
 .admin-tasks-page .tasks-list li.is-overdue{border-color:#b3261e;box-shadow:inset 4px 0 0 #b3261e}
@@ -7949,7 +7949,7 @@ a {
 /* Training and policies */
 .admin-training-page .tasks-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .admin-training-page .tasks-tabs button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
-.admin-training-page .tasks-tabs button.active{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
+.admin-training-page .tasks-tabs button.active{background:#34483a;color:#fff;border-color:#34483a}
 .training-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .training-list li{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:14px 16px}
 .training-open{border:0;background:none;text-align:left;cursor:pointer;display:grid;gap:4px;font:inherit;padding:0}
@@ -7993,7 +7993,7 @@ a {
 .admin-scorecard-page .tasks-summary small{opacity:.65;font-size:12px}
 .admin-scorecard-page .scorecard-table{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;overflow:hidden}
 .admin-scorecard-page .tasks-roles a{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;color:inherit}
-.admin-scorecard-page .tasks-roles a.active{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
+.admin-scorecard-page .tasks-roles a.active{background:#34483a;color:#fff;border-color:#34483a}
 
 /* Customer: My rewards */
 .customer-rewards{display:grid;gap:18px}
@@ -8013,3 +8013,16 @@ a {
 .customer-occasions-form p{grid-column:1/-1;margin:0;font-size:13px}
 .customer-occasions-form button{border:0;cursor:pointer}
 @media(max-width:800px){.customer-occasions-form{grid-template-columns:1fr}}
+
+/* Two-step sign-in */
+.two-step-card .two-step-qr{display:block;margin:8px 0;background:#fff;padding:8px;border:1px solid var(--line)}
+.two-step-card .two-step-secret code,.two-step-card .two-step-codes code{word-break:break-all;font-size:13px}
+.two-step-card .two-step-codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:0;list-style:none}
+
+/* Guests */
+.admin-guests-page .guests-search{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.admin-guests-page .guests-search input{flex:1 1 240px;min-height:42px;padding:8px 10px;border:1px solid var(--line);font:inherit}
+.admin-guests-page .guests-note{color:var(--muted);font-size:13px}
+.admin-guests-page .tasks-roles{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.admin-guests-page .tasks-roles a{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;color:inherit}
+.admin-guests-page .tasks-roles a.active{background:#34483a;color:#fff;border-color:#34483a}

@@ -10,7 +10,7 @@ const pct = (value: number | null) => (value === null ? "—" : `${value}%`);
 
 export default function AdminScorecardPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   return (
-    <AdminPermissionBoundary permission="dashboard.view">
+    <AdminPermissionBoundary permission="scorecard.view">
       <ScorecardContent searchParams={searchParams} />
     </AdminPermissionBoundary>
   );
@@ -52,7 +52,7 @@ async function ScorecardContent({ searchParams }: { searchParams: Promise<{ days
           <Tile key={gate.gate} label={`${["1st", "2nd", "3rd"].at(gate.gate - 1)} visit gift returned`} value={pct(gate.returnRate)} note={`${gate.redeemed} of ${gate.issued} gifts`} />
         ))}
         <Tile label="Regulars (3+ visits)" value={card.guests.regulars} note={`of ${card.guests.totalGuests} guests`} />
-        <Tile label="New guests" value={card.guests.newGuests} note={`${card.guests.foundingSignups} from founding list`} />
+        <Tile label="New guests" value={card.guests.newGuests} note={`${card.guests.foundingSignups} from the Opening List`} />
       </div>
 
       <h2 className="scorecard-heading">What it cost</h2>

@@ -142,6 +142,7 @@ const adminNavigation: AdminNavigationSection[] = [
     icon: "users",
     label: "Users",
     items: [
+      { href: "/admin/guests", icon: "users", label: "Guests" },
       { href: "/admin/customers", icon: "user", label: "Customer" },
       { href: "/admin/agents", icon: "users", label: "Agents" },
       // { label: "Referrals" },

@@ -20,6 +20,8 @@ model User {
   banReason                   String?
   banExpires                  DateTime?
   passwordChangeRequired      Boolean                      @default(false)
+  twoFactorEnabled            Boolean?                     @default(false)
+  twoFactors                  TwoFactor[]
   createdAt                   DateTime                     @default(now())
   updatedAt                   DateTime                     @updatedAt
   sessions                    Session[]
@@ -771,15 +773,6 @@ model ProofPhoto {
 // A procedure (SOP) or policy applies to one or more staff roles. Staff must
 // sign each one for their role; a new version needs a new signature.
 
-model StaffProfile {
-  id        String   @id
-  userId    String   @unique @map("user_id")
-  staffRole String   @map("staff_role")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@map("staff_profiles")
-}
 
 model Sop {
   id              String              @id
@@ -926,4 +919,32 @@ model GuestFeedback {
   @@index([createdAt])
   @@index([rating, status])
   @@map("guest_feedback")
+}
+
+/// Two-step sign-in (authenticator app) for back-office accounts.
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0)
+  lockedUntil             DateTime?
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([secret])
+  @@index([userId])
+  @@map("two_factor")
+}
+
+/// Every export of the guest list is recorded: who, when, how many rows.
+model GuestExportLog {
+  id        String   @id
+  userId    String   @map("user_id")
+  userName  String   @map("user_name")
+  rowCount  Int      @map("row_count")
+  filter    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("guest_export_logs")
 }

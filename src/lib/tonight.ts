@@ -36,7 +36,8 @@ export async function getTonightData(now = new Date()) {
   const todayDate = new Date(`${today.iso}T00:00:00.000Z`);
   const in3Days = new Date(now.getTime() + 3 * 86_400_000);
 
-  const [bookings, occasionGuests, expiringCards, followUps, newEnquiries, overdueTasks] = await Promise.all([
+  const [unhappyGuests, bookings, occasionGuests, expiringCards, followUps, newEnquiries, overdueTasks] = await Promise.all([
+    prisma.guestFeedback.count({ where: { status: "NEW", rating: { lte: 3 } } }),
     prisma.booking.findMany({
       where: { bookingDate: todayDate, deletedAt: null, status: { in: ["PENDING", "CONFIRMED"] } },
       orderBy: { bookingTime: "asc" },
@@ -133,5 +134,6 @@ export async function getTonightData(now = new Date()) {
     followUps,
     newEnquiries,
     overdueTasks,
+    unhappyGuests,
   };
 }

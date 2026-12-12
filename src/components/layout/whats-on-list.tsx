@@ -47,7 +47,7 @@ export function WhatsOnList({ shows }: { shows: PublicShow[] }) {
     return (
       <div className="whats-on-empty">
         <p>The first shows will be announced soon.</p>
-        <Link className="button primary" href="/#founding">Join the founding list for early access <span>↗</span></Link>
+        <Link className="button primary" href="/#founding">Join the Opening List for early access <span>↗</span></Link>
       </div>
     );
   }
@@ -63,7 +63,7 @@ export function WhatsOnList({ shows }: { shows: PublicShow[] }) {
             <p>{show.description}</p>
             {show.sale === "members" && <p className="whats-on-flag">Member presale now. Open to everyone {show.publicAt ? `from ${show.publicAt}` : "soon"}.</p>}
             {show.sale === "not-yet" && <p className="whats-on-flag">Seat requests open {show.opensAt}.</p>}
-            {show.sale === "full" && <p className="whats-on-flag">Full. Join the founding list to hear about the next one.</p>}
+            {show.sale === "full" && <p className="whats-on-flag">Full. Join the Opening List to hear about the next one.</p>}
             {show.seatsLeft !== null && show.sale !== "full" && show.seatsLeft <= 20 && <p className="whats-on-flag">Only {show.seatsLeft} seats left.</p>}
             {(show.sale === "open" || show.sale === "members") && (
               openId === show.id ? <SeatForm show={show} /> : (

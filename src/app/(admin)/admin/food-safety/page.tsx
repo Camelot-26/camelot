@@ -1,3 +1,4 @@
+import { adminCan } from "@/lib/authorization";
 import { AdminPermissionBoundary } from "@/components/admin/admin-permission-boundary";
 import { AdminFoodSafety } from "@/components/admin/admin-food-safety";
 import { getPrisma } from "@/lib/prisma";
@@ -8,7 +9,7 @@ export const instant = false;
 
 export default function AdminFoodSafetyPage() {
   return (
-    <AdminPermissionBoundary permission="tasks.view">
+    <AdminPermissionBoundary permission="foodSafety.view">
       <FoodSafetyContent />
     </AdminPermissionBoundary>
   );
@@ -31,6 +32,7 @@ async function FoodSafetyContent() {
     prisma.compLog.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
     prisma.compLog.aggregate({ where: { createdAt: { gte: since } }, _sum: { amount: true }, _count: true }),
   ]);
+  const [canLog, canComp] = await adminCan("foodSafety.manage", "comps.manage");
   return (
     <AdminFoodSafety
       deliveries={deliveries.map((row) => ({
@@ -48,6 +50,8 @@ async function FoodSafetyContent() {
       }))}
       compTotal30={Number(compTotal._sum.amount ?? 0)}
       compCount30={compTotal._count}
+      canLog={canLog}
+      canComp={canComp}
     />
   );
 }

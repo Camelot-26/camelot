@@ -4,7 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { venueToday, VENUE_TIME_ZONE } from "@/lib/tonight";
 import { normalizePhone } from "@/lib/rewards";
 
-export const STAFF_ROLES = ["GM", "Manager", "Host", "Events", "Kitchen", "Bar"] as const;
+export const STAFF_ROLES = ["GM", "Manager", "Host", "Server / Bar", "Kitchen", "Events", "Marketing"] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export function isStaffRole(value: unknown): value is StaffRole {

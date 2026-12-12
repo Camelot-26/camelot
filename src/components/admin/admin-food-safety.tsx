@@ -27,7 +27,9 @@ function PhotoField({ label, onPhoto, photo }: { label: string; onPhoto: (value:
   );
 }
 
-export function AdminFoodSafety({ deliveries, temps, comps, compTotal30, compCount30 }: {
+export function AdminFoodSafety({ deliveries, temps, comps, compTotal30, compCount30, canLog = true, canComp = true }: {
+  canLog?: boolean;
+  canComp?: boolean;
   deliveries: Delivery[]; temps: Temp[]; comps: Comp[]; compTotal30: number; compCount30: number;
 }) {
   const router = useRouter();
@@ -83,14 +85,14 @@ export function AdminFoodSafety({ deliveries, temps, comps, compTotal30, compCou
       </div>
 
       <div className="tasks-tabs" role="tablist">
-        {([["receiving", "Receiving"], ["temps", "Temperatures"], ["comps", "Comps"]] as [Tab, string][]).map(([key, label]) => (
+        {([["receiving", "Receiving"], ["temps", "Temperatures"], ...(canComp ? [["comps", "Comps"]] : [])] as [Tab, string][]).map(([key, label]) => (
           <button aria-selected={tab === key} className={tab === key ? "active" : ""} key={key} onClick={() => { setTab(key); setPhoto(""); setError(""); }} role="tab" type="button">{label}</button>
         ))}
       </div>
 
       {tab === "receiving" && (
         <>
-          <form className="admin-bookings-panel tasks-add" onSubmit={(event) => submit(event, logDelivery)}>
+          {canLog && <form className="admin-bookings-panel tasks-add" onSubmit={(event) => submit(event, logDelivery)}>
             <h2>Record a delivery</h2>
             <div className="tasks-row">
               <label>Supplier<input name="supplier" required maxLength={120} /></label>
@@ -118,7 +120,7 @@ export function AdminFoodSafety({ deliveries, temps, comps, compTotal30, compCou
             <label>Lot numbers and use-by dates<input name="lotAndDates" maxLength={2000} placeholder="Salmon lot 4471, use by Dec 16" /></label>
             {status !== "ACCEPTED" && <label>What was rejected and why<input name="rejectReason" required maxLength={1000} /></label>}
             <button className="button button-dark" disabled={pending} type="submit">Record delivery</button>
-          </form>
+          </form>}
           <table className="admin-tonight-table safety-table">
             <thead><tr><th>When</th><th>Supplier</th><th>Items</th><th>Checks</th><th>Result</th><th>By</th></tr></thead>
             <tbody>
@@ -140,7 +142,7 @@ export function AdminFoodSafety({ deliveries, temps, comps, compTotal30, compCou
 
       {tab === "temps" && (
         <>
-          <form className="admin-bookings-panel tasks-add" onSubmit={(event) => submit(event, logTemperature)}>
+          {canLog && <form className="admin-bookings-panel tasks-add" onSubmit={(event) => submit(event, logTemperature)}>
             <h2>Record a temperature</h2>
             <div className="tasks-row">
               <label>Unit
@@ -164,7 +166,7 @@ export function AdminFoodSafety({ deliveries, temps, comps, compTotal30, compCou
             {outOfRange && <label className="safety-warning">Out of range. What did you do about it?<input name="correctiveAction" required maxLength={1000} placeholder="Moved product to walk-in, called repair" /></label>}
             <PhotoField label="Photo of thermometer (optional)" onPhoto={setPhoto} photo={photo} />
             <button className="button button-dark" disabled={pending} type="submit">Record reading</button>
-          </form>
+          </form>}
           <table className="admin-tonight-table safety-table">
             <thead><tr><th>When</th><th>Unit</th><th>Reading</th><th>Action taken</th><th>By</th></tr></thead>
             <tbody>
@@ -183,7 +185,7 @@ export function AdminFoodSafety({ deliveries, temps, comps, compTotal30, compCou
         </>
       )}
 
-      {tab === "comps" && (
+      {canComp && tab === "comps" && (
         <>
           <form className="admin-bookings-panel tasks-add" onSubmit={(event) => submit(event, logComp)}>
             <h2>Record a comp</h2>

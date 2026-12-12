@@ -73,7 +73,7 @@ export async function joinFoundingList(formData: FormData): Promise<FoundingList
           phone,
           name,
           email,
-          source: "founding-list",
+          source: "opening-list",
           emailConsent,
           smsConsent,
           consentAt: emailConsent || smsConsent ? now : null,
@@ -88,11 +88,18 @@ export async function joinFoundingList(formData: FormData): Promise<FoundingList
           name,
           email,
           phone,
-          source: "founding-list",
+          source: "opening-list",
           isSubscribed: emailConsent,
         },
         update: { name, phone, ...(emailConsent ? { isSubscribed: true } : {}) },
       });
+      // Keep the existing Opening List screen complete: one entry per email.
+      const onList = await tx.openingListEntry.findFirst({ where: { email }, select: { id: true } });
+      if (onList) {
+        await tx.openingListEntry.update({ where: { id: onList.id }, data: { name, phone } });
+      } else {
+        await tx.openingListEntry.create({ data: { id: randomUUID(), name, email, phone, partySize: 1, notes: "Website sign-up" } });
+      }
     });
     return { success: true, alreadyJoined: Boolean(existingGuest) };
   } catch (error) {
