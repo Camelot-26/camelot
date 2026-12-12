@@ -368,6 +368,7 @@ export async function saveEnquiry(value: unknown): Promise<EnquiryActionResult> 
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
     revalidatePath("/admin/enquiries");
+    revalidatePath("/admin/contact-us");
     let agentEmailSent = false;
     if (
       result.agentAssigned &&
@@ -537,6 +538,7 @@ export async function replyToCustomerEnquiry(
           )
         : false;
     revalidatePath("/admin/enquiries");
+    revalidatePath("/admin/contact-us");
     revalidatePath("/customer/enquiries");
     revalidatePath(`/customer/enquiries/${enquiryId}`);
     revalidatePath("/customer/events");
@@ -571,6 +573,7 @@ export async function deleteEnquiry(id: unknown): Promise<EnquiryActionResult> {
     return { success: false, message: "This enquiry no longer exists or was deleted." };
   }
   revalidatePath("/admin/enquiries");
+  revalidatePath("/admin/contact-us");
   return { success: true };
 }
 

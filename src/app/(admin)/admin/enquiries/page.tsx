@@ -78,7 +78,9 @@ async function AdminEnquiriesContent({
     deletedAt: null,
     ...(status ? { status } : {}),
     ...(priority ? { priority } : {}),
-    ...(enquiryType ? { enquiryType } : {}),
+    ...(enquiryType
+      ? { enquiryType }
+      : { enquiryType: { not: "CONTACT" as const } }),
     ...(agentId ? { assignedAgentId: agentId } : {}),
     ...(followup === "upcoming"
       ? { nextFollowUpAt: { gte: today } }

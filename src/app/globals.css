@@ -3946,6 +3946,15 @@ a {
   font-size: 10px;
 }
 
+.admin-contact-message {
+  display: -webkit-box;
+  max-width: 320px;
+  overflow: hidden;
+  white-space: normal !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 .admin-enquiry-subject {
   max-width: 220px;
   overflow-wrap: anywhere;
