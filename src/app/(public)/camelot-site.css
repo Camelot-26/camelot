@@ -1207,3 +1207,10 @@ body:has(.camelot-home) .site-footer {
 .whats-on-empty{color:#cbbdb0;display:grid;gap:20px;justify-items:start}
 .whats-on-empty .button{display:inline-flex;gap:24px;padding:15px 20px;text-transform:uppercase;font-size:10px;letter-spacing:.2em;background:linear-gradient(135deg,#f0d59c,#b88235);color:#190e08;text-decoration:none}
 @media(max-width:800px){.whats-on-list>li{grid-template-columns:1fr}.whats-on-form{grid-template-columns:1fr}.whats-on-form .whats-on-wide{grid-column:auto}}
+.feedback-stars{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
+.feedback-stars button{background:none;border:0;font-size:40px;line-height:1;color:rgba(241,215,157,.3);cursor:pointer;padding:2px}
+.feedback-stars button.is-on{color:#f0d59c}
+.feedback-form textarea{width:100%;border:0;border-bottom:1px solid rgba(241,215,157,.35);background:#ffffff0d;color:#fff;padding:12px;font:inherit;font-size:16px}
+.feedback-form .button:disabled{opacity:.5;cursor:not-allowed}
+.feedback-done{margin-top:20px;color:#cbbdb0;display:grid;gap:18px;justify-items:center}
+.feedback-done .button{display:inline-flex;gap:20px;padding:15px 20px;text-transform:uppercase;font-size:10px;letter-spacing:.2em;background:linear-gradient(135deg,#f0d59c,#b88235);color:#190e08;text-decoration:none}

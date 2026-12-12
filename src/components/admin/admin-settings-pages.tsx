@@ -55,7 +55,7 @@ export function AdminReservationSettings({ settings }: { settings: { reservation
   );
 }
 
-export function AdminVenueInformation({ venue }: { venue: { name: string; address: string; phone: string | null; email: string | null; description: string; openingHours: string } }) {
+export function AdminVenueInformation({ venue }: { venue: { name: string; address: string; phone: string | null; email: string | null; description: string; openingHours: string; reviewUrl: string | null } }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -74,6 +74,7 @@ export function AdminVenueInformation({ venue }: { venue: { name: string; addres
         email: String(form.get("email") ?? ""),
         description: String(form.get("description") ?? ""),
         openingHours: String(form.get("openingHours") ?? ""),
+        reviewUrl: String(form.get("reviewUrl") ?? ""),
       });
       if (!result.success) setError(result.message);
       else {
@@ -101,6 +102,7 @@ export function AdminVenueInformation({ venue }: { venue: { name: string; addres
           <label>Email<input name="email" type="email" defaultValue={venue.email ?? ""} maxLength={180} /></label>
           <label>Description<textarea name="description" defaultValue={venue.description} maxLength={5000} /></label>
           <label>Opening hours<textarea name="openingHours" defaultValue={venue.openingHours} maxLength={2000} /></label>
+          <label>Google review link (guests who give 5 stars are sent here)<input name="reviewUrl" type="url" placeholder="https://g.page/r/..." defaultValue={venue.reviewUrl ?? ""} maxLength={500} /></label>
           <div className="admin-event-modal-actions"><button className="button button-dark" disabled={busy} type="submit">{busy ? "Saving…" : "Save venue"}</button></div>
         </form>
       </section>

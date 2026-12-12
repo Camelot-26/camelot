@@ -605,6 +605,7 @@ model VenueInformation {
   email       String?
   description String   @default("") @db.Text
   openingHours String  @default("") @map("opening_hours") @db.Text
+  reviewUrl   String? @map("review_url")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -905,4 +906,24 @@ model SeatRequest {
   @@unique([showId, guestId])
   @@index([showId, status])
   @@map("seat_requests")
+}
+
+// ── Guest feedback ─────────────────────────────────────────────────────
+// 1-3 stars creates a manager call-back task; 5 stars is asked for a public review.
+
+model GuestFeedback {
+  id            String    @id
+  guestId       String?   @map("guest_id")
+  rating        Int
+  comment       String?   @db.Text
+  source        String    @default("website")
+  status        String    @default("NEW")
+  handledByName String?   @map("handled_by_name")
+  handledNote   String?   @map("handled_note") @db.Text
+  handledAt     DateTime? @map("handled_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([rating, status])
+  @@map("guest_feedback")
 }

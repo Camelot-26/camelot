@@ -44,10 +44,12 @@ export async function saveVenueInformation(value: unknown): Promise<ActionResult
   const email = typeof data.email === "string" ? data.email.trim().slice(0, 180) : null;
   const description = typeof data.description === "string" ? data.description.trim().slice(0, 5000) : "";
   const openingHours = typeof data.openingHours === "string" ? data.openingHours.trim().slice(0, 2000) : "";
+  const reviewUrl = typeof data.reviewUrl === "string" && data.reviewUrl.trim() ? data.reviewUrl.trim().slice(0, 500) : null;
+  if (reviewUrl && !/^https:\/\//.test(reviewUrl)) return { success: false, message: "Review link must start with https://" };
   await getPrisma().venueInformation.upsert({
     where: { id: "default" },
-    create: { id: "default", name, address, phone, email, description, openingHours },
-    update: { name, address, phone, email, description, openingHours },
+    create: { id: "default", name, address, phone, email, description, openingHours, reviewUrl },
+    update: { name, address, phone, email, description, openingHours, reviewUrl },
   });
   revalidatePath("/admin/settings/venue");
   revalidatePath("/admin/settings");

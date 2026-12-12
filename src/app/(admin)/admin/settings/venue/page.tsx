@@ -21,5 +21,6 @@ async function VenueInformationContent() {
     email: venue?.email ?? null,
     description: venue?.description ?? "",
     openingHours: venue?.openingHours ?? "",
+    reviewUrl: venue?.reviewUrl ?? null,
   }} />;
 }
