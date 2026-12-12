@@ -39,7 +39,7 @@ export function SiteFooter() {
             <Link href="/private-events">Private Events</Link>
           </li>
           <li>
-            <Link href="/customer/bookings/new">Book a Table</Link>
+            <Link href="/#founding">Founding List</Link>
           </li>
         </ul>
       </nav>

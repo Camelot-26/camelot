@@ -26,8 +26,8 @@ export function SiteHeader() {
         <Link className="header-account" href="/login">
           Account
         </Link>
-        <Link className="header-booking" href="/customer/bookings/new">
-          Book a Table
+        <Link className="header-booking" href="/#founding">
+          Join the List
         </Link>
         <details className="site-menu">
           <summary aria-label="Toggle main navigation menu">

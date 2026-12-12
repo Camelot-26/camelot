@@ -1140,3 +1140,20 @@ body:has(.camelot-home) .site-footer {
     );
   }
 }
+
+/* Founding member list */
+.founding-section{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px);align-items:end;padding:130px clamp(24px,7vw,110px);background:radial-gradient(circle at 15% 20%,#4d1124 0%,#1a0a10 45%,#0b0708 80%);border-top:1px solid var(--line)}
+.founding-copy h2{font-family:var(--serif);font-weight:600;line-height:.92;letter-spacing:-.04em;margin:0;font-size:clamp(52px,5.8vw,92px)}
+.founding-copy>p:not(.eyebrow){max-width:520px;color:#c7bbb0;line-height:1.7;margin-top:28px}
+.founding-form{display:grid;gap:22px}
+.founding-fields{display:grid;gap:16px}
+.founding-form label{display:grid;gap:8px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#b7a89b}
+.founding-form input{width:100%;border:0;border-bottom:1px solid var(--line);background:#ffffff0a;color:#fff;padding:14px 12px;font:inherit;font-size:15px}
+.founding-form input:focus{outline:1px solid var(--gold-light);outline-offset:2px}
+.founding-form .button{border:0;width:max-content;cursor:pointer}
+.founding-form .button:disabled{opacity:.6;cursor:wait}
+.founding-honeypot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.founding-status{min-height:20px;margin:0;color:var(--gold-light);font-size:13px;line-height:1.5}
+.founding-success h3{font-family:var(--serif);font-size:clamp(38px,4vw,58px);font-weight:600;margin:0 0 14px}
+.founding-success p{color:#c7bbb0;line-height:1.7;max-width:480px}
+@media(max-width:850px){.founding-section{grid-template-columns:1fr;padding:95px 22px}}

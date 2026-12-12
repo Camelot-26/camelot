@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { FoundingListForm } from "@/components/layout/founding-list-form";
 
 const galleries = [
   {
@@ -302,9 +303,9 @@ export function CamelotExperience() {
             Contact Us
           </Link>
         </nav>
-        <Link className="nav-cta" href="/customer/bookings/new">
-          Book a Table <span>↗</span>
-        </Link>
+        <a className="nav-cta" href="#founding" onClick={closeMenu}>
+          Join the List <span>↗</span>
+        </a>
         <button
           className="menu"
           type="button"
@@ -746,6 +747,23 @@ export function CamelotExperience() {
           </div>
         </section>
 
+        <section className="founding-section" id="founding">
+          <div className="founding-copy reveal">
+            <p className="eyebrow">The Round Table · Founding members</p>
+            <h2>
+              Be first through
+              <br />
+              <em>the gates.</em>
+            </h2>
+            <p>
+              Join the founding list for first access to opening-night tables,
+              performance presales and member-only evenings. Founding members
+              start Camelot&apos;s rewards program one tier up.
+            </p>
+          </div>
+          <FoundingListForm />
+        </section>
+
         <section className="reserve-section" id="reserve">
           <div className="reserve-heading reveal">
             <p className="eyebrow">
@@ -1073,7 +1091,7 @@ export function CamelotExperience() {
           <Link href="/contact">Contact Us</Link>
           <Link href="/general-enquiry">General Enquiry</Link>
           <Link href="/private-events">Private Events</Link>
-          <Link href="/customer/bookings/new">Book a Table</Link>
+          <a href="#founding">Founding List</a>
         </nav>
         <div className="camelot-footer-meta">
           <small>© 2026 Camelot Dining Entertainment</small>
@@ -1081,8 +1099,8 @@ export function CamelotExperience() {
         </div>
       </footer>
 
-      <a className="mobile-reserve" href="#reserve">
-        <span>Opening updates</span>
+      <a className="mobile-reserve" href="#founding">
+        <span>Join the founding list</span>
         <b>↓</b>
       </a>
 
