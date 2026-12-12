@@ -16,7 +16,7 @@ export function SiteFooter() {
             <Link href="/#experience">Experience</Link>
           </li>
           <li>
-            <Link href="/#performance">What&apos;s On</Link>
+            <Link href="/whats-on">What&apos;s On</Link>
           </li>
           <li>
             <Link href="/#menu">Food &amp; Drinks</Link>

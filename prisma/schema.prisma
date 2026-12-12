@@ -864,3 +864,45 @@ model CompLog {
   @@index([reason])
   @@map("comp_logs")
 }
+
+// ── What's On: shows and seat requests ─────────────────────────────────
+// Members (anyone already in the guest list) can request seats from the
+// presale time; everyone else from the public on-sale time.
+
+model Show {
+  id            String        @id
+  title         String
+  category      String
+  description   String        @db.Text
+  startsAt      DateTime      @map("starts_at")
+  priceNote     String?       @map("price_note")
+  image         String?
+  capacity      Int?
+  presaleAt     DateTime?     @map("presale_at")
+  onSaleAt      DateTime?     @map("on_sale_at")
+  status        String        @default("DRAFT")
+  createdByName String?       @map("created_by_name")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  requests      SeatRequest[]
+
+  @@index([status, startsAt])
+  @@map("shows")
+}
+
+model SeatRequest {
+  id        String   @id
+  showId    String   @map("show_id")
+  guestId   String   @map("guest_id")
+  partySize Int      @map("party_size")
+  isMember  Boolean  @default(false) @map("is_member")
+  notes     String?  @db.Text
+  status    String   @default("REQUESTED")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  show      Show     @relation(fields: [showId], references: [id], onDelete: Cascade)
+
+  @@unique([showId, guestId])
+  @@index([showId, status])
+  @@map("seat_requests")
+}

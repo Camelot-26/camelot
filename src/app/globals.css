@@ -7978,3 +7978,11 @@ a {
 .admin-safety-page .safety-photo-ok{font-size:12px;color:#2e6b47;font-weight:400}
 .admin-safety-page .tasks-summary small{opacity:.6;font-size:12px}
 .admin-safety-page .tasks-add{margin-bottom:18px}
+
+/* What's On (admin) */
+.admin-shows-page .shows-item{display:block!important}
+.admin-shows-page .shows-head{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.admin-shows-page .shows-head small{display:block;margin-top:4px}
+.admin-shows-page .shows-item table{margin-top:14px}
+.admin-shows-page .shows-request-actions button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:6px;padding:5px 10px;margin-right:6px;cursor:pointer;font-size:12px}
+.admin-shows-page .training-form textarea{width:100%;padding:10px 12px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;font-size:15px}

@@ -287,9 +287,9 @@ export function CamelotExperience() {
           <a href="#experience" onClick={closeMenu}>
             Experience
           </a>
-          <a href="#performance" onClick={closeMenu}>
+          <Link href="/whats-on" onClick={closeMenu}>
             What&apos;s On
-          </a>
+          </Link>
           <a href="#menu" onClick={closeMenu}>
             Food &amp; Drinks
           </a>
@@ -522,8 +522,11 @@ export function CamelotExperience() {
             <p>
               Camelot is being designed for an evolving calendar of live music,
               featured performances, immersive content and special nights.
-              Confirmed artists and dates will appear here when booking begins.
+              Confirmed artists and dates are listed on the What&apos;s On page.
             </p>
+            <Link className="button primary" href="/whats-on">
+              See what&apos;s on <span>↗</span>
+            </Link>
           </div>
           <div className="performance-stage">
             <figure className="performance-film">
@@ -1082,7 +1085,7 @@ export function CamelotExperience() {
         <nav aria-label="Explore Camelot" className="camelot-footer-column">
           <h2>Explore</h2>
           <Link href="/#experience">Experience</Link>
-          <Link href="/#performance">What&apos;s On</Link>
+          <Link href="/whats-on">What&apos;s On</Link>
           <Link href="/#menu">Food &amp; Drinks</Link>
           <Link href="/#spaces">Venue</Link>
         </nav>

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const navigation = [
   { href: "/#experience", label: "Experience" },
-  { href: "/#performance", label: "What's On" },
+  { href: "/whats-on", label: "What's On" },
   { href: "/#menu", label: "Food & Drinks" },
   { href: "/#spaces", label: "Venue" },
   { href: "/private-events", label: "Private Events" },

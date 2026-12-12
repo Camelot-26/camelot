@@ -64,6 +64,7 @@ export function getAdminPermissionForPath(path: string): AdminPermission | null 
   if (path.startsWith("/admin/enquiries")) return "enquiries.view";
   if (
     path.startsWith("/admin/events") ||
+    path.startsWith("/admin/shows") ||
     path.startsWith("/admin/event-categories")
   ) {
     return "events.view";
