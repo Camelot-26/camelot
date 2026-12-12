@@ -812,3 +812,55 @@ model SopAcknowledgement {
   @@index([userId])
   @@map("sop_acknowledgements")
 }
+
+// ── Food safety and comps ──────────────────────────────────────────────
+
+model DeliveryLog {
+  id             String   @id
+  supplier       String
+  invoiceNumber  String?  @map("invoice_number")
+  items          String   @db.Text
+  coldTempF      Decimal? @map("cold_temp_f") @db.Decimal(5, 1)
+  frozenOk       Boolean? @map("frozen_ok")
+  lotAndDates    String?  @map("lot_and_dates") @db.Text
+  status         String
+  rejectReason   String?  @map("reject_reason") @db.Text
+  photoId        String?  @map("photo_id")
+  receivedByName String?  @map("received_by_name")
+  receivedAt     DateTime @default(now()) @map("received_at")
+
+  @@index([receivedAt])
+  @@index([supplier])
+  @@map("delivery_logs")
+}
+
+model TemperatureLog {
+  id               String   @id
+  unit             String
+  kind             String
+  tempF            Decimal  @map("temp_f") @db.Decimal(5, 1)
+  inRange          Boolean  @map("in_range")
+  correctiveAction String?  @map("corrective_action") @db.Text
+  photoId          String?  @map("photo_id")
+  recordedByName   String?  @map("recorded_by_name")
+  recordedAt       DateTime @default(now()) @map("recorded_at")
+
+  @@index([recordedAt])
+  @@index([inRange, recordedAt])
+  @@map("temperature_logs")
+}
+
+model CompLog {
+  id             String   @id
+  item           String
+  amount         Decimal  @db.Decimal(10, 2)
+  reason         String
+  details        String?  @db.Text
+  guestPhone     String?  @map("guest_phone")
+  approvedByName String?  @map("approved_by_name")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([reason])
+  @@map("comp_logs")
+}

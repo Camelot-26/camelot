@@ -11,6 +11,7 @@ import {
   saveChecklist,
   saveChecklistItem,
 } from "@/app/(admin)/admin/tasks/actions";
+import { compressPhoto } from "@/lib/compress-photo";
 
 export type TaskRow = {
   id: string;
@@ -37,16 +38,6 @@ export type ChecklistRow = {
   items: { id: string; label: string; requiresPhoto: boolean }[];
 };
 
-/** Shrinks a phone photo to at most 1024 px and ~0.7 JPEG quality before upload. */
-async function compressPhoto(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.7);
-}
 
 type Tab = "today" | "done" | "checklists";
 

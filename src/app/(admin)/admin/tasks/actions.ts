@@ -8,11 +8,11 @@ import { requireAdminPermission } from "@/lib/authorization";
 import { getPrisma } from "@/lib/prisma";
 import { isStaffRole, venueDateTime } from "@/lib/tasks";
 import { trainingBlocker } from "@/lib/training";
+import { decodePhoto } from "@/lib/proof-photo";
 import { venueToday } from "@/lib/tonight";
 
 export type TaskActionResult = { success: true; message: string } | { success: false; message: string };
 
-const MAX_PHOTO_BYTES = 600 * 1024;
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -25,16 +25,6 @@ async function staffName() {
   return { id: session?.user.id ?? null, name: session?.user.name ?? null };
 }
 
-/** Photo arrives from the browser as a compressed JPEG data URL. */
-function decodePhoto(value: unknown) {
-  if (typeof value !== "string" || !value) return null;
-  const match = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(value);
-  if (!match) return "invalid" as const;
-  const data = Buffer.from(match[1], "base64");
-  if (data.length < 100 || data.length > MAX_PHOTO_BYTES) return "invalid" as const;
-  if (data[0] !== 0xff || data[1] !== 0xd8) return "invalid" as const; // JPEG signature
-  return data;
-}
 
 export async function completeTask(value: unknown): Promise<TaskActionResult> {
   await requireAdminPermission("tasks.manage");

@@ -117,6 +117,7 @@ const adminNavigation: AdminNavigationSection[] = [
       { href: "/admin/events", icon: "calendar", label: "Events" },
       { href: "/admin/tasks", icon: "calendar", label: "Tasks and checklists" },
       { href: "/admin/training", icon: "users", label: "Training and policies" },
+      { href: "/admin/food-safety", icon: "restaurant", label: "Food safety and comps" },
     ],
   },
   {
