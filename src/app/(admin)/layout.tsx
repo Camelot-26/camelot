@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "./admin-camelot.css";
 import { PortalLayout } from "@/components/layout/portal-layout";
 
 export const instant = false;

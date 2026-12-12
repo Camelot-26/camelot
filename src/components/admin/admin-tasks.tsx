@@ -90,6 +90,7 @@ export function AdminTasks({
     run(() => completeTask({ id: completing.id, note, photo }), () => {
       setCompleting(null);
       setPhoto("");
+      window.dispatchEvent(new CustomEvent("cm-burst"));
     });
   }
 

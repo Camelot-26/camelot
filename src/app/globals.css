@@ -1466,28 +1466,29 @@ a {
 }
 
 .portal[data-admin-theme="light"] {
-  --admin-canvas: #f5f7f4;
-  --admin-panel: #ffffff;
-  --admin-sidebar: #fcfdfb;
-  --admin-surface: #eef2ed;
-  --admin-hover: #e5ece5;
-  --admin-text: #1d2922;
-  --admin-muted: #59685e;
-  --admin-subtle: #66736a;
-  --admin-accent: #84652f;
-  --admin-accent-strong: #315641;
+  /* Day: Camelot cream and antique gold */
+  --admin-canvas: #f4eee3;
+  --admin-panel: #fffdf8;
+  --admin-sidebar: #efe6d8;
+  --admin-surface: #f8f2e8;
+  --admin-hover: #efe4d2;
+  --admin-text: #1d1714;
+  --admin-muted: #6b5c50;
+  --admin-subtle: #8c7d70;
+  --admin-accent: #9c7238;
+  --admin-accent-strong: #7a561f;
   --admin-on-accent: #ffffff;
-  --admin-nav-active: #315641;
-  --admin-nav-active-text: #ffffff;
-  --admin-border: #dce4dc;
-  --admin-border-soft: #e8ede8;
-  --admin-input: #ffffff;
-  --admin-positive: #416d50;
-  --admin-positive-surface: #edf5ee;
-  --admin-warning: #735a2e;
-  --admin-warning-surface: #f5f1e7;
-  --admin-error: #923d32;
-  --admin-error-surface: #fbefec;
+  --admin-nav-active: rgba(156, 114, 56, 0.14);
+  --admin-nav-active-text: #7a561f;
+  --admin-border: rgba(140, 93, 43, 0.2);
+  --admin-border-soft: rgba(140, 93, 43, 0.12);
+  --admin-input: #fffdf8;
+  --admin-positive: #2f6b3a;
+  --admin-positive-surface: #eaf3ec;
+  --admin-warning: #7a561f;
+  --admin-warning-surface: #f6eedf;
+  --admin-error: #b3261e;
+  --admin-error-surface: #fbecea;
   --ink: var(--admin-text);
   --muted: var(--admin-muted);
   --paper: var(--admin-canvas);
@@ -1499,28 +1500,29 @@ a {
 }
 
 .portal[data-admin-theme="dark"] {
-  --admin-canvas: #151b18;
-  --admin-panel: #1e2822;
-  --admin-sidebar: #19221c;
-  --admin-surface: #27342b;
-  --admin-hover: #304337;
-  --admin-text: #edf2eb;
-  --admin-muted: #bdc9be;
-  --admin-subtle: #9baa9d;
-  --admin-accent: #dfc17f;
-  --admin-accent-strong: #a8c9ad;
-  --admin-on-accent: #18251c;
-  --admin-nav-active: #365940;
-  --admin-nav-active-text: #f1f5ef;
-  --admin-border: #3b4b3f;
-  --admin-border-soft: #303e34;
-  --admin-input: #18211b;
-  --admin-positive: #a6d0ad;
-  --admin-positive-surface: #263b2b;
-  --admin-warning: #e0c989;
-  --admin-warning-surface: #3a3324;
-  --admin-error: #f0aaa0;
-  --admin-error-surface: #3d2927;
+  /* Night: Camelot black lacquer, antique gold and wine */
+  --admin-canvas: #0c0909;
+  --admin-panel: #140d0e;
+  --admin-sidebar: #0f0a0b;
+  --admin-surface: #1b1112;
+  --admin-hover: #231617;
+  --admin-text: #f4eee3;
+  --admin-muted: #b9aa9d;
+  --admin-subtle: #8f8278;
+  --admin-accent: #c9a15d;
+  --admin-accent-strong: #f1d79d;
+  --admin-on-accent: #190e08;
+  --admin-nav-active: rgba(201, 161, 93, 0.16);
+  --admin-nav-active-text: #f1d79d;
+  --admin-border: rgba(222, 190, 126, 0.18);
+  --admin-border-soft: rgba(222, 190, 126, 0.1);
+  --admin-input: #1b1112;
+  --admin-positive: #8fc79b;
+  --admin-positive-surface: rgba(143, 199, 155, 0.12);
+  --admin-warning: #f1d79d;
+  --admin-warning-surface: rgba(201, 161, 93, 0.12);
+  --admin-error: #ef7b70;
+  --admin-error-surface: rgba(239, 123, 112, 0.12);
   --ink: var(--admin-text);
   --muted: var(--admin-muted);
   --paper: var(--admin-canvas);
@@ -7878,7 +7880,7 @@ a {
 
 /* Three Gates rewards (admin) */
 .admin-rewards-page .rewards-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 22px}
-.admin-rewards-page .rewards-stats article{border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:18px;background:#fff;display:grid;gap:6px}
+.admin-rewards-page .rewards-stats article{border:1px solid var(--admin-border,rgba(0,0,0,.12));border-radius:10px;padding:18px;background:var(--admin-panel,#fff);display:grid;gap:6px}
 .admin-rewards-page .rewards-stats span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
 .admin-rewards-page .rewards-stats strong{font-size:30px;line-height:1}
 .admin-rewards-page .rewards-stats small{opacity:.7;line-height:1.4}
@@ -7887,12 +7889,12 @@ a {
 .admin-rewards-page .rewards-form h2{margin:0;font-size:20px}
 .admin-rewards-page .rewards-form p{margin:0;opacity:.7;line-height:1.5}
 .admin-rewards-page .rewards-form label{display:grid;gap:6px;font-size:12px;font-weight:600}
-.admin-rewards-page .rewards-form input{width:100%;padding:11px 12px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;font-weight:400;font-size:15px}
+.admin-rewards-page .rewards-form input{width:100%;padding:11px 12px;border:1px solid var(--admin-border,rgba(0,0,0,.18));border-radius:8px;font:inherit;font-weight:400;font-size:15px}
 .admin-rewards-page .rewards-form .button{width:max-content}
 .admin-rewards-page .rewards-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .admin-rewards-page .rewards-gate-picker{display:flex;flex-wrap:wrap;gap:8px}
-.admin-rewards-page .rewards-gate-picker button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
-.admin-rewards-page .rewards-gate-picker button.active{background:#34483a;color:#fff;border-color:#34483a}
+.admin-rewards-page .rewards-gate-picker button{border:1px solid var(--admin-border,rgba(0,0,0,.18));background:var(--admin-panel,#fff);border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
+.admin-rewards-page .rewards-gate-picker button.active{background:var(--admin-nav-active,#34483a);color:var(--admin-nav-active-text,#fff);border-color:var(--admin-accent,#34483a)}
 @media(max-width:900px){.admin-rewards-page .rewards-stats{grid-template-columns:1fr 1fr}.admin-rewards-page .rewards-forms,.admin-rewards-page .rewards-row{grid-template-columns:1fr}}
 
 /* Tonight panel (admin dashboard) */
@@ -7905,7 +7907,7 @@ a {
 .admin-tonight-table tr.is-first td{background:rgba(184,130,53,.07)}
 .admin-tonight-table small{opacity:.65}
 .tonight-badge{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid rgba(0,0,0,.15);font-size:12px;white-space:nowrap}
-.tonight-badge.is-first{background:#34483a;color:#fff;border-color:#34483a}
+.tonight-badge.is-first{background:var(--admin-nav-active,#34483a);color:var(--admin-nav-active-text,#fff);border-color:var(--admin-accent,#34483a)}
 .admin-tonight-list{list-style:none;margin:0;padding:0}
 .admin-tonight-list li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:14px}
 .admin-tonight-list small{display:block;opacity:.6;margin-top:2px;font-size:12px}
@@ -7916,15 +7918,15 @@ a {
 
 /* Tasks and checklists */
 .admin-tasks-page .tasks-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
-.admin-tasks-page .tasks-summary article{border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:16px;background:#fff;display:grid;gap:4px}
+.admin-tasks-page .tasks-summary article{border:1px solid var(--admin-border,rgba(0,0,0,.12));border-radius:10px;padding:16px;background:var(--admin-panel,#fff);display:grid;gap:4px}
 .admin-tasks-page .tasks-summary span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
 .admin-tasks-page .tasks-summary strong{font-size:28px}
-.admin-tasks-page .tasks-summary .is-alert{border-color:#b3261e;background:#fdf1f0}
+.admin-tasks-page .tasks-summary .is-alert{border-color:#b3261e;background:var(--admin-error-surface,#fdf1f0)}
 .admin-tasks-page .tasks-tabs,.admin-tasks-page .tasks-roles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.admin-tasks-page .tasks-tabs button,.admin-tasks-page .tasks-roles button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
-.admin-tasks-page .tasks-tabs button.active,.admin-tasks-page .tasks-roles button.active{background:#34483a;color:#fff;border-color:#34483a}
+.admin-tasks-page .tasks-tabs button,.admin-tasks-page .tasks-roles button{border:1px solid var(--admin-border,rgba(0,0,0,.18));background:var(--admin-panel,#fff);border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
+.admin-tasks-page .tasks-tabs button.active,.admin-tasks-page .tasks-roles button.active{background:var(--admin-nav-active,#34483a);color:var(--admin-nav-active-text,#fff);border-color:var(--admin-accent,#34483a)}
 .admin-tasks-page .tasks-list{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px}
-.admin-tasks-page .tasks-list li{display:flex;justify-content:space-between;gap:16px;align-items:center;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:14px 16px}
+.admin-tasks-page .tasks-list li{display:flex;justify-content:space-between;gap:16px;align-items:center;background:var(--admin-panel,#fff);border:1px solid var(--admin-border,rgba(0,0,0,.1));border-radius:10px;padding:14px 16px}
 .admin-tasks-page .tasks-list li.is-overdue{border-color:#b3261e;box-shadow:inset 4px 0 0 #b3261e}
 .admin-tasks-page .tasks-list li.is-cancelled{opacity:.6}
 .admin-tasks-page .tasks-list p{margin:4px 0;opacity:.75;font-size:14px}
@@ -7938,7 +7940,7 @@ a {
 .admin-tasks-page .tasks-add h2,.admin-tasks-page .tasks-checklists h2{margin:0;font-size:18px}
 .admin-tasks-page .tasks-checklists h2 small{font-size:12px;font-weight:400;opacity:.65;margin-left:6px}
 .admin-tasks-page label{display:grid;gap:6px;font-size:12px;font-weight:600}
-.admin-tasks-page input:not([type=checkbox]),.admin-tasks-page select{width:100%;padding:10px 12px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;font-weight:400;font-size:15px;background:#fff}
+.admin-tasks-page input:not([type=checkbox]),.admin-tasks-page select{width:100%;padding:10px 12px;border:1px solid var(--admin-border,rgba(0,0,0,.18));border-radius:8px;font:inherit;font-weight:400;font-size:15px;background:var(--admin-panel,#fff)}
 .admin-tasks-page .tasks-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .admin-tasks-page .tasks-check{display:flex;gap:8px;align-items:center;font-weight:400}
 .admin-tasks-page .button{width:max-content}
@@ -7952,37 +7954,37 @@ a {
 .admin-tasks-page .tasks-preview{max-width:240px;border-radius:8px}
 @media(max-width:800px){.admin-tasks-page .tasks-row,.admin-tasks-page .tasks-summary{grid-template-columns:1fr}.admin-tasks-page .tasks-list li{flex-direction:column;align-items:flex-start}}
 .admin-tonight .admin-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
-.admin-tonight .admin-metric.is-alert{border-color:#b3261e;background:#fdf1f0}
+.admin-tonight .admin-metric.is-alert{border-color:#b3261e;background:var(--admin-error-surface,#fdf1f0)}
 @media(max-width:1100px){.admin-tonight .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Training and policies */
 .admin-training-page .tasks-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.admin-training-page .tasks-tabs button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
-.admin-training-page .tasks-tabs button.active{background:#34483a;color:#fff;border-color:#34483a}
+.admin-training-page .tasks-tabs button{border:1px solid var(--admin-border,rgba(0,0,0,.18));background:var(--admin-panel,#fff);border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
+.admin-training-page .tasks-tabs button.active{background:var(--admin-nav-active,#34483a);color:var(--admin-nav-active-text,#fff);border-color:var(--admin-accent,#34483a)}
 .training-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.training-list li{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:14px 16px}
+.training-list li{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--admin-panel,#fff);border:1px solid var(--admin-border,rgba(0,0,0,.1));border-radius:10px;padding:14px 16px}
 .training-open{border:0;background:none;text-align:left;cursor:pointer;display:grid;gap:4px;font:inherit;padding:0}
 .training-open small{opacity:.65;font-size:12px}
 .training-status{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.15);white-space:nowrap}
 .training-status.is-due{border-color:#b3261e;color:#b3261e}
-.training-status.is-signed{background:#e9f3ec;border-color:#2e6b47;color:#2e6b47}
+.training-status.is-signed{background:var(--admin-positive-surface,#e9f3ec);border-color:#2e6b47;color:#2e6b47}
 .training-empty{opacity:.65}
 .training-modal{max-width:720px}
 .training-modal ol{display:grid;gap:10px;padding-left:22px;line-height:1.5}
 .training-summary{font-size:15px;opacity:.8}
 .training-form{display:grid;gap:12px}
 .training-form label{display:grid;gap:6px;font-size:12px;font-weight:600}
-.training-form input:not([type=checkbox]),.training-form textarea{width:100%;padding:10px 12px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;font-weight:400;font-size:15px}
+.training-form input:not([type=checkbox]),.training-form textarea{width:100%;padding:10px 12px;border:1px solid var(--admin-border,rgba(0,0,0,.18));border-radius:8px;font:inherit;font-weight:400;font-size:15px}
 .training-roles{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:12px}
 .training-roles legend{font-size:12px;font-weight:600;margin-bottom:6px}
 .training-roles .tasks-check,.training-form .tasks-check{display:flex;gap:6px;align-items:center;font-weight:400}
 .training-note{font-size:12px;opacity:.7;margin:0}
-.training-team select{padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,.18);font:inherit}
+.training-team select{padding:8px;border-radius:8px;border:1px solid var(--admin-border,rgba(0,0,0,.18));font:inherit}
 .admin-training-page .tasks-cancel{border:0;background:none;color:#8a3b32;cursor:pointer;font:inherit;font-size:13px;margin-right:auto}
 
 /* Food safety and comps */
-.admin-safety-page .safety-table{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;overflow:hidden;margin-bottom:24px}
-.admin-safety-page .safety-table tr.is-alert td{background:#fdf1f0}
+.admin-safety-page .safety-table{background:var(--admin-panel,#fff);border:1px solid var(--admin-border,rgba(0,0,0,.1));border-radius:10px;overflow:hidden;margin-bottom:24px}
+.admin-safety-page .safety-table tr.is-alert td{background:var(--admin-error-surface,#fdf1f0)}
 .admin-safety-page .safety-warning{color:#b3261e}
 .admin-safety-page .safety-photo-ok{font-size:12px;color:#2e6b47;font-weight:400}
 .admin-safety-page .tasks-summary small{opacity:.6;font-size:12px}
@@ -7993,22 +7995,22 @@ a {
 .admin-shows-page .shows-head{display:flex;justify-content:space-between;gap:16px;align-items:center}
 .admin-shows-page .shows-head small{display:block;margin-top:4px}
 .admin-shows-page .shows-item table{margin-top:14px}
-.admin-shows-page .shows-request-actions button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:6px;padding:5px 10px;margin-right:6px;cursor:pointer;font-size:12px}
-.admin-shows-page .training-form textarea{width:100%;padding:10px 12px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;font-size:15px}
+.admin-shows-page .shows-request-actions button{border:1px solid var(--admin-border,rgba(0,0,0,.18));background:var(--admin-panel,#fff);border-radius:6px;padding:5px 10px;margin-right:6px;cursor:pointer;font-size:12px}
+.admin-shows-page .training-form textarea{width:100%;padding:10px 12px;border:1px solid var(--admin-border,rgba(0,0,0,.18));border-radius:8px;font:inherit;font-size:15px}
 
 /* Scorecard */
 .admin-scorecard-page .scorecard-heading{font-size:18px;margin:28px 0 12px}
 .admin-scorecard-page .scorecard-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .admin-scorecard-page .tasks-summary small{opacity:.65;font-size:12px}
-.admin-scorecard-page .scorecard-table{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;overflow:hidden}
-.admin-scorecard-page .tasks-roles a{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;color:inherit}
-.admin-scorecard-page .tasks-roles a.active{background:#34483a;color:#fff;border-color:#34483a}
+.admin-scorecard-page .scorecard-table{background:var(--admin-panel,#fff);border:1px solid var(--admin-border,rgba(0,0,0,.1));border-radius:10px;overflow:hidden}
+.admin-scorecard-page .tasks-roles a{border:1px solid var(--admin-border,rgba(0,0,0,.18));background:var(--admin-panel,#fff);border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;color:inherit}
+.admin-scorecard-page .tasks-roles a.active{background:var(--admin-nav-active,#34483a);color:var(--admin-nav-active-text,#fff);border-color:var(--admin-accent,#34483a)}
 
 /* Customer: My rewards */
 .customer-rewards{display:grid;gap:18px}
 .customer-rewards-head h1{font-size:clamp(32px,4vw,48px);margin:6px 0 8px}
 .customer-rewards-head p{opacity:.75}
-.customer-rewards-card{background:#fff;border:1px solid rgba(0,0,0,.1);padding:24px;display:grid;gap:12px}
+.customer-rewards-card{background:var(--admin-panel,#fff);border:1px solid var(--admin-border,rgba(0,0,0,.1));padding:24px;display:grid;gap:12px}
 .customer-rewards-card h2{margin:0;font-size:20px}
 .customer-rewards-card p{margin:0;opacity:.75}
 .customer-rewards-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -8018,13 +8020,13 @@ a {
 .customer-occasions-form{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end}
 .customer-occasion{border:0;margin:0;padding:0;display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
 .customer-occasion legend{font-size:12px;font-weight:600;margin-bottom:6px}
-.customer-occasion select{padding:10px;border:1px solid rgba(0,0,0,.18);font:inherit}
+.customer-occasion select{padding:10px;border:1px solid var(--admin-border,rgba(0,0,0,.18));font:inherit}
 .customer-occasions-form p{grid-column:1/-1;margin:0;font-size:13px}
 .customer-occasions-form button{border:0;cursor:pointer}
 @media(max-width:800px){.customer-occasions-form{grid-template-columns:1fr}}
 
 /* Two-step sign-in */
-.two-step-card .two-step-qr{display:block;margin:8px 0;background:#fff;padding:8px;border:1px solid var(--line)}
+.two-step-card .two-step-qr{display:block;margin:8px 0;background:var(--admin-panel,#fff);padding:8px;border:1px solid var(--line)}
 .two-step-card .two-step-secret code,.two-step-card .two-step-codes code{word-break:break-all;font-size:13px}
 .two-step-card .two-step-codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:0;list-style:none}
 
@@ -8033,5 +8035,5 @@ a {
 .admin-guests-page .guests-search input{flex:1 1 240px;min-height:42px;padding:8px 10px;border:1px solid var(--line);font:inherit}
 .admin-guests-page .guests-note{color:var(--muted);font-size:13px}
 .admin-guests-page .tasks-roles{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.admin-guests-page .tasks-roles a{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;color:inherit}
-.admin-guests-page .tasks-roles a.active{background:#34483a;color:#fff;border-color:#34483a}
+.admin-guests-page .tasks-roles a{border:1px solid var(--admin-border,rgba(0,0,0,.18));background:var(--admin-panel,#fff);border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;color:inherit}
+.admin-guests-page .tasks-roles a.active{background:var(--admin-nav-active,#34483a);color:var(--admin-nav-active-text,#fff);border-color:var(--admin-accent,#34483a)}

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Suspense,
   createContext,
   useContext,
   useState,
@@ -8,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { PortalNavigation } from "@/components/layout/portal-navigation";
+import { AdminMotion } from "@/components/layout/admin-motion";
 
 type AdminTheme = "light" | "dark";
 
@@ -17,7 +19,8 @@ type AdminThemeContextValue = {
   error: string | null;
 };
 
-const ADMIN_THEME_STORAGE_KEY = "camelot-admin-theme";
+// Night (dark) is the Camelot look by default; Day (light) is the bright option.
+const ADMIN_THEME_STORAGE_KEY = "camelot-admin-look";
 const AdminThemeContext = createContext<AdminThemeContextValue | null>(null);
 
 type AdminThemeSnapshot = {
@@ -26,7 +29,7 @@ type AdminThemeSnapshot = {
 };
 
 const serverThemeSnapshot: AdminThemeSnapshot = {
-  theme: "light",
+  theme: "dark",
   error: null,
 };
 let themeSnapshot = serverThemeSnapshot;
@@ -130,10 +133,9 @@ export function AdminPortalFrame({
         isSuperAdmin={user.isSuperAdmin}
       />
       <main className="portal-main">
-        <div className="portal-preview-notice">
-          Signed in · {title} access verified
-        </div>
+        <AdminTopBar theme={theme} />
         <div className="portal-admin-content">{children}</div>
+        <Suspense fallback={null}><AdminMotion /></Suspense>
         <footer className="portal-admin-footer">
           <small>© 2026 Camelot. All rights reserved.</small>
         </footer>
@@ -155,8 +157,8 @@ export function AdminThemeSettings() {
       <fieldset className="admin-appearance-options">
         <legend id="admin-appearance-title">Admin appearance</legend>
         <p className="admin-appearance-description">
-          Choose the color theme for your Admin workspace. Your choice is saved
-          in this browser.
+          Choose Night or Day for your back office. You can also switch at the
+          top of any screen. Your choice is saved in this browser.
         </p>
         <div className="admin-theme-options">
           <label className="admin-theme-option">
@@ -169,8 +171,8 @@ export function AdminThemeSettings() {
             />
             <span className="admin-theme-preview admin-theme-preview-light" />
             <span>
-              <strong>Light mode</strong>
-              <small>Bright surfaces with dark text</small>
+              <strong>Day</strong>
+              <small>Cream and gold, easy to read in bright light</small>
             </span>
           </label>
           <label className="admin-theme-option">
@@ -183,8 +185,8 @@ export function AdminThemeSettings() {
             />
             <span className="admin-theme-preview admin-theme-preview-dark" />
             <span>
-              <strong>Dark mode</strong>
-              <small>Dark surfaces with light text</small>
+              <strong>Night</strong>
+              <small>Black and gold, the Camelot look</small>
             </span>
           </label>
         </div>
@@ -196,4 +198,31 @@ export function AdminThemeSettings() {
       </fieldset>
     </section>
   );
+}
+
+function AdminTopBar({ theme }: { theme: AdminTheme }) {
+  const { setTheme } = useAdminTheme();
+  return (
+    <div className="portal-preview-notice admin-topbar">
+      <span className="admin-live"><i aria-hidden="true" /> <AdminClock /></span>
+      <span className="admin-look" role="group" aria-label="Look">
+        <button aria-pressed={theme === "dark"} className={theme === "dark" ? "on" : ""} onClick={() => setTheme("dark")} type="button">Night</button>
+        <button aria-pressed={theme === "light"} className={theme === "light" ? "on" : ""} onClick={() => setTheme("light")} type="button">Day</button>
+      </span>
+    </div>
+  );
+}
+
+function subscribeMinute(listener: () => void) {
+  const id = window.setInterval(listener, 30_000);
+  return () => window.clearInterval(id);
+}
+
+function AdminClock() {
+  const label = useSyncExternalStore(
+    subscribeMinute,
+    () => new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }),
+    () => "",
+  );
+  return <span>{label ? `Live · ${label}` : "Live"}</span>;
 }

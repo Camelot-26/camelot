@@ -1,0 +1,420 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap");
+
+/* Camelot look for the back office: same layout and screens, new finish.
+   Night = black lacquer, antique gold, wine. Day = cream and gold. */
+
+.portal[data-admin-theme] {
+  --cm-serif: "Cormorant Garamond", Georgia, serif;
+  --cm-sans: Inter, Arial, sans-serif;
+  --cm-gold-grad: linear-gradient(135deg, #e4c485, #a8752c);
+  --cm-radius: 14px;
+  font-family: var(--cm-sans);
+}
+
+.portal[data-admin-theme] h1,
+.portal[data-admin-theme] h2,
+.portal[data-admin-theme] h3 {
+  font-family: var(--cm-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--admin-text);
+}
+
+.portal[data-admin-theme] .portal-main h1 {
+  font-size: clamp(36px, 4.4vw, 54px);
+  line-height: 1;
+}
+
+.portal[data-admin-theme] .portal-main h2 {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+
+.portal[data-admin-theme] .eyebrow {
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--admin-accent);
+}
+
+/* Sidebar */
+.portal[data-admin-theme="dark"] .portal-sidebar {
+  background: linear-gradient(180deg, #120a0c, #0a0708 60%);
+}
+
+.portal[data-admin-theme="light"] .portal-sidebar {
+  background: linear-gradient(180deg, #efe6d8, #f6f0e6);
+}
+
+.portal[data-admin-theme] .portal-brand,
+.portal[data-admin-theme] .portal-brand-full {
+  font-family: var(--cm-serif);
+  letter-spacing: 0.14em;
+  color: var(--admin-accent-strong);
+}
+
+.portal[data-admin-theme] .portal-nav a {
+  position: relative;
+  border-radius: 10px;
+  font-size: 13px;
+  transition: background 0.2s, color 0.2s, padding 0.2s;
+}
+
+.portal[data-admin-theme] .portal-nav a:hover {
+  background: var(--admin-hover);
+  color: var(--admin-text);
+  padding-left: 16px;
+}
+
+.portal[data-admin-theme] .portal-nav a.is-active {
+  background: linear-gradient(90deg, var(--admin-nav-active), transparent);
+  color: var(--admin-nav-active-text);
+  font-weight: 600;
+}
+
+.portal[data-admin-theme] .portal-nav a.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--admin-accent);
+  box-shadow: 0 0 12px var(--admin-accent);
+}
+
+.portal[data-admin-theme] .portal-nav-section-toggle {
+  background: transparent;
+  color: var(--admin-subtle);
+  letter-spacing: 0.06em;
+}
+
+.portal[data-admin-theme] .portal-sidebar-avatar-fallback {
+  background: var(--cm-gold-grad);
+  color: #190e08;
+  font-family: var(--cm-serif);
+}
+
+/* Top bar: live clock and Night / Day switch */
+.portal[data-admin-theme] .admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px clamp(16px, 3vw, 36px);
+  border-bottom: 1px solid var(--admin-border);
+  background: color-mix(in srgb, var(--admin-canvas) 84%, transparent);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--admin-muted);
+}
+
+.portal[data-admin-theme] .admin-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.portal[data-admin-theme] .admin-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--admin-positive);
+  animation: cm-pulse 2s infinite;
+}
+
+@keyframes cm-pulse {
+  0% { box-shadow: 0 0 0 0 var(--admin-positive); }
+  70% { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.portal[data-admin-theme] .admin-look {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--admin-border);
+  border-radius: 99px;
+}
+
+.portal[data-admin-theme] .admin-look button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--admin-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.portal[data-admin-theme] .admin-look button.on {
+  background: var(--cm-gold-grad);
+  color: #190e08;
+  font-weight: 600;
+}
+
+/* Panels, cards and tiles */
+.portal[data-admin-theme] :is(.admin-metric, .admin-dashboard-panel, .admin-users-panel, .admin-bookings-panel, .admin-enquiries-panel, .admin-appearance-options, .admin-modal, .admin-event-modal, .tasks-summary article, .scorecard-table, .training-team, .admin-settings-panel, .admin-settings-card) {
+  border: 1px solid var(--admin-border);
+  border-radius: var(--cm-radius);
+  background: var(--admin-panel);
+  color: var(--admin-text);
+}
+
+.portal[data-admin-theme] :is(.admin-metric, .tasks-summary article) {
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.portal[data-admin-theme] :is(.admin-metric, .tasks-summary article):hover {
+  transform: translateY(-3px);
+  border-color: var(--admin-accent);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+}
+
+.portal[data-admin-theme="light"] :is(.admin-metric, .tasks-summary article):hover {
+  box-shadow: 0 14px 30px rgba(90, 60, 20, 0.12);
+}
+
+.portal[data-admin-theme] :is(.admin-metric > strong, .tasks-summary article > strong) {
+  font-family: var(--cm-serif);
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.portal[data-admin-theme] .admin-metric.is-alert > strong,
+.portal[data-admin-theme] .tasks-summary article.is-alert > strong {
+  color: var(--admin-error);
+}
+
+.portal[data-admin-theme] .admin-metric a {
+  color: inherit;
+}
+
+.portal[data-admin-theme] .admin-metric-index {
+  color: var(--admin-accent);
+}
+
+/* Page headers get the Camelot glow */
+.portal[data-admin-theme] :is(.admin-dashboard-welcome, .admin-events-header, .admin-settings-header) {
+  position: relative;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--admin-border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.portal[data-admin-theme="dark"] :is(.admin-dashboard-welcome, .admin-events-header, .admin-settings-header) {
+  background:
+    radial-gradient(circle at 88% 0%, rgba(104, 23, 47, 0.7), transparent 55%),
+    radial-gradient(circle at 0% 100%, rgba(201, 161, 93, 0.1), transparent 50%),
+    var(--admin-panel);
+}
+
+.portal[data-admin-theme="light"] :is(.admin-dashboard-welcome, .admin-events-header, .admin-settings-header) {
+  background: radial-gradient(circle at 88% 0%, rgba(201, 161, 93, 0.22), transparent 55%), var(--admin-panel);
+}
+
+.portal[data-admin-theme] :is(.admin-dashboard-welcome, .admin-events-header, .admin-settings-header)::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--admin-border-soft);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.portal[data-admin-theme] :is(.admin-dashboard-welcome, .admin-events-header, .admin-settings-header) > * {
+  position: relative;
+  z-index: 1;
+}
+
+.portal[data-admin-theme] :is(.admin-dashboard-welcome, .admin-events-header, .admin-settings-header) p {
+  color: var(--admin-muted);
+}
+
+/* Buttons */
+.portal[data-admin-theme] .button {
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.portal[data-admin-theme] .button-dark {
+  border: 0;
+  background: var(--cm-gold-grad);
+  color: #190e08;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(168, 117, 44, 0.22);
+}
+
+.portal[data-admin-theme] .button-dark:hover {
+  background: linear-gradient(135deg, #eccf94, #b5823a);
+}
+
+.portal[data-admin-theme] .button-light,
+.portal[data-admin-theme] .button:not(.button-dark) {
+  border: 1px solid var(--admin-border);
+  background: transparent;
+  color: var(--admin-text);
+}
+
+.portal[data-admin-theme] .button:not(.button-dark):hover {
+  border-color: var(--admin-accent);
+  color: var(--admin-accent-strong);
+}
+
+/* Tabs and filter chips */
+.portal[data-admin-theme] :is(.tasks-tabs, .tasks-roles) :is(button, a) {
+  border: 1px solid var(--admin-border);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--admin-muted);
+}
+
+.portal[data-admin-theme] :is(.tasks-tabs, .tasks-roles) :is(button.active, a.active),
+.portal[data-admin-theme] .admin-rewards-page .rewards-gate-picker button.active,
+.portal[data-admin-theme] .admin-event-view-switch button.is-active {
+  border-color: var(--admin-accent);
+  background: var(--admin-nav-active);
+  color: var(--admin-nav-active-text);
+}
+
+/* Tables */
+.portal[data-admin-theme] table {
+  color: var(--admin-text);
+}
+
+.portal[data-admin-theme] th {
+  color: var(--admin-subtle);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.portal[data-admin-theme] :is(th, td) {
+  border-color: var(--admin-border-soft);
+}
+
+.portal[data-admin-theme] tbody tr {
+  transition: background 0.15s;
+}
+
+.portal[data-admin-theme] tbody tr:hover {
+  background: var(--admin-hover);
+}
+
+/* Form fields */
+.portal[data-admin-theme] .portal-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: var(--admin-input);
+  color: var(--admin-text);
+}
+
+.portal[data-admin-theme] .portal-main :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px var(--admin-nav-active);
+}
+
+.portal[data-admin-theme] .portal-main label {
+  color: var(--admin-muted);
+}
+
+.portal[data-admin-theme] .portal-main ::placeholder {
+  color: var(--admin-subtle);
+}
+
+/* Badges on Tonight */
+.portal[data-admin-theme] .tonight-badge {
+  border-radius: 99px;
+  border-color: var(--admin-border);
+  background: var(--admin-warning-surface);
+  color: var(--admin-warning);
+}
+
+.portal[data-admin-theme] .tonight-badge.is-first {
+  border-color: transparent;
+  background: var(--admin-positive-surface);
+  color: var(--admin-positive);
+}
+
+/* Notices */
+.portal[data-admin-theme] .admin-event-notice {
+  border-radius: 10px;
+  background: var(--admin-positive-surface);
+  color: var(--admin-positive);
+}
+
+.portal[data-admin-theme] .admin-event-error,
+.portal[data-admin-theme] [role="alert"] {
+  border-radius: 10px;
+}
+
+/* Modals */
+.portal[data-admin-theme] .admin-event-modal-backdrop {
+  background: rgba(5, 3, 4, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.portal[data-admin-theme] .portal-admin-footer {
+  border-top: 1px solid var(--admin-border-soft);
+  color: var(--admin-subtle);
+}
+
+/* Task ticked: small gold burst (added by the tasks screen) */
+.cm-burst {
+  position: fixed;
+  z-index: 80;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal[data-admin-theme] *,
+  .portal[data-admin-theme] *::before,
+  .portal[data-admin-theme] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Alert cards and file inputs from the original screens (status chips keep their colors) */
+.portal[data-admin-theme] .admin-enquiry-followup-card {
+  border-radius: var(--cm-radius);
+  border-color: var(--admin-border);
+  background: var(--admin-panel);
+  color: var(--admin-text);
+}
+
+.portal[data-admin-theme] .admin-enquiry-followup-card.is-overdue {
+  border-color: var(--admin-error);
+  background: var(--admin-error-surface);
+  color: var(--admin-error);
+}
+
+.portal[data-admin-theme] .admin-enquiry-followup-card.is-overdue strong {
+  color: var(--admin-error);
+}
+
+.portal[data-admin-theme] input[type="file"] {
+  color: var(--admin-muted);
+}
+
+.portal[data-admin-theme] input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  cursor: pointer;
+}
+
+.portal[data-admin-theme] :is(.admin-bookings-header, .admin-users-header, .admin-menu-header, .admin-roles-header, .admin-enquiries-header) h1 {
+  font-family: var(--cm-serif);
+}
