@@ -7994,3 +7994,22 @@ a {
 .admin-scorecard-page .scorecard-table{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:10px;overflow:hidden}
 .admin-scorecard-page .tasks-roles a{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;color:inherit}
 .admin-scorecard-page .tasks-roles a.active{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
+
+/* Customer: My rewards */
+.customer-rewards{display:grid;gap:18px}
+.customer-rewards-head h1{font-size:clamp(32px,4vw,48px);margin:6px 0 8px}
+.customer-rewards-head p{opacity:.75}
+.customer-rewards-card{background:#fff;border:1px solid rgba(0,0,0,.1);padding:24px;display:grid;gap:12px}
+.customer-rewards-card h2{margin:0;font-size:20px}
+.customer-rewards-card p{margin:0;opacity:.75}
+.customer-rewards-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.customer-rewards-list li{display:grid;gap:4px;padding:12px 0;border-top:1px solid rgba(0,0,0,.08)}
+.customer-rewards-list span{font-size:13px;opacity:.7}
+.customer-rewards-list a{font-size:13px}
+.customer-occasions-form{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end}
+.customer-occasion{border:0;margin:0;padding:0;display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.customer-occasion legend{font-size:12px;font-weight:600;margin-bottom:6px}
+.customer-occasion select{padding:10px;border:1px solid rgba(0,0,0,.18);font:inherit}
+.customer-occasions-form p{grid-column:1/-1;margin:0;font-size:13px}
+.customer-occasions-form button{border:0;cursor:pointer}
+@media(max-width:800px){.customer-occasions-form{grid-template-columns:1fr}}

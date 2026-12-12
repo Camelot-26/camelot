@@ -94,6 +94,7 @@ const navigation: Record<"customer", NavigationItem[]> = {
     { href: "/customer/bookings", icon: "booking", label: "My Bookings" },
     { href: "/customer/enquiries", icon: "mail", label: "My Enquiries" },
     { href: "/customer/events", icon: "calendar", label: "My Events" },
+    { href: "/customer/rewards", icon: "bell", label: "My Rewards" },
     { icon: "bell", label: "Notifications" },
     { href: "/customer/profile", icon: "user", label: "My Profile" },
   ],
