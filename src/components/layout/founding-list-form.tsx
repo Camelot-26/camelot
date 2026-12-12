@@ -34,7 +34,7 @@ function MonthDayPicker({ label, prefix }: { label: string; prefix: string }) {
 export function FoundingListForm({ variant = "opening" }: { variant?: "opening" | "rewards" }) {
   const [status, setStatus] = useState<string>("");
   const [done, setDone] = useState(false);
-  const [card, setCard] = useState<{ number: string; name: string; level: string } | null>(null);
+  const [card, setCard] = useState<{ number: string; name: string; level: string; qrSvg: string; emailSent: boolean; hasAccount: boolean; email: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   if (done) {
@@ -45,7 +45,22 @@ export function FoundingListForm({ variant = "opening" }: { variant?: "opening" 
           <CamelotCard footnote="Member" level={card.level} name={card.name} number={card.number} tier={card.level === "GOLD" ? "Gold" : "Member"} />
         )}
         <p>{status}</p>
-        {card?.number && <p className="founding-card-note">Your card number is {card.number}. Show it when you arrive, or <a href="/register">create an account</a> to keep the card on your phone.</p>}
+        {card?.qrSvg && (
+          <div className="founding-card-scan">
+            <div aria-label={`Scan code for card ${card.number}`} className="founding-card-qr" dangerouslySetInnerHTML={{ __html: card.qrSvg }} role="img" />
+            <p>Show this code at the host stand. Take a screenshot to keep it handy.</p>
+          </div>
+        )}
+        {card?.number && (
+          <p className="founding-card-note">
+            Your card number is {card.number}.{" "}
+            {card.emailSent
+              ? <>We emailed {card.email} a link to set your password and open your account. Your card and rewards are waiting there.</>
+              : card.hasAccount
+                ? <>Your card is in your account. <a href="/login?role=customer">Sign in</a> to see it.</>
+                : <>Show it when you arrive, or <a href="/register">create an account</a> to keep the card on your phone.</>}
+          </p>
+        )}
       </div>
     );
   }
@@ -61,7 +76,7 @@ export function FoundingListForm({ variant = "opening" }: { variant?: "opening" 
           const result = await joinFoundingList(formData);
           if (result.success) {
             setDone(true);
-            setCard({ number: result.cardNumber, name: result.name, level: result.level });
+            setCard({ number: result.cardNumber, name: result.name, level: result.level, qrSvg: result.qrSvg, emailSent: result.accountEmailSent, hasAccount: result.hasAccount, email: String(formData.get("email") ?? "") });
             setStatus(
               result.alreadyJoined
                 ? "Your details are updated. We will be in touch before opening."

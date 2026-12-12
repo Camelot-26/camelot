@@ -7,7 +7,7 @@ import { MyOccasionsForm } from "@/components/customer/my-occasions-form";
 import { getCustomerBookingUser } from "@/lib/customer-booking";
 import { getPrisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/rewards";
-import { formatCardCode, GOLD_VISITS, visitsThisYear } from "@/lib/visits";
+import { currentLevel, formatCardCode, GOLD_VISITS, visitsThisYear } from "@/lib/visits";
 import { CamelotCard } from "@/components/rewards/camelot-card";
 import { VENUE_TIME_ZONE } from "@/lib/tonight";
 
@@ -50,35 +50,37 @@ async function RewardsContent() {
   const now = new Date();
   const ready = guest?.cards.filter((card) => card.status === "ISSUED" && card.expiresAt > now) ?? [];
   const visits = guest?.visitCount ?? 0;
+  const level = guest ? currentLevel(guest) : "MEMBER";
+  const year = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }).format(now);
 
   return (
     <div className="customer-dashboard customer-rewards">
       <section className="customer-rewards-head">
         <p className="eyebrow">Camelot Rewards</p>
-        <h1>{guest?.level === "GOLD" ? "Welcome back, Gold member." : visits >= 3 ? "Welcome back, regular." : "Your Camelot card"}</h1>
+        <h1>{level === "GOLD" ? "Welcome back, Gold member." : visits >= 3 ? "Welcome back, regular." : "Your Camelot card"}</h1>
         <p>{visits === 0 ? "Show your card when you arrive. Your first visit earns a gift from the house for your next one." : `You have visited ${visits} ${visits === 1 ? "time" : "times"}.`}</p>
       </section>
 
       {guest?.cardCode && (
         <section className="customer-rewards-card customer-member-card">
           <CamelotCard
-            footnote={guest.level === "GOLD" ? `Gold since ${guest.goldSince?.getFullYear() ?? ""}` : `Member since ${guest.createdAt.getFullYear()}`}
-            level={guest.level}
+            footnote={level === "GOLD" ? `Gold through ${guest.goldUntil?.getUTCFullYear() ?? ""}` : `Member since ${guest.createdAt.getFullYear()}`}
+            level={level}
             name={guest.name ?? customer.name}
             number={formatCardCode(guest.cardCode)}
-            tier={guest.level === "GOLD" ? "Gold" : "Member"}
+            tier={level === "GOLD" ? "Gold" : "Member"}
           />
           <div className="customer-card-scan">
             <div aria-label={`Card code ${formatCardCode(guest.cardCode)}`} className="customer-card-qr" dangerouslySetInnerHTML={{ __html: qr }} role="img" />
             <p>Show this at the host stand when you arrive.</p>
-            {guest.level !== "GOLD" && (
+            {level !== "GOLD" && (
               <>
-                <p className="customer-card-progress-label"><span>Visits toward Gold</span><strong>{Math.min(yearVisits, GOLD_VISITS)} of {GOLD_VISITS}</strong></p>
+                <p className="customer-card-progress-label"><span>Visits toward Gold in {year}</span><strong>{Math.min(yearVisits, GOLD_VISITS)} of {GOLD_VISITS}</strong></p>
                 <div className="customer-card-progress"><b style={{ width: `${Math.min(100, (yearVisits / GOLD_VISITS) * 100)}%` }} /></div>
-                <p>{GOLD_VISITS - Math.min(yearVisits, GOLD_VISITS)} more {GOLD_VISITS - yearVisits === 1 ? "visit" : "visits"} within 12 months and your card turns gold: a welcome drink every visit, priority tables and Gold nights.</p>
+                <p>{GOLD_VISITS - Math.min(yearVisits, GOLD_VISITS)} more {GOLD_VISITS - yearVisits === 1 ? "visit" : "visits"} by Dec 31 and your card turns gold: a welcome drink every visit, priority tables and Gold nights. Visits start again at zero every New Year.</p>
               </>
             )}
-            {guest.level === "GOLD" && <p>Gold: a welcome drink every visit, priority tables and invitations to Gold nights.</p>}
+            {level === "GOLD" && <p>Gold through Dec 31, {guest.goldUntil?.getUTCFullYear()}: a welcome drink every visit, priority tables and invitations to Gold nights. Five visits this year keeps it another year.</p>}
           </div>
         </section>
       )}

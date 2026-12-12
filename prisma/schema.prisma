@@ -656,9 +656,13 @@ model Guest {
   visitCount       Int          @default(0) @map("visit_count")
   /// Camelot Rewards card number, e.g. CM44712208. Set by the database on every new guest.
   cardCode         String?      @unique @default(dbgenerated("('CM'::text || lpad(((floor((random() * (100000000)::double precision)))::bigint)::text, 8, '0'::text))")) @map("card_code")
-  /// MEMBER or GOLD. Gold is earned after 5 visits in 12 months.
+  /// MEMBER or GOLD. Gold is earned after 5 visits in a calendar year.
   level            String       @default("MEMBER")
   goldSince        DateTime?    @map("gold_since")
+  /// Gold lasts for the rest of the year it was earned and all of the next year.
+  goldUntil        DateTime?    @map("gold_until") @db.Date
+  /// Running total of bills entered at check-in, in dollars.
+  totalSpend       Decimal      @default(0) @map("total_spend") @db.Decimal(12, 2)
   visits           GuestVisit[]
   firstVisitAt     DateTime?    @map("first_visit_at")
   lastVisitAt      DateTime?    @map("last_visit_at")
@@ -963,6 +967,8 @@ model GuestVisit {
   at        DateTime @default(now())
   source    String   @default("check-in")
   byName    String?  @map("by_name")
+  /// Bill total entered at check-in for this visit day (null for gift-only counts).
+  spend     Decimal? @db.Decimal(10, 2)
   guest     Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
 
   @@unique([guestId, visitDate])

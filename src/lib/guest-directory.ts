@@ -1,4 +1,5 @@
 import "server-only";
+import { currentLevel } from "@/lib/visits";
 import { getPrisma } from "@/lib/prisma";
 import { formatPhone, normalizePhone } from "@/lib/rewards";
 
@@ -86,7 +87,7 @@ export async function getGuestDirectory(): Promise<DirectoryGuest[]> {
     const entry = upsert({ name: guest.name, email: guest.email, phone: guest.phone, at: guest.createdAt }, guest.source === "opening-list" || guest.source === "founding-list" ? "Opening List" : guest.source === "rewards" ? "Gift card" : guest.source);
     entry.visits = guest.visitCount;
     entry.cardCode = guest.cardCode;
-    entry.level = guest.level;
+    entry.level = currentLevel(guest);
     entry.emailOptIn ||= guest.emailConsent;
     entry.smsOptIn ||= guest.smsConsent;
     const days = [

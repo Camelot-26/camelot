@@ -1,6 +1,8 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import QRCode from "qrcode";
+import { getAuth } from "@/lib/auth";
 import { formatCardCode } from "@/lib/visits";
 import { headers } from "next/headers";
 import { isGuestFormRateLimited } from "@/lib/public-enquiry-protection";
@@ -8,7 +10,7 @@ import { getPrisma } from "@/lib/prisma";
 import { normalizePhone, parseMonthDay } from "@/lib/rewards";
 
 export type FoundingListResult =
-  | { success: true; alreadyJoined: boolean; cardNumber: string; name: string; level: string }
+  | { success: true; alreadyJoined: boolean; cardNumber: string; name: string; level: string; qrSvg: string; accountEmailSent: boolean; hasAccount: boolean }
   | { success: false; message: string };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -103,7 +105,35 @@ export async function joinFoundingList(formData: FormData): Promise<FoundingList
       }
     });
     const saved = await prisma.guest.findUnique({ where: { phone }, select: { cardCode: true, level: true } });
-    return { success: true, alreadyJoined: Boolean(existingGuest), cardNumber: formatCardCode(saved?.cardCode), name, level: saved?.level ?? "MEMBER" };
+    const qrSvg = saved?.cardCode
+      ? await QRCode.toString(saved.cardCode, { type: "svg", margin: 1, color: { dark: "#0c0909", light: "#ffffff" } })
+      : "";
+
+    // Open their guest account automatically and email a link to set the password.
+    // A problem with email never stops the sign-up: the card is already saved.
+    let hasAccount = Boolean(await prisma.user.findUnique({ where: { email }, select: { id: true } }));
+    let accountEmailSent = false;
+    if (!hasAccount) {
+      try {
+        const auth = getAuth();
+        await auth.api.signUpEmail({ body: { name, email, password: randomBytes(24).toString("base64url"), phone } });
+        hasAccount = true;
+        await auth.api.requestPasswordReset({ body: { email, redirectTo: "/set-password?welcome=1" } });
+        accountEmailSent = true;
+      } catch (error) {
+        console.error("Could not open the rewards account or send the welcome email.", error);
+      }
+    }
+    return {
+      success: true,
+      alreadyJoined: Boolean(existingGuest),
+      cardNumber: formatCardCode(saved?.cardCode),
+      name,
+      level: saved?.level ?? "MEMBER",
+      qrSvg,
+      accountEmailSent,
+      hasAccount,
+    };
   } catch (error) {
     console.error("Could not save founding list signup.", error);
     return { success: false, message: "We could not save your details right now. Please try again later." };

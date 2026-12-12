@@ -1,5 +1,6 @@
 import "server-only";
 
+import { appendFile } from "node:fs/promises";
 import { createTransport } from "nodemailer";
 
 type TemporaryPasswordEmail = {
@@ -64,4 +65,44 @@ export async function sendTemporaryPasswordEmail(
       "If you did not request this change, contact Camelot support.",
     ].join("\n"),
   });
+}
+
+type AccountLinkEmail = { name: string; email: string; url: string; cardNumber?: string };
+
+/**
+ * Sends the "set your password" link. A new Camelot Rewards member gets it as a welcome
+ * email with their card number; anyone else gets it as a password reset.
+ * MAIL_CAPTURE_FILE (local testing only) writes the email to a file instead of sending it.
+ */
+export async function sendAccountLinkEmail({ name, email, url, cardNumber }: AccountLinkEmail) {
+  const welcome = /welcome(=|%3D)1/i.test(url) || Boolean(cardNumber);
+  const subject = welcome ? "Welcome to Camelot Rewards: open your account" : "Reset your Camelot password";
+  const text = (welcome
+    ? [
+        `Hello ${name},`,
+        "",
+        "Welcome to Camelot Rewards. Your member card is ready.",
+        ...(cardNumber ? [`Card number: ${cardNumber}`] : []),
+        "",
+        "Set your password to open your account and keep your card and scan code on your phone:",
+        url,
+        "",
+        "This link works for 7 days. Your rewards start counting from your first visit.",
+      ]
+    : [
+        `Hello ${name},`,
+        "",
+        "Use this link to choose a new password for your Camelot account:",
+        url,
+        "",
+        "If you did not ask for this, you can ignore this email.",
+      ]).join("\n");
+
+  if (process.env.MAIL_CAPTURE_FILE) {
+    await appendFile(process.env.MAIL_CAPTURE_FILE, JSON.stringify({ to: email, subject, text }) + "\n");
+    return;
+  }
+  const from = process.env.SMTP_FROM;
+  if (!from) throw new Error("SMTP_FROM is not configured.");
+  await createSmtpTransport().sendMail({ from, to: email, subject, text });
 }

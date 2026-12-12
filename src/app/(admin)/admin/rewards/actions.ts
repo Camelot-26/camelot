@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getAuth } from "@/lib/auth";
 import { requireAdminPermission } from "@/lib/authorization";
-import { formatCardCode, normalizeCardCode, recordVisit, visitsThisYear, GOLD_VISITS } from "@/lib/visits";
+import { currentLevel, formatCardCode, normalizeCardCode, parseBillTotal, recordVisit, visitsThisYear, GOLD_VISITS } from "@/lib/visits";
 import { getPrisma } from "@/lib/prisma";
 import {
   DEFAULT_REWARD_VALID_DAYS,
@@ -245,6 +245,8 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
   const query = cleanText(value.query, 40);
   const guestIdInput = typeof value.guestId === "string" ? value.guestId : null;
   const addName = cleanText(value.name, 120) || null;
+  const total = parseBillTotal(value.total);
+  if (total === null) return { success: false, message: "Enter the bill total. A visit counts once the guest has paid." };
   const prisma = getPrisma();
   const staff = await currentStaff();
 
@@ -275,7 +277,7 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
   }
 
   const result = await prisma.$transaction(async (tx) => {
-    const visit = await recordVisit(tx, guestId, staff.name, "check-in");
+    const visit = await recordVisit(tx, guestId, staff.name, "check-in", total);
     const guest = await tx.guest.findUniqueOrThrow({
       where: { id: guestId },
       include: { cards: { where: { status: "ISSUED", expiresAt: { gt: new Date() } }, orderBy: { expiresAt: "asc" } } },
@@ -291,7 +293,7 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
     name: g.name ?? "Guest",
     phone: full ? formatPhone(g.phone) : `••• •••-${g.phone.slice(-4)}`,
     cardCode: formatCardCode(g.cardCode),
-    level: g.level,
+    level: currentLevel(g),
     visitCount: g.visitCount,
     visitsThisYear: result.yearVisits,
     birthdayThisMonth: g.birthMonth === month,
@@ -317,6 +319,6 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
     counted: result.visit.counted,
     becameGold: result.visit.becameGold,
     guest,
-    message: `${result.visit.counted ? `Checked in: visit ${guest.visitCount}.` : "Already checked in today, so this visit is counted once."} ${steps.join(" ")}`,
+    message: `${result.visit.counted ? `Checked in: visit ${guest.visitCount}, bill $${total.toFixed(2)}.` : `Already checked in today, so this visit is counted once. Added $${total.toFixed(2)} to tonight’s total ($${(result.visit.tonightSpend ?? total).toFixed(2)}).`} ${steps.join(" ")}`,
   };
 }

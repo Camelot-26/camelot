@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin, twoFactor } from "better-auth/plugins";
 import { getPrisma } from "@/lib/prisma";
+import { sendAccountLinkEmail } from "@/lib/email";
 
 function createAuth() {
   const secret = process.env.BETTER_AUTH_SECRET;
@@ -30,6 +31,16 @@ function createAuth() {
     ],
     emailAndPassword: {
       enabled: true,
+      // New rewards members get a link to set their password; it stays valid for 7 days.
+      resetPasswordTokenExpiresIn: 60 * 60 * 24 * 7,
+      sendResetPassword: async ({ user, url }) => {
+        // A welcome link carries the member's card number so the email shows it.
+        const guest = /welcome(=|%3D)1/i.test(url)
+          ? await getPrisma().guest.findFirst({ where: { email: user.email.toLowerCase() }, select: { cardCode: true } })
+          : null;
+        const code = guest?.cardCode?.match(/^CM(\d{4})(\d{4})$/);
+        await sendAccountLinkEmail({ name: user.name, email: user.email, url, cardNumber: code ? `CM ${code[1]} ${code[2]}` : undefined });
+      },
     },
     user: {
       additionalFields: {

@@ -8058,6 +8058,8 @@ a {
 /* Check-in on Tonight and Rewards */
 .tonight-checkin{min-height:34px!important;padding:0 12px!important;font-size:12px!important}
 .tonight-checkin-error{display:block;max-width:220px;margin-top:4px;color:var(--admin-error,#b3261e);font-size:12px}
+.tonight-checkin-form{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.tonight-checkin-total{width:84px;min-height:34px;padding:0 8px;font-size:13px}
+.rewards-checkin .checkin-row input.checkin-total{flex:0 1 150px}
 .tonight-badge.is-gold{margin-left:6px;background:linear-gradient(135deg,#e4c485,#a8752c);color:#190e08;border-color:transparent}
 .rewards-checkin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;margin-bottom:18px}
 @media(max-width:900px){.rewards-checkin{grid-template-columns:1fr}}
@@ -8076,3 +8078,9 @@ a {
 .customer-card-progress{height:10px;border-radius:10px;background:rgba(161,125,69,.18);overflow:hidden}
 .customer-card-progress b{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#a8752c,#e4c485)}
 .rewards-checkin .admin-bookings-panel{padding:22px}.rewards-checkin h2{margin:0 0 6px}.rewards-checkin p{margin:0 0 10px}
+
+/* Sign-up confirmation: member scan code */
+.founding-card-scan{display:flex;align-items:center;gap:16px;margin:16px 0 4px;flex-wrap:wrap}
+.founding-card-qr{width:132px;height:132px;padding:8px;background:#fff;border-radius:10px;flex:0 0 auto}
+.founding-card-qr svg{display:block;width:100%;height:100%}
+.founding-card-scan p{flex:1 1 180px;margin:0}

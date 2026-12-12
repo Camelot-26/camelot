@@ -85,7 +85,7 @@ export function AdminRewards({
           <p className="eyebrow">Marketing</p>
           <h1>Rewards</h1>
           <p>
-            Check guests in, give gift cards at the table, and redeem them when guests return. Five visits in 12 months turns a member Gold.
+            Check guests in, give gift cards at the table, and redeem them when guests return. Five visits in a calendar year turns a member Gold through the end of the next year. Visits reset every New Year.
           </p>
         </div>
       </header>

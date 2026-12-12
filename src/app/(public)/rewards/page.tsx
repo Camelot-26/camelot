@@ -17,7 +17,7 @@ const TIERS = [
   {
     level: "GOLD",
     title: "Gold",
-    how: "Earned automatically after 5 visits in 12 months",
+    how: "Earned automatically after 5 visits in a calendar year",
     perks: ["Everything in Member", "Welcome drink on every visit", "Priority tables on busy nights", "Invitations to Gold nights and chef tastings", "Physical gold card, handed over by the manager"],
   },
 ];
@@ -26,7 +26,7 @@ const STEPS = [
   ["1. Join", "Name, mobile and birthday. Your card is ready right away."],
   ["2. Show your card", "The host scans it when you arrive, so the visit counts."],
   ["3. Collect your gifts", "Your manager hands you a gift card for your next visit."],
-  ["4. Go Gold", "Five visits in a year and your card turns gold."],
+  ["4. Go Gold", "Five visits between Jan 1 and Dec 31 and your card turns gold through the end of next year. Visits start again every New Year."],
 ];
 
 export default function RewardsPage() {
