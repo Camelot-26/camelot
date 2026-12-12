@@ -26,12 +26,24 @@ async function RewardContent({ params }: { params: RouteParams }) {
   await connection();
   const { code: rawCode } = await params;
   const code = normalizeRewardCode(decodeURIComponent(rawCode));
-  const card = code
-    ? await getPrisma().rewardCard.findUnique({
-        where: { code },
-        select: { code: true, offer: true, status: true, expiresAt: true, guestId: true },
-      })
-    : null;
+  let card = null;
+  try {
+    card = code
+      ? await getPrisma().rewardCard.findUnique({
+          where: { code },
+          select: { code: true, offer: true, status: true, expiresAt: true, guestId: true },
+        })
+      : null;
+  } catch (error) {
+    console.error("Could not load reward card.", error);
+    return (
+      <div className="reward-card">
+        <p className="eyebrow">Camelot rewards</p>
+        <h1>Rewards are resting for a moment.</h1>
+        <p>Please try again shortly, or simply show your card to your host.</p>
+      </div>
+    );
+  }
 
   if (!card) {
     return (
