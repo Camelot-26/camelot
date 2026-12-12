@@ -298,7 +298,8 @@ export function PortalNavigation({
             width={20}
           />
           <span className="portal-brand-full">
-            CAMELOT<span>.</span>
+            <Image alt="Camelot" className="portal-brand-logo portal-brand-logo-silver" height={100} priority src="/assets/camelot-logo-silver.png" width={156} />
+            <Image alt="" aria-hidden="true" className="portal-brand-logo portal-brand-logo-dark" height={100} src="/assets/camelot-logo-dark.png" width={156} />
           </span>
         </Link>
         <button

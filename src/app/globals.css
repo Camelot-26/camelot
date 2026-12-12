@@ -8037,3 +8037,6 @@ a {
 .admin-guests-page .tasks-roles{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .admin-guests-page .tasks-roles a{border:1px solid var(--admin-border,rgba(0,0,0,.18));background:var(--admin-panel,#fff);border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;color:inherit}
 .admin-guests-page .tasks-roles a.active{background:var(--admin-nav-active,#34483a);color:var(--admin-nav-active-text,#fff);border-color:var(--admin-accent,#34483a)}
+
+/* Admin sign-in: Camelot logo */
+.admin-auth-brand .admin-auth-logo{display:block;width:110px;height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}

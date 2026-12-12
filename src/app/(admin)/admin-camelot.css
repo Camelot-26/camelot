@@ -418,3 +418,32 @@
 .portal[data-admin-theme] :is(.admin-bookings-header, .admin-users-header, .admin-menu-header, .admin-roles-header, .admin-enquiries-header) h1 {
   font-family: var(--cm-serif);
 }
+
+/* Camelot logo at the top of the menu */
+.portal[data-admin-theme] .portal-sidebar-header .portal-brand {
+  display: flex;
+  align-items: center;
+}
+
+.portal[data-admin-theme] .portal-sidebar:not(.is-collapsed) .portal-brand-mark {
+  display: none;
+}
+
+.portal[data-admin-theme] .portal-brand-full {
+  display: block;
+  line-height: 0;
+}
+
+.portal[data-admin-theme] .portal-brand-logo {
+  width: 150px;
+  height: auto;
+}
+
+.portal[data-admin-theme="dark"] .portal-brand-logo-dark,
+.portal[data-admin-theme="light"] .portal-brand-logo-silver {
+  display: none;
+}
+
+.portal[data-admin-theme="dark"] .portal-brand-logo-silver {
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.6));
+}
