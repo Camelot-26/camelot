@@ -1172,3 +1172,11 @@ body:has(.camelot-home) .site-footer {
 .reward-claim .button{display:inline-flex;gap:24px;align-items:center;justify-content:center;padding:16px 22px;border:0;cursor:pointer;text-transform:uppercase;font-size:11px;letter-spacing:.2em;background:linear-gradient(135deg,#f0d59c,#b88235);color:#190e08}
 .reward-status{min-height:18px;color:#f0d59c;font-size:14px}
 .reward-loading{color:#cbbdb0}
+.founding-dates{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.founding-date{border:0;margin:0;padding:0;display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.founding-date legend{grid-column:1/-1;margin-bottom:8px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#b7a89b}
+.founding-date select{width:100%;border:0;border-bottom:1px solid var(--line);background:#ffffff0a;color:#fff;padding:13px 10px;font:inherit;font-size:15px}
+.founding-date select option{color:#111}
+.founding-form .founding-check{display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:13px;color:#c7bbb0;line-height:1.45}
+.founding-form .founding-check input{width:auto;margin-top:3px;accent-color:#d8b26a}
+@media(max-width:850px){.founding-dates{grid-template-columns:1fr}}

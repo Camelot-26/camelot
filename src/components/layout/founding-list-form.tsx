@@ -2,6 +2,33 @@
 
 import { useState, useTransition } from "react";
 import { joinFoundingList } from "@/app/(public)/founding-list/actions";
+import { MONTH_NAMES } from "@/lib/rewards";
+
+const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
+
+function MonthDayPicker({ label, prefix }: { label: string; prefix: string }) {
+  return (
+    <fieldset className="founding-date">
+      <legend>{label}</legend>
+      <select name={`${prefix}Month`} aria-label={`${label} month`} defaultValue="">
+        <option value="">Month</option>
+        {MONTH_NAMES.map((month, index) => (
+          <option key={month} value={index + 1}>
+            {month}
+          </option>
+        ))}
+      </select>
+      <select name={`${prefix}Day`} aria-label={`${label} day`} defaultValue="">
+        <option value="">Day</option>
+        {DAYS.map((day) => (
+          <option key={day} value={day}>
+            {day}
+          </option>
+        ))}
+      </select>
+    </fieldset>
+  );
+}
 
 export function FoundingListForm() {
   const [status, setStatus] = useState<string>("");
@@ -30,7 +57,7 @@ export function FoundingListForm() {
             setDone(true);
             setStatus(
               result.alreadyJoined
-                ? "You are already on the founding list. We will be in touch before opening."
+                ? "Your details are updated. We will be in touch before opening."
                 : "You are on the founding list. Founding members hear first about opening night, presale tables and member perks.",
             );
           } else {
@@ -49,8 +76,23 @@ export function FoundingListForm() {
           <input name="email" type="email" autoComplete="email" required maxLength={254} />
         </label>
         <label>
-          Mobile (optional)
-          <input name="phone" type="tel" autoComplete="tel" maxLength={40} />
+          Mobile
+          <input name="phone" type="tel" autoComplete="tel" required maxLength={40} />
+        </label>
+        <div className="founding-dates">
+          <MonthDayPicker label="Birthday (optional)" prefix="birth" />
+          <MonthDayPicker label="Anniversary (optional)" prefix="anniversary" />
+        </div>
+        <label className="founding-check">
+          <input name="emailConsent" type="checkbox" defaultChecked />
+          <span>Email me Camelot news, presales and member offers.</span>
+        </label>
+        <label className="founding-check">
+          <input name="smsConsent" type="checkbox" />
+          <span>
+            Text me reward reminders and offers. Message and data rates may apply; reply STOP to
+            opt out.
+          </span>
         </label>
       </div>
       <input

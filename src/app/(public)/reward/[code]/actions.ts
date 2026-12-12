@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
-import { isPublicEnquiryRateLimited } from "@/lib/public-enquiry-protection";
+import { isGuestFormRateLimited } from "@/lib/public-enquiry-protection";
 import { getPrisma } from "@/lib/prisma";
 import { normalizePhone, normalizeRewardCode } from "@/lib/rewards";
 
@@ -13,7 +13,7 @@ export async function claimReward(formData: FormData): Promise<ClaimResult> {
   if (typeof formData.get("website") === "string" && String(formData.get("website")).trim()) {
     return { success: false, message: "Please refresh the page and try again." };
   }
-  if (isPublicEnquiryRateLimited(await headers())) {
+  if (isGuestFormRateLimited(await headers())) {
     return { success: false, message: "Too many attempts. Please wait a few minutes." };
   }
   const code = normalizeRewardCode(formData.get("code"));
@@ -35,13 +35,13 @@ export async function claimReward(formData: FormData): Promise<ClaimResult> {
 
   const now = new Date();
   await prisma.$transaction(async (tx) => {
-    const guest = await tx.rewardGuest.upsert({
+    const guest = await tx.guest.upsert({
       where: { phone },
       create: { id: randomUUID(), phone, name, visitCount: card.gate, firstVisitAt: card.issuedAt, lastVisitAt: now },
       update: name ? { name } : {},
     });
     if (guest.visitCount < card.gate) {
-      await tx.rewardGuest.update({ where: { id: guest.id }, data: { visitCount: card.gate } });
+      await tx.guest.update({ where: { id: guest.id }, data: { visitCount: card.gate } });
     }
     await tx.rewardCard.updateMany({
       where: { id: card.id, guestId: null },

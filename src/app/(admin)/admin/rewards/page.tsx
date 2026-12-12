@@ -29,8 +29,8 @@ async function RewardsContent() {
       where: { status: "REDEEMED" },
       _sum: { offerCost: true },
     }),
-    prisma.rewardGuest.count(),
-    prisma.rewardGuest.count({ where: { visitCount: { gte: 3 } } }),
+    prisma.guest.count(),
+    prisma.guest.count({ where: { visitCount: { gte: 3 } } }),
   ]);
 
   const stats: RewardGateStats[] = [1, 2, 3].map((gate) => {

@@ -7,7 +7,7 @@ import {
   redeemRewardCard,
   voidRewardCard,
 } from "@/app/(admin)/admin/rewards/actions";
-import { REWARD_GATES } from "@/lib/rewards";
+import { DEFAULT_REWARD_VALID_DAYS, REWARD_GATES } from "@/lib/rewards";
 
 export type RewardGateStats = { gate: number; issued: number; redeemed: number; cost: number };
 export type RewardCardRow = {
@@ -166,7 +166,7 @@ export function AdminRewards({
             </label>
             <label>
               Valid for (days)
-              <input name="validDays" inputMode="numeric" defaultValue={30} />
+              <input name="validDays" inputMode="numeric" defaultValue={DEFAULT_REWARD_VALID_DAYS} />
             </label>
           </div>
           <div className="rewards-row">

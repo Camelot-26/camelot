@@ -2,8 +2,9 @@
 
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
-import { isPublicEnquiryRateLimited } from "@/lib/public-enquiry-protection";
+import { isGuestFormRateLimited } from "@/lib/public-enquiry-protection";
 import { getPrisma } from "@/lib/prisma";
+import { normalizePhone, parseMonthDay } from "@/lib/rewards";
 
 export type FoundingListResult =
   | { success: true; alreadyJoined: boolean }
@@ -21,64 +22,81 @@ function clean(value: FormDataEntryValue | null, max: number) {
 }
 
 /**
- * Public signup for the Camelot founding member list.
- * Stored as a MarketingSubscriber with source "founding-list" so it shows up
- * in Admin → Marketing → Subscribers without a schema change.
+ * Public signup for the Camelot founding list.
+ * Creates or updates the guest record (keyed by mobile) and the email subscriber.
  */
-export async function joinFoundingList(
-  formData: FormData,
-): Promise<FoundingListResult> {
+export async function joinFoundingList(formData: FormData): Promise<FoundingListResult> {
   // Honeypot field: real visitors never fill it.
   if (clean(formData.get("website"), 200)) {
     return { success: false, message: "Please refresh the page and try again." };
   }
-  if (isPublicEnquiryRateLimited(await headers())) {
-    return {
-      success: false,
-      message: "Too many attempts. Please wait a few minutes and try again.",
-    };
+  if (isGuestFormRateLimited(await headers())) {
+    return { success: false, message: "Too many attempts. Please wait a few minutes and try again." };
   }
 
   const name = clean(formData.get("name"), 120);
   const email = clean(formData.get("email"), 254).toLowerCase();
-  const phone = clean(formData.get("phone"), 40) || null;
+  const phone = normalizePhone(clean(formData.get("phone"), 40));
+  const birthday = parseMonthDay(formData.get("birthMonth"), formData.get("birthDay"));
+  const anniversary = parseMonthDay(formData.get("anniversaryMonth"), formData.get("anniversaryDay"));
+  const emailConsent = formData.get("emailConsent") === "on";
+  const smsConsent = formData.get("smsConsent") === "on";
 
   if (!name) return { success: false, message: "Please enter your name." };
-  if (!emailPattern.test(email)) {
-    return { success: false, message: "Please enter a valid email address." };
-  }
-  if (phone && !/^[+()\d\s.-]{7,40}$/.test(phone)) {
-    return { success: false, message: "Please enter a valid phone number." };
-  }
+  if (!emailPattern.test(email)) return { success: false, message: "Please enter a valid email address." };
+  if (!phone) return { success: false, message: "Please enter a valid mobile number." };
+  if (birthday === "invalid") return { success: false, message: "Please choose a valid birthday." };
+  if (anniversary === "invalid") return { success: false, message: "Please choose a valid anniversary." };
 
+  const now = new Date();
   try {
     const prisma = getPrisma();
-    const existing = await prisma.marketingSubscriber.findUnique({
-      where: { email },
-    });
-    if (existing) {
-      await prisma.marketingSubscriber.update({
-        where: { email },
-        data: { isSubscribed: true, phone: phone ?? existing.phone },
+    const existingGuest = await prisma.guest.findUnique({ where: { phone } });
+    const occasionData = {
+      ...(birthday ? { birthMonth: birthday.month, birthDay: birthday.day } : {}),
+      ...(anniversary ? { anniversaryMonth: anniversary.month, anniversaryDay: anniversary.day } : {}),
+    };
+    const consentData =
+      emailConsent || smsConsent
+        ? {
+            ...(emailConsent ? { emailConsent: true } : {}),
+            ...(smsConsent ? { smsConsent: true } : {}),
+            consentAt: now,
+          }
+        : {};
+
+    await prisma.$transaction(async (tx) => {
+      await tx.guest.upsert({
+        where: { phone },
+        create: {
+          id: randomUUID(),
+          phone,
+          name,
+          email,
+          source: "founding-list",
+          emailConsent,
+          smsConsent,
+          consentAt: emailConsent || smsConsent ? now : null,
+          ...occasionData,
+        },
+        update: { name, email, ...occasionData, ...consentData },
       });
-      return { success: true, alreadyJoined: true };
-    }
-    await prisma.marketingSubscriber.create({
-      data: {
-        id: randomUUID(),
-        name,
-        email,
-        phone,
-        source: "founding-list",
-        isSubscribed: true,
-      },
+      await tx.marketingSubscriber.upsert({
+        where: { email },
+        create: {
+          id: randomUUID(),
+          name,
+          email,
+          phone,
+          source: "founding-list",
+          isSubscribed: emailConsent,
+        },
+        update: { name, phone, ...(emailConsent ? { isSubscribed: true } : {}) },
+      });
     });
-    return { success: true, alreadyJoined: false };
+    return { success: true, alreadyJoined: Boolean(existingGuest) };
   } catch (error) {
     console.error("Could not save founding list signup.", error);
-    return {
-      success: false,
-      message: "We could not save your details right now. Please try again later.",
-    };
+    return { success: false, message: "We could not save your details right now. Please try again later." };
   }
 }

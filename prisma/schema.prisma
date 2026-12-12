@@ -635,20 +635,33 @@ enum RewardCardStatus {
   VOID
 }
 
-model RewardGuest {
-  id           String       @id
-  phone        String       @unique
-  name         String?
-  email        String?
-  visitCount   Int          @default(0) @map("visit_count")
-  firstVisitAt DateTime?    @map("first_visit_at")
-  lastVisitAt  DateTime?    @map("last_visit_at")
-  createdAt    DateTime     @default(now()) @map("created_at")
-  updatedAt    DateTime     @updatedAt @map("updated_at")
-  cards        RewardCard[]
+// One record per guest across the whole business. Mobile number is the key.
+model Guest {
+  id               String       @id
+  phone            String       @unique
+  name             String?
+  email            String?
+  birthMonth       Int?         @map("birth_month")
+  birthDay         Int?         @map("birth_day")
+  anniversaryMonth Int?         @map("anniversary_month")
+  anniversaryDay   Int?         @map("anniversary_day")
+  emailConsent     Boolean      @default(false) @map("email_consent")
+  smsConsent       Boolean      @default(false) @map("sms_consent")
+  consentAt        DateTime?    @map("consent_at")
+  source           String       @default("rewards")
+  notes            String?      @db.Text
+  visitCount       Int          @default(0) @map("visit_count")
+  firstVisitAt     DateTime?    @map("first_visit_at")
+  lastVisitAt      DateTime?    @map("last_visit_at")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+  cards            RewardCard[]
 
   @@index([visitCount])
-  @@map("reward_guests")
+  @@index([email])
+  @@index([birthMonth])
+  @@index([anniversaryMonth])
+  @@map("guests")
 }
 
 model RewardCard {
@@ -669,7 +682,7 @@ model RewardCard {
   notes          String?          @db.Text
   createdAt      DateTime         @default(now()) @map("created_at")
   updatedAt      DateTime         @updatedAt @map("updated_at")
-  guest          RewardGuest?     @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  guest          Guest?           @relation(fields: [guestId], references: [id], onDelete: SetNull)
 
   @@index([gate, status])
   @@index([guestId])

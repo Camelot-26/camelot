@@ -758,7 +758,7 @@ export function CamelotExperience() {
             <p>
               Join the founding list for first access to opening-night tables,
               performance presales and member-only evenings. Founding members
-              start Camelot&apos;s rewards program one tier up.
+              start Camelot&apos;s rewards program one tier up, with a birthday and anniversary gift from the house.
             </p>
           </div>
           <FoundingListForm />

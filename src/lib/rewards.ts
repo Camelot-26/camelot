@@ -30,6 +30,25 @@ export function normalizePhone(input: unknown) {
   return null;
 }
 
+const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/** Month and day from form fields. Both blank → null; one blank or impossible date → "invalid". */
+export function parseMonthDay(monthInput: unknown, dayInput: unknown) {
+  const monthText = typeof monthInput === "string" ? monthInput.trim() : "";
+  const dayText = typeof dayInput === "string" ? dayInput.trim() : "";
+  if (!monthText && !dayText) return null;
+  const month = Number(monthText);
+  const day = Number(dayText);
+  if (!Number.isInteger(month) || !Number.isInteger(day) || month < 1 || month > 12) return "invalid";
+  if (day < 1 || day > (DAYS_IN_MONTH.at(month - 1) ?? 0)) return "invalid";
+  return { month, day };
+}
+
+export const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+] as const;
+
 export function formatPhone(phone: string) {
   if (phone.length === 11 && phone.startsWith("1")) {
     return `(${phone.slice(1, 4)}) ${phone.slice(4, 7)}-${phone.slice(7)}`;
@@ -61,4 +80,4 @@ export const REWARD_GATES = [
   },
 ] as const;
 
-export const DEFAULT_REWARD_VALID_DAYS = 30;
+export const DEFAULT_REWARD_VALID_DAYS = 14;

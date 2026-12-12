@@ -81,7 +81,7 @@ export async function issueRewardCard(value: unknown): Promise<RewardActionResul
 
       let guestId: string | null = null;
       if (phone) {
-        const guest = await tx.rewardGuest.upsert({
+        const guest = await tx.guest.upsert({
           where: { phone },
           create: {
             id: randomUUID(),
@@ -94,7 +94,7 @@ export async function issueRewardCard(value: unknown): Promise<RewardActionResul
           update: { lastVisitAt: now, ...(guestName ? { name: guestName } : {}) },
         });
         if (guest.visitCount < gate) {
-          await tx.rewardGuest.update({ where: { id: guest.id }, data: { visitCount: gate } });
+          await tx.guest.update({ where: { id: guest.id }, data: { visitCount: gate } });
         }
         guestId = guest.id;
       }
@@ -169,7 +169,7 @@ export async function redeemRewardCard(value: unknown): Promise<RewardActionResu
   await prisma.$transaction(async (tx) => {
     let guestId = card.guestId;
     if (!guestId && phone) {
-      const guest = await tx.rewardGuest.upsert({
+      const guest = await tx.guest.upsert({
         where: { phone },
         create: { id: randomUUID(), phone, visitCount: returnVisit, firstVisitAt: card.issuedAt, lastVisitAt: now },
         update: {},
@@ -177,8 +177,8 @@ export async function redeemRewardCard(value: unknown): Promise<RewardActionResu
       guestId = guest.id;
     }
     if (guestId) {
-      const guest = await tx.rewardGuest.findUnique({ where: { id: guestId } });
-      await tx.rewardGuest.update({
+      const guest = await tx.guest.findUnique({ where: { id: guestId } });
+      await tx.guest.update({
         where: { id: guestId },
         data: { lastVisitAt: now, visitCount: Math.max(guest?.visitCount ?? 0, returnVisit) },
       });
