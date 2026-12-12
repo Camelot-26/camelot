@@ -63,9 +63,9 @@ export async function requireUserRole(expectedRole: UserRole) {
       redirect("/admin/login?expired=1");
     }
     isSuperAdmin = account !== null && account.adminRoleId === null;
-    // Owner and GM accounts must use two-step sign-in.
+    // Owner and GM accounts must use two-step sign-in once ADMIN_TWO_STEP is set to "on".
     if (
-      process.env.ADMIN_TWO_STEP !== "off" &&
+      process.env.ADMIN_TWO_STEP === "on" &&
       account &&
       (isSuperAdmin || account.adminRole?.name === "GM") &&
       !account.twoFactorEnabled
