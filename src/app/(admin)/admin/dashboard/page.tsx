@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { requireAdminPermission } from "@/lib/authorization";
 import { getAdminPermissionForPath, hasAdminPermission } from "@/lib/admin-permissions";
+import { AdminTonight } from "@/components/admin/admin-tonight";
+import { getTonightData } from "@/lib/tonight";
 
 export const instant = false;
 
@@ -77,7 +79,8 @@ async function AdminDashboardData({
   isSuperAdmin: boolean;
 }) {
   const prisma = getPrisma();
-  const [totalUsers, customers, agents, admins, recentUsers] = await Promise.all([
+  const [tonight, totalUsers, customers, agents, admins, recentUsers] = await Promise.all([
+    getTonightData(),
     prisma.user.count(),
     prisma.user.count({ where: { role: "customer" } }),
     prisma.user.count({ where: { role: "agent" } }),
@@ -106,18 +109,15 @@ async function AdminDashboardData({
 
   return (
     <>
-      <section className="admin-dashboard-welcome">
+      <AdminTonight data={tonight} />
+
+      <div className="admin-panel-heading admin-accounts-heading">
         <div>
-          <p className="eyebrow">Admin overview</p>
-          <h1>Administrator Dashboard</h1>
-          <p>Here’s what’s happening across your Camelot workspace.</p>
+          <p className="eyebrow">Accounts</p>
+          <h2>Accounts overview</h2>
         </div>
-        {canViewUsers && (
-          <Link className="button button-dark admin-dashboard-primary" href="/admin/users">
-            Browse user directory <span aria-hidden="true">→</span>
-          </Link>
-        )}
-      </section>
+        {canViewUsers && <Link href="/admin/users">User directory <span aria-hidden="true">→</span></Link>}
+      </div>
 
       <section className="admin-metrics" aria-label="Account overview">
         {metrics.map((metric, index) => (
@@ -212,7 +212,7 @@ async function AdminDashboardData({
 
       <footer className="admin-dashboard-footer">
         <span><i aria-hidden="true" /> Account data is live</span>
-        <span>Bookings and content tools are being connected.</span>
+        <span>Times shown in Riverside time.</span>
       </footer>
     </>
   );

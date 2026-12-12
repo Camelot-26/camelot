@@ -7885,3 +7885,22 @@ a {
 .admin-rewards-page .rewards-gate-picker button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
 .admin-rewards-page .rewards-gate-picker button.active{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
 @media(max-width:900px){.admin-rewards-page .rewards-stats{grid-template-columns:1fr 1fr}.admin-rewards-page .rewards-forms,.admin-rewards-page .rewards-row{grid-template-columns:1fr}}
+
+/* Tonight panel (admin dashboard) */
+.admin-tonight{margin-bottom:36px}
+.admin-tonight-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.admin-tonight-grid>.admin-dashboard-panel:first-child{grid-row:span 3}
+.admin-tonight-table{width:100%;border-collapse:collapse;font-size:14px}
+.admin-tonight-table th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.1)}
+.admin-tonight-table td{padding:12px;border-bottom:1px solid rgba(0,0,0,.06);vertical-align:top}
+.admin-tonight-table tr.is-first td{background:rgba(184,130,53,.07)}
+.admin-tonight-table small{opacity:.65}
+.tonight-badge{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid rgba(0,0,0,.15);font-size:12px;white-space:nowrap}
+.tonight-badge.is-first{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
+.admin-tonight-list{list-style:none;margin:0;padding:0}
+.admin-tonight-list li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:14px}
+.admin-tonight-list small{display:block;opacity:.6;margin-top:2px;font-size:12px}
+.tonight-day{font-size:12px;font-weight:600;opacity:.75}
+.admin-tonight-empty{opacity:.6;padding:16px 0;margin:0}
+.admin-accounts-heading{margin:8px 0 14px}
+@media(max-width:1000px){.admin-tonight-grid{grid-template-columns:1fr}.admin-tonight-grid>.admin-dashboard-panel:first-child{grid-row:auto}}
