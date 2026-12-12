@@ -7866,3 +7866,22 @@ a {
     width: 100%;
   }
 }
+
+/* Three Gates rewards (admin) */
+.admin-rewards-page .rewards-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 22px}
+.admin-rewards-page .rewards-stats article{border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:18px;background:#fff;display:grid;gap:6px}
+.admin-rewards-page .rewards-stats span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.admin-rewards-page .rewards-stats strong{font-size:30px;line-height:1}
+.admin-rewards-page .rewards-stats small{opacity:.7;line-height:1.4}
+.admin-rewards-page .rewards-forms{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;margin-bottom:22px;align-items:start}
+.admin-rewards-page .rewards-form{display:grid;gap:14px;padding:22px}
+.admin-rewards-page .rewards-form h2{margin:0;font-size:20px}
+.admin-rewards-page .rewards-form p{margin:0;opacity:.7;line-height:1.5}
+.admin-rewards-page .rewards-form label{display:grid;gap:6px;font-size:12px;font-weight:600}
+.admin-rewards-page .rewards-form input{width:100%;padding:11px 12px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;font-weight:400;font-size:15px}
+.admin-rewards-page .rewards-form .button{width:max-content}
+.admin-rewards-page .rewards-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-rewards-page .rewards-gate-picker{display:flex;flex-wrap:wrap;gap:8px}
+.admin-rewards-page .rewards-gate-picker button{border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
+.admin-rewards-page .rewards-gate-picker button.active{background:#1c1412;color:#f3e6cf;border-color:#1c1412}
+@media(max-width:900px){.admin-rewards-page .rewards-stats{grid-template-columns:1fr 1fr}.admin-rewards-page .rewards-forms,.admin-rewards-page .rewards-row{grid-template-columns:1fr}}

@@ -122,6 +122,7 @@ const adminNavigation: AdminNavigationSection[] = [
     icon: "mail",
     label: "Marketing",
     items: [
+      { href: "/admin/rewards", icon: "bell", label: "Three Gates Rewards" },
       { href: "/admin/marketing/opening-list", icon: "calendar", label: "Opening List" },
       { href: "/admin/marketing/subscribers", icon: "users", label: "Subscribers" },
       { href: "/admin/marketing/announcements", icon: "bell", label: "Announcements" },

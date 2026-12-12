@@ -1157,3 +1157,18 @@ body:has(.camelot-home) .site-footer {
 .founding-success h3{font-family:var(--serif);font-size:clamp(38px,4vw,58px);font-weight:600;margin:0 0 14px}
 .founding-success p{color:#c7bbb0;line-height:1.7;max-width:480px}
 @media(max-width:850px){.founding-section{grid-template-columns:1fr;padding:95px 22px}}
+
+/* Three Gates: guest reward page */
+.reward-page{min-height:80vh;display:grid;place-items:center;padding:140px 20px 90px;background:radial-gradient(circle at 50% 20%,#4d1124 0%,#1a0a10 45%,#0b0708 80%);color:#f3e6cf}
+.reward-card{width:min(560px,100%);text-align:center;border:1px solid rgba(241,215,157,.35);padding:48px 32px;background:rgba(10,6,7,.6);box-shadow:0 30px 90px #000a}
+.reward-card .eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#e4c485;margin:0 0 18px}
+.reward-card h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 24px}
+.reward-card>p{color:#cbbdb0;line-height:1.65}
+.reward-code{display:inline-block;margin:0 0 22px;padding:12px 22px;border:1px dashed #e4c485;font-family:ui-monospace,Menlo,monospace;font-size:24px;letter-spacing:.18em;color:#f0d59c}
+.reward-claim{display:grid;gap:14px;margin-top:28px;text-align:left}
+.reward-claim p{margin:0;color:#cbbdb0}
+.reward-claim label{display:grid;gap:7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#b7a89b}
+.reward-claim input{width:100%;border:0;border-bottom:1px solid rgba(241,215,157,.35);background:#ffffff0d;color:#fff;padding:13px 12px;font:inherit;font-size:16px}
+.reward-claim .button{display:inline-flex;gap:24px;align-items:center;justify-content:center;padding:16px 22px;border:0;cursor:pointer;text-transform:uppercase;font-size:11px;letter-spacing:.2em;background:linear-gradient(135deg,#f0d59c,#b88235);color:#190e08}
+.reward-status{min-height:18px;color:#f0d59c;font-size:14px}
+.reward-loading{color:#cbbdb0}

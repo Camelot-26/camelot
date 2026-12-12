@@ -623,3 +623,56 @@ model NotificationSettings {
 
   @@map("notification_settings")
 }
+
+// ── Three Gates rewards (3-visit program) ─────────────────────────────
+// A guest is identified by phone number. Every reward is a card with a
+// unique code: either a pre-printed physical card the manager hand-writes,
+// or a digital card created in the system. Both share one record.
+
+enum RewardCardStatus {
+  ISSUED
+  REDEEMED
+  VOID
+}
+
+model RewardGuest {
+  id           String       @id
+  phone        String       @unique
+  name         String?
+  email        String?
+  visitCount   Int          @default(0) @map("visit_count")
+  firstVisitAt DateTime?    @map("first_visit_at")
+  lastVisitAt  DateTime?    @map("last_visit_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  cards        RewardCard[]
+
+  @@index([visitCount])
+  @@map("reward_guests")
+}
+
+model RewardCard {
+  id             String           @id
+  code           String           @unique
+  gate           Int
+  offer          String
+  offerCost      Decimal?         @map("offer_cost") @db.Decimal(10, 2)
+  channel        String           @default("physical")
+  status         RewardCardStatus @default(ISSUED)
+  guestId        String?          @map("guest_id")
+  issuedById     String?          @map("issued_by")
+  issuedByName   String?          @map("issued_by_name")
+  issuedAt       DateTime         @default(now()) @map("issued_at")
+  expiresAt      DateTime         @map("expires_at")
+  redeemedAt     DateTime?        @map("redeemed_at")
+  redeemedByName String?          @map("redeemed_by_name")
+  notes          String?          @db.Text
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+  guest          RewardGuest?     @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@index([gate, status])
+  @@index([guestId])
+  @@index([issuedAt])
+  @@map("reward_cards")
+}
