@@ -290,6 +290,9 @@ export function CamelotExperience() {
           <Link href="/whats-on" onClick={closeMenu}>
             What&apos;s On
           </Link>
+          <Link href="/rewards" onClick={closeMenu}>
+            Rewards
+          </Link>
           <a href="#menu" onClick={closeMenu}>
             Food &amp; Drinks
           </a>
@@ -1086,6 +1089,7 @@ export function CamelotExperience() {
           <h2>Explore</h2>
           <Link href="/#experience">Experience</Link>
           <Link href="/whats-on">What&apos;s On</Link>
+          <Link href="/rewards">Camelot Rewards</Link>
           <Link href="/#menu">Food &amp; Drinks</Link>
           <Link href="/#spaces">Venue</Link>
         </nav>

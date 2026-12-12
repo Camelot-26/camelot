@@ -654,6 +654,12 @@ model Guest {
   source           String       @default("rewards")
   notes            String?      @db.Text
   visitCount       Int          @default(0) @map("visit_count")
+  /// Camelot Rewards card number, e.g. CM44712208. Set by the database on every new guest.
+  cardCode         String?      @unique @default(dbgenerated("('CM'::text || lpad(((floor((random() * (100000000)::double precision)))::bigint)::text, 8, '0'::text))")) @map("card_code")
+  /// MEMBER or GOLD. Gold is earned after 5 visits in 12 months.
+  level            String       @default("MEMBER")
+  goldSince        DateTime?    @map("gold_since")
+  visits           GuestVisit[]
   firstVisitAt     DateTime?    @map("first_visit_at")
   lastVisitAt      DateTime?    @map("last_visit_at")
   createdAt        DateTime     @default(now()) @map("created_at")
@@ -947,4 +953,19 @@ model GuestExportLog {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("guest_export_logs")
+}
+
+/// One row per guest per venue day, so a visit is counted once however many times staff check in.
+model GuestVisit {
+  id        String   @id
+  guestId   String   @map("guest_id")
+  visitDate DateTime @map("visit_date") @db.Date
+  at        DateTime @default(now())
+  source    String   @default("check-in")
+  byName    String?  @map("by_name")
+  guest     Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@unique([guestId, visitDate])
+  @@index([visitDate])
+  @@map("guest_visits")
 }

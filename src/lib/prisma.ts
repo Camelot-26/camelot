@@ -9,7 +9,7 @@ const globalForPrisma = globalThis as typeof globalThis & {
 };
 
 // Bump this when regenerating Prisma after a schema change; the dev global survives HMR.
-const prismaSchemaVersion = "access-v3";
+const prismaSchemaVersion = "rewards-v4";
 
 function normalizePostgresSslMode(connectionString: string) {
   const url = new URL(connectionString);
@@ -44,7 +44,8 @@ export function getPrisma() {
     currentPrisma.notificationSettings &&
     currentPrisma.rewardCard &&
     currentPrisma.guest &&
-    currentPrisma.twoFactor
+    currentPrisma.twoFactor &&
+    currentPrisma.guestVisit
   ) {
     return currentPrisma;
   }

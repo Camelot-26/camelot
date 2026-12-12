@@ -8,6 +8,7 @@ export const GUEST_FILTERS = [
   { key: "email", label: "Email opt-in" },
   { key: "sms", label: "Text opt-in" },
   { key: "regulars", label: "Regulars (3+ visits)" },
+  { key: "gold", label: "Gold" },
   { key: "birthday", label: "Birthday or anniversary this month" },
   { key: "account", label: "Has an account" },
 ] as const;
@@ -26,6 +27,8 @@ export type DirectoryGuest = {
   hasAccount: boolean;
   sources: string[];
   addedAt: Date;
+  cardCode: string | null;
+  level: string;
   specialMonth: number[];
 };
 
@@ -66,7 +69,7 @@ export async function getGuestDirectory(): Promise<DirectoryGuest[]> {
         name: raw.name?.trim() || "Guest",
         email, phone, visits: 0, specialDay: null,
         onOpeningList: false, emailOptIn: false, smsOptIn: false, hasAccount: false,
-        sources: [], addedAt: raw.at, specialMonth: [],
+        sources: [], addedAt: raw.at, specialMonth: [], cardCode: null, level: "MEMBER",
       };
       list.push(entry);
     }
@@ -82,6 +85,8 @@ export async function getGuestDirectory(): Promise<DirectoryGuest[]> {
   for (const guest of guests) {
     const entry = upsert({ name: guest.name, email: guest.email, phone: guest.phone, at: guest.createdAt }, guest.source === "opening-list" || guest.source === "founding-list" ? "Opening List" : guest.source === "rewards" ? "Gift card" : guest.source);
     entry.visits = guest.visitCount;
+    entry.cardCode = guest.cardCode;
+    entry.level = guest.level;
     entry.emailOptIn ||= guest.emailConsent;
     entry.smsOptIn ||= guest.smsConsent;
     const days = [
@@ -110,10 +115,12 @@ export function filterGuests(list: DirectoryGuest[], filter: GuestFilter, query:
     if (filter === "email" && !guest.emailOptIn) return false;
     if (filter === "sms" && !guest.smsOptIn) return false;
     if (filter === "regulars" && guest.visits < 3) return false;
+    if (filter === "gold" && guest.level !== "GOLD") return false;
     if (filter === "birthday" && !guest.specialMonth.includes(month)) return false;
     if (filter === "account" && !guest.hasAccount) return false;
     if (!q) return true;
-    return guest.name.toLowerCase().includes(q) || (guest.email ?? "").includes(q) || (digits.length >= 3 && (guest.phone ?? "").endsWith(digits));
+    const card = (guest.cardCode ?? "").toLowerCase();
+    return card.includes(q.replace(/\s/g, "")) || guest.name.toLowerCase().includes(q) || (guest.email ?? "").includes(q) || (digits.length >= 3 && (guest.phone ?? "").endsWith(digits));
   });
 }
 

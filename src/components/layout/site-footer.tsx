@@ -19,6 +19,9 @@ export function SiteFooter() {
             <Link href="/whats-on">What&apos;s On</Link>
           </li>
           <li>
+            <Link href="/rewards">Camelot Rewards</Link>
+          </li>
+          <li>
             <Link href="/#menu">Food &amp; Drinks</Link>
           </li>
           <li>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { joinFoundingList } from "@/app/(public)/founding-list/actions";
 import { MONTH_NAMES } from "@/lib/rewards";
+import { CamelotCard } from "@/components/rewards/camelot-card";
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
 
@@ -30,16 +31,21 @@ function MonthDayPicker({ label, prefix }: { label: string; prefix: string }) {
   );
 }
 
-export function FoundingListForm() {
+export function FoundingListForm({ variant = "opening" }: { variant?: "opening" | "rewards" }) {
   const [status, setStatus] = useState<string>("");
   const [done, setDone] = useState(false);
+  const [card, setCard] = useState<{ number: string; name: string; level: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   if (done) {
     return (
       <div className="founding-success" role="status">
-        <h3>You&apos;re on the list.</h3>
+        <h3>{variant === "rewards" ? "Welcome to Camelot Rewards." : "You're on the list."}</h3>
+        {card?.number && (
+          <CamelotCard footnote="Member" level={card.level} name={card.name} number={card.number} tier={card.level === "GOLD" ? "Gold" : "Member"} />
+        )}
         <p>{status}</p>
+        {card?.number && <p className="founding-card-note">Your card number is {card.number}. Show it when you arrive, or <a href="/register">create an account</a> to keep the card on your phone.</p>}
       </div>
     );
   }
@@ -55,6 +61,7 @@ export function FoundingListForm() {
           const result = await joinFoundingList(formData);
           if (result.success) {
             setDone(true);
+            setCard({ number: result.cardNumber, name: result.name, level: result.level });
             setStatus(
               result.alreadyJoined
                 ? "Your details are updated. We will be in touch before opening."
@@ -103,7 +110,7 @@ export function FoundingListForm() {
         aria-hidden="true"
       />
       <button className="button primary" type="submit" disabled={pending}>
-        {pending ? "Joining…" : "Join the Opening List"} <span>↗</span>
+        {pending ? "Joining…" : variant === "rewards" ? "Join Camelot Rewards, free" : "Join the Opening List"} <span>↗</span>
       </button>
       <p className="founding-status" aria-live="polite">
         {status}

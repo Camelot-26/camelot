@@ -1,3 +1,4 @@
+import { CamelotCard } from "@/components/rewards/camelot-card";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -67,6 +68,7 @@ async function RewardContent({ params }: { params: RouteParams }) {
     <div className="reward-card">
       <p className="eyebrow">A gift from the house</p>
       <h1>{card.offer}</h1>
+      <CamelotCard className="reward-gift-card" footnote={usable ? `Until ${card.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "Used"} name={card.offer} number={card.code} tier="A gift from Camelot" />
       <div className="reward-code" aria-label="Reward code">
         {card.code}
       </div>

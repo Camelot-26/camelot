@@ -1,13 +1,14 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { formatCardCode } from "@/lib/visits";
 import { headers } from "next/headers";
 import { isGuestFormRateLimited } from "@/lib/public-enquiry-protection";
 import { getPrisma } from "@/lib/prisma";
 import { normalizePhone, parseMonthDay } from "@/lib/rewards";
 
 export type FoundingListResult =
-  | { success: true; alreadyJoined: boolean }
+  | { success: true; alreadyJoined: boolean; cardNumber: string; name: string; level: string }
   | { success: false; message: string };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -101,7 +102,8 @@ export async function joinFoundingList(formData: FormData): Promise<FoundingList
         await tx.openingListEntry.create({ data: { id: randomUUID(), name, email, phone, partySize: 1, notes: "Website sign-up" } });
       }
     });
-    return { success: true, alreadyJoined: Boolean(existingGuest) };
+    const saved = await prisma.guest.findUnique({ where: { phone }, select: { cardCode: true, level: true } });
+    return { success: true, alreadyJoined: Boolean(existingGuest), cardNumber: formatCardCode(saved?.cardCode), name, level: saved?.level ?? "MEMBER" };
   } catch (error) {
     console.error("Could not save founding list signup.", error);
     return { success: false, message: "We could not save your details right now. Please try again later." };

@@ -1214,3 +1214,34 @@ body:has(.camelot-home) .site-footer {
 .feedback-form .button:disabled{opacity:.5;cursor:not-allowed}
 .feedback-done{margin-top:20px;color:#cbbdb0;display:grid;gap:18px;justify-items:center}
 .feedback-done .button{display:inline-flex;gap:20px;padding:15px 20px;text-transform:uppercase;font-size:10px;letter-spacing:.2em;background:linear-gradient(135deg,#f0d59c,#b88235);color:#190e08;text-decoration:none}
+/* Camelot Rewards page */
+.rewards-page{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) clamp(18px,4vw,48px) 80px;color:var(--ivory,#f4eee3)}
+.rewards-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,60px);align-items:center;padding:clamp(28px,5vw,64px);border:1px solid rgba(222,190,126,.24);border-radius:22px;background:radial-gradient(circle at 90% 0%,rgba(104,23,47,.75),transparent 55%),radial-gradient(circle at 0% 100%,rgba(201,161,93,.1),transparent 50%),#140d0e;margin-bottom:22px}
+.rewards-hero h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(46px,6vw,80px);line-height:1;margin:0 0 18px}
+.rewards-hero h1 em{color:#f1d79d;font-weight:500}
+.rewards-hero p{color:#cfc2b7;font-size:17px;line-height:1.7;max-width:52ch;margin:0 0 24px}
+.rewards-hero-cards{position:relative;height:300px}
+.rewards-hero-cards .cm-card{position:absolute;width:min(100%,360px)}
+.rewards-hero-cards .cm-card:first-child{left:0;top:70px;transform:rotate(-7deg)}
+.rewards-hero-cards .cm-card:last-child{left:16%;top:10px;transform:rotate(4deg)}
+.rewards-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.rewards-tier{border:1px solid rgba(222,190,126,.24);border-radius:18px;padding:24px;background:#140d0e}
+.rewards-tier.is-featured{border-color:#c9a15d;box-shadow:0 0 0 1px rgba(201,161,93,.3),0 30px 60px rgba(0,0,0,.4)}
+.rewards-tier h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;margin:18px 0 2px}
+.rewards-how{color:#f1d79d;font-size:13px;margin:0 0 12px}
+.rewards-tier ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.rewards-tier li{display:flex;gap:10px;color:#cfc2b7;font-size:15px}
+.rewards-tier li::before{content:"";flex:none;width:6px;height:6px;margin-top:9px;border-radius:50%;background:#c9a15d}
+.rewards-steps{margin:22px 0;padding:28px;border:1px solid rgba(222,190,126,.24);border-radius:18px;background:#140d0e}
+.rewards-steps h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;margin:0 0 16px}
+.rewards-steps>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.rewards-steps article{border-top:1px solid #c9a15d;padding-top:14px}
+.rewards-steps h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;margin:0 0 6px}
+.rewards-steps p{margin:0;color:#cfc2b7;font-size:14px;line-height:1.6}
+.rewards-join{border-radius:18px}
+.founding-success .cm-card{margin:16px 0}
+.founding-card-note{color:#cfc2b7;font-size:14px}
+.founding-card-note a{color:#f1d79d}
+@media(max-width:850px){.rewards-hero{grid-template-columns:1fr}.rewards-hero-cards{height:250px;overflow:hidden}.rewards-hero-cards .cm-card{width:72%}}
+.reward-gift-card{margin:18px auto}
+.reward-gift-card .cm-card-name{font-size:22px;max-width:70%;bottom:48px;line-height:1.05}

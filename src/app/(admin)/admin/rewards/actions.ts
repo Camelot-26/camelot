@@ -5,11 +5,13 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getAuth } from "@/lib/auth";
 import { requireAdminPermission } from "@/lib/authorization";
+import { formatCardCode, normalizeCardCode, recordVisit, visitsThisYear, GOLD_VISITS } from "@/lib/visits";
 import { getPrisma } from "@/lib/prisma";
 import {
   DEFAULT_REWARD_VALID_DAYS,
   generateRewardCode,
   normalizePhone,
+  formatPhone,
   normalizeRewardCode,
 } from "@/lib/rewards";
 
@@ -87,13 +89,16 @@ export async function issueRewardCard(value: unknown): Promise<RewardActionResul
             id: randomUUID(),
             phone,
             name: guestName,
-            visitCount: gate,
+            visitCount: gate - 1,
             firstVisitAt: now,
             lastVisitAt: now,
           },
           update: { lastVisitAt: now, ...(guestName ? { name: guestName } : {}) },
         });
-        if (guest.visitCount < gate) {
+        // A gift is given at the end of a visit, so tonight counts as a visit.
+        await recordVisit(tx, guest.id, staff.name, "gift-given");
+        const fresh = await tx.guest.findUniqueOrThrow({ where: { id: guest.id } });
+        if (fresh.visitCount < gate) {
           await tx.guest.update({ where: { id: guest.id }, data: { visitCount: gate } });
         }
         guestId = guest.id;
@@ -171,17 +176,17 @@ export async function redeemRewardCard(value: unknown): Promise<RewardActionResu
     if (!guestId && phone) {
       const guest = await tx.guest.upsert({
         where: { phone },
-        create: { id: randomUUID(), phone, visitCount: returnVisit, firstVisitAt: card.issuedAt, lastVisitAt: now },
+        create: { id: randomUUID(), phone, visitCount: returnVisit - 1, firstVisitAt: card.issuedAt, lastVisitAt: now },
         update: {},
       });
       guestId = guest.id;
     }
     if (guestId) {
-      const guest = await tx.guest.findUnique({ where: { id: guestId } });
-      await tx.guest.update({
-        where: { id: guestId },
-        data: { lastVisitAt: now, visitCount: Math.max(guest?.visitCount ?? 0, returnVisit) },
-      });
+      await recordVisit(tx, guestId, staff.name, "gift-redeemed");
+      const guest = await tx.guest.findUniqueOrThrow({ where: { id: guestId } });
+      if (guest.visitCount < returnVisit) {
+        await tx.guest.update({ where: { id: guestId }, data: { visitCount: returnVisit } });
+      }
     }
     // Conditional update protects against two staff redeeming the same card at once.
     const updated = await tx.rewardCard.updateMany({
@@ -210,4 +215,108 @@ export async function voidRewardCard(value: unknown): Promise<RewardActionResult
   return updated.count === 1
     ? { success: true, message: "Card cancelled." }
     : { success: false, message: "Only unused cards can be cancelled." };
+}
+
+export type CheckInGuest = {
+  id: string;
+  name: string;
+  phone: string;
+  cardCode: string;
+  level: string;
+  visitCount: number;
+  visitsThisYear: number;
+  birthdayThisMonth: boolean;
+  anniversaryThisMonth: boolean;
+  giftsReady: { code: string; offer: string; expires: string }[];
+  notes: string | null;
+};
+
+export type CheckInResult =
+  | { success: true; message: string; guest: CheckInGuest; counted: boolean; becameGold: boolean }
+  | { success: false; message: string; matches?: { id: string; name: string; phoneEnd: string; cardCode: string }[]; canAdd?: boolean };
+
+/**
+ * Host checks a guest in: by card number, full mobile, or the last 4 digits of the mobile.
+ * Counts the visit once per day and tells the host what to do next.
+ */
+export async function checkInGuest(value: unknown): Promise<CheckInResult> {
+  const actor = await requireAdminPermission("rewards.view");
+  if (!record(value)) return { success: false, message: "Enter a card number or mobile." };
+  const query = cleanText(value.query, 40);
+  const guestIdInput = typeof value.guestId === "string" ? value.guestId : null;
+  const addName = cleanText(value.name, 120) || null;
+  const prisma = getPrisma();
+  const staff = await currentStaff();
+
+  let guestId = guestIdInput;
+  if (!guestId) {
+    const card = normalizeCardCode(query);
+    const phone = normalizePhone(query);
+    const digits = query.replace(/\D/g, "");
+    if (card) {
+      guestId = (await prisma.guest.findUnique({ where: { cardCode: card }, select: { id: true } }))?.id ?? null;
+      if (!guestId) return { success: false, message: `No guest with card ${formatCardCode(card)}.` };
+    } else if (phone) {
+      guestId = (await prisma.guest.findUnique({ where: { phone }, select: { id: true } }))?.id ?? null;
+      if (!guestId && value.add === true) {
+        guestId = (await prisma.guest.create({ data: { id: randomUUID(), phone, name: addName, source: "check-in" }, select: { id: true } })).id;
+      }
+      if (!guestId) return { success: false, message: "Not a member yet. Add them now: it’s free and their card starts tonight.", canAdd: true };
+    } else if (digits.length === 4) {
+      const matches = await prisma.guest.findMany({ where: { phone: { endsWith: digits } }, take: 6, select: { id: true, name: true, phone: true, cardCode: true } });
+      if (!matches.length) return { success: false, message: `No guest with a mobile ending in ${digits}.` };
+      if (matches.length > 1) {
+        return { success: false, message: "More than one guest matches. Pick the right one.", matches: matches.map((m) => ({ id: m.id, name: m.name ?? "Guest", phoneEnd: m.phone.slice(-4), cardCode: formatCardCode(m.cardCode) })) };
+      }
+      guestId = matches[0].id;
+    } else {
+      return { success: false, message: "Enter a card number (CM 4471 2208), a mobile, or the last 4 digits." };
+    }
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const visit = await recordVisit(tx, guestId, staff.name, "check-in");
+    const guest = await tx.guest.findUniqueOrThrow({
+      where: { id: guestId },
+      include: { cards: { where: { status: "ISSUED", expiresAt: { gt: new Date() } }, orderBy: { expiresAt: "asc" } } },
+    });
+    return { visit, guest, yearVisits: await visitsThisYear(tx, guestId) };
+  });
+
+  const month = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", month: "numeric" }).format(new Date()));
+  const g = result.guest;
+  const full = actor.isSuperAdmin || actor.adminPermissions.includes("guests.manage");
+  const guest: CheckInGuest = {
+    id: g.id,
+    name: g.name ?? "Guest",
+    phone: full ? formatPhone(g.phone) : `••• •••-${g.phone.slice(-4)}`,
+    cardCode: formatCardCode(g.cardCode),
+    level: g.level,
+    visitCount: g.visitCount,
+    visitsThisYear: result.yearVisits,
+    birthdayThisMonth: g.birthMonth === month,
+    anniversaryThisMonth: g.anniversaryMonth === month,
+    giftsReady: g.cards.map((c) => ({ code: c.code, offer: c.offer, expires: c.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" }) })),
+    notes: g.notes,
+  };
+
+  const steps: string[] = [];
+  if (result.visit.becameGold) steps.push(`${guest.name} just reached Gold. A manager task was created to hand over the gold card.`);
+  else if (guest.level === "GOLD") steps.push("Gold member: welcome drink on the house.");
+  if (guest.giftsReady.length) steps.push(`Gift ready: ${guest.giftsReady[0].offer} (${guest.giftsReady[0].code}). Redeem it when they order.`);
+  if (guest.visitCount === 1) steps.push("First visit: the manager greets the table and hand-writes the 1st visit gift card at the end.");
+  else if (guest.visitCount === 2 && !guest.giftsReady.length) steps.push("2nd visit: the manager visits the table.");
+  if (guest.birthdayThisMonth) steps.push("Birthday this month.");
+  if (guest.anniversaryThisMonth) steps.push("Anniversary this month.");
+  if (guest.level !== "GOLD") steps.push(`${guest.visitsThisYear} of ${GOLD_VISITS} visits toward Gold.`);
+
+  revalidatePath("/admin/rewards");
+  revalidatePath("/admin/dashboard");
+  return {
+    success: true,
+    counted: result.visit.counted,
+    becameGold: result.visit.becameGold,
+    guest,
+    message: `${result.visit.counted ? `Checked in: visit ${guest.visitCount}.` : "Already checked in today, so this visit is counted once."} ${steps.join(" ")}`,
+  };
 }

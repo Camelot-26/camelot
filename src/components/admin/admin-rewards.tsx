@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminCheckIn } from "@/components/admin/admin-check-in";
+
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -83,10 +85,12 @@ export function AdminRewards({
           <p className="eyebrow">Marketing</p>
           <h1>Rewards</h1>
           <p>
-            Log each gift card the manager gives at the table, and redeem it when the guest returns.
+            Check guests in, give gift cards at the table, and redeem them when guests return. Five visits in 12 months turns a member Gold.
           </p>
         </div>
       </header>
+
+      <AdminCheckIn />
 
       {notice && (
         <p aria-live="polite" className="admin-event-notice">

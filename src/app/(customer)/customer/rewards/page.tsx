@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import QRCode from "qrcode";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -5,6 +7,8 @@ import { MyOccasionsForm } from "@/components/customer/my-occasions-form";
 import { getCustomerBookingUser } from "@/lib/customer-booking";
 import { getPrisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/rewards";
+import { formatCardCode, GOLD_VISITS, visitsThisYear } from "@/lib/visits";
+import { CamelotCard } from "@/components/rewards/camelot-card";
 import { VENUE_TIME_ZONE } from "@/lib/tonight";
 
 export default function CustomerRewardsPage() {
@@ -24,12 +28,22 @@ async function RewardsContent() {
   if (!customer) redirect("/login?role=customer");
   const phone = normalizePhone(customer.phone ?? "");
   const prisma = getPrisma();
+  if (phone) {
+    // Every guest account with a mobile has a Camelot Rewards card.
+    await prisma.guest.upsert({
+      where: { phone },
+      create: { id: randomUUID(), phone, name: customer.name, email: customer.email, source: "account" },
+      update: {},
+    });
+  }
   const guest = phone
     ? await prisma.guest.findUnique({
         where: { phone },
         include: { cards: { where: { status: { in: ["ISSUED", "REDEEMED"] } }, orderBy: { issuedAt: "desc" }, take: 20 } },
       })
     : null;
+  const yearVisits = guest ? await visitsThisYear(prisma, guest.id) : 0;
+  const qr = guest?.cardCode ? await QRCode.toString(guest.cardCode, { type: "svg", margin: 1, color: { dark: "#0c0909", light: "#ffffff" } }) : "";
   const requests = guest
     ? await prisma.seatRequest.findMany({ where: { guestId: guest.id }, include: { show: { select: { title: true, startsAt: true } } }, orderBy: { createdAt: "desc" }, take: 10 })
     : [];
@@ -40,10 +54,34 @@ async function RewardsContent() {
   return (
     <div className="customer-dashboard customer-rewards">
       <section className="customer-rewards-head">
-        <p className="eyebrow">My rewards</p>
-        <h1>{visits >= 3 ? "Welcome back, regular." : "Your Camelot rewards"}</h1>
-        <p>{visits === 0 ? "Your first visit earns a gift from the house for your next one." : `You have visited ${visits} ${visits === 1 ? "time" : "times"}.`}</p>
+        <p className="eyebrow">Camelot Rewards</p>
+        <h1>{guest?.level === "GOLD" ? "Welcome back, Gold member." : visits >= 3 ? "Welcome back, regular." : "Your Camelot card"}</h1>
+        <p>{visits === 0 ? "Show your card when you arrive. Your first visit earns a gift from the house for your next one." : `You have visited ${visits} ${visits === 1 ? "time" : "times"}.`}</p>
       </section>
+
+      {guest?.cardCode && (
+        <section className="customer-rewards-card customer-member-card">
+          <CamelotCard
+            footnote={guest.level === "GOLD" ? `Gold since ${guest.goldSince?.getFullYear() ?? ""}` : `Member since ${guest.createdAt.getFullYear()}`}
+            level={guest.level}
+            name={guest.name ?? customer.name}
+            number={formatCardCode(guest.cardCode)}
+            tier={guest.level === "GOLD" ? "Gold" : "Member"}
+          />
+          <div className="customer-card-scan">
+            <div aria-label={`Card code ${formatCardCode(guest.cardCode)}`} className="customer-card-qr" dangerouslySetInnerHTML={{ __html: qr }} role="img" />
+            <p>Show this at the host stand when you arrive.</p>
+            {guest.level !== "GOLD" && (
+              <>
+                <p className="customer-card-progress-label"><span>Visits toward Gold</span><strong>{Math.min(yearVisits, GOLD_VISITS)} of {GOLD_VISITS}</strong></p>
+                <div className="customer-card-progress"><b style={{ width: `${Math.min(100, (yearVisits / GOLD_VISITS) * 100)}%` }} /></div>
+                <p>{GOLD_VISITS - Math.min(yearVisits, GOLD_VISITS)} more {GOLD_VISITS - yearVisits === 1 ? "visit" : "visits"} within 12 months and your card turns gold: a welcome drink every visit, priority tables and Gold nights.</p>
+              </>
+            )}
+            {guest.level === "GOLD" && <p>Gold: a welcome drink every visit, priority tables and invitations to Gold nights.</p>}
+          </div>
+        </section>
+      )}
 
       {!phone && (
         <section className="customer-rewards-card">

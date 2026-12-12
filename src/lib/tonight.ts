@@ -26,6 +26,9 @@ export type TonightBooking = {
   firstVisit: boolean;
   celebration: string | null;
   notes: string | null;
+  phone: string | null;
+  level: string | null;
+  checkedIn: boolean;
 };
 
 export type TonightData = Awaited<ReturnType<typeof getTonightData>>;
@@ -78,7 +81,7 @@ export async function getTonightData(now = new Date()) {
   const guests = phones.length
     ? await prisma.guest.findMany({
         where: { phone: { in: phones } },
-        select: { phone: true, visitCount: true, birthMonth: true, anniversaryMonth: true, notes: true },
+        select: { phone: true, visitCount: true, birthMonth: true, anniversaryMonth: true, notes: true, level: true, lastVisitAt: true },
       })
     : [];
   const guestByPhone = new Map(guests.map((guest) => [guest.phone, guest]));
@@ -86,7 +89,12 @@ export async function getTonightData(now = new Date()) {
   const tonight: TonightBooking[] = bookings.map((booking) => {
     const phone = normalizePhone(booking.customer.phone ?? "");
     const guest = phone ? guestByPhone.get(phone) : undefined;
-    const visits = guest?.visitCount ?? 0;
+    const checkedIn = Boolean(
+      guest?.lastVisitAt &&
+        new Intl.DateTimeFormat("en-CA", { timeZone: VENUE_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(guest.lastVisitAt) === today.iso,
+    );
+    // Tonight's visit number: if already checked in, today's visit is already counted.
+    const visits = (guest?.visitCount ?? 0) - (checkedIn ? 1 : 0);
     const celebrations = [
       guest?.birthMonth === today.month ? "Birthday month" : null,
       guest?.anniversaryMonth === today.month ? "Anniversary month" : null,
@@ -102,6 +110,9 @@ export async function getTonightData(now = new Date()) {
       visitLabel: visits === 0 ? "First visit" : `Visit ${visits + 1}`,
       celebration: celebrations.length ? celebrations.join(", ") : null,
       notes: guest?.notes ?? null,
+      phone,
+      level: guest?.level ?? null,
+      checkedIn,
     };
   });
 

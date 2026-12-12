@@ -3,6 +3,7 @@ import { AdminPermissionBoundary } from "@/components/admin/admin-permission-bou
 import { adminCan } from "@/lib/authorization";
 import { filterGuests, getGuestDirectory, GUEST_FILTERS, showPhone, type GuestFilter } from "@/lib/guest-directory";
 import { venueToday } from "@/lib/tonight";
+import { formatCardCode } from "@/lib/visits";
 
 export const instant = false;
 
@@ -54,16 +55,17 @@ async function GuestsContent({ searchParams }: { searchParams: Search }) {
       <div className="admin-bookings-panel">
         <form className="guests-search" action="/admin/guests">
           <input name="f" type="hidden" value={filter} />
-          <input aria-label="Search guests" defaultValue={query} name="q" placeholder="Search name, email or last 4 digits" />
+          <input aria-label="Search guests" defaultValue={query} name="q" placeholder="Search name, email, card number or last 4 digits" />
           <button className="button button-dark" type="submit">Search</button>
           {canExport ? <a className="button" href={exportHref}>Export {rows.length} as CSV</a> : <span className="guests-note">Export: Owner and GM only</span>}
         </form>
         <table className="admin-tonight-table guests-table">
-          <thead><tr><th>Guest</th><th>Mobile</th><th>Came from</th><th>Visits</th><th>Special day</th><th>Consent</th></tr></thead>
+          <thead><tr><th>Guest</th><th>Card</th><th>Mobile</th><th>Came from</th><th>Visits</th><th>Special day</th><th>Consent</th></tr></thead>
           <tbody>
             {rows.slice(0, 300).map((guest) => (
               <tr key={guest.key}>
                 <td><strong>{guest.name}</strong>{fullPhone && guest.email ? <><br /><small>{guest.email}</small></> : null}</td>
+                <td>{guest.cardCode ? formatCardCode(guest.cardCode) : "—"}{guest.level === "GOLD" && <span className="tonight-badge is-gold">Gold</span>}</td>
                 <td>{showPhone(guest.phone, fullPhone)}</td>
                 <td>{guest.sources.join(", ")}</td>
                 <td>{guest.visits}</td>
@@ -71,7 +73,7 @@ async function GuestsContent({ searchParams }: { searchParams: Search }) {
                 <td>{[guest.emailOptIn ? "Email" : null, guest.smsOptIn ? "Text" : null].filter(Boolean).join(", ") || "None"}</td>
               </tr>
             ))}
-            {!rows.length && <tr><td className="admin-tonight-empty" colSpan={6}>No guests match.</td></tr>}
+            {!rows.length && <tr><td className="admin-tonight-empty" colSpan={7}>No guests match.</td></tr>}
           </tbody>
         </table>
         {rows.length > 300 && <p className="guests-note">Showing the newest 300 of {rows.length}. Search to narrow it down.</p>}
