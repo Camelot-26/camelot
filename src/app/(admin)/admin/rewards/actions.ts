@@ -206,8 +206,10 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
   const query = cleanText(value.query, 40);
   const guestIdInput = typeof value.guestId === "string" ? value.guestId : null;
   const addName = cleanText(value.name, 120) || null;
-  const total = parseBillTotal(value.total);
-  if (total === null) return { success: false, message: "Enter the bill total. A visit counts once the guest has paid." };
+  // Look up only: show the guest's card, points and offers without counting a visit.
+  const lookup = value.lookup === true;
+  const total = lookup ? 0 : parseBillTotal(value.total);
+  if (total === null) return { success: false, message: "Enter the bill total. A visit counts once the guest has paid. To only see their points, press Look up." };
   const prisma = getPrisma();
   const staff = await currentStaff();
   const outbox = newOutbox();
@@ -223,7 +225,7 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
       if (!guestId) return { success: false, message: `No guest with card ${formatCardCode(card)}.` };
     } else if (phone) {
       guestId = (await prisma.guest.findUnique({ where: { phone }, select: { id: true } }))?.id ?? null;
-      if (!guestId && value.add === true) {
+      if (!guestId && value.add === true && !lookup) {
         guestId = (await prisma.guest.create({ data: { id: randomUUID(), phone, name: addName, source: "check-in" }, select: { id: true } })).id;
         added = true;
       }
@@ -242,9 +244,11 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
 
   const result = await prisma.$transaction(async (tx) => {
     if (added) await issueOffer(tx, guestId, "first_visit", `first_visit:${guestId}`, outbox);
-    const visit = await recordVisit(tx, guestId, staff.name, "check-in", total);
-    const bill = await postBill(tx, guestId, total, outbox);
-    await guestDateOffers(tx, guestId, outbox);
+    const visit = lookup ? { counted: false, visitCount: 0, tonightSpend: null } : await recordVisit(tx, guestId, staff.name, "check-in", total);
+    const bill = lookup
+      ? { points: 0, double: false, rate: 0, rewardsEarned: 0, referrerCredited: false, upgradedTo: null, level: "KNIGHT" as const, year: { visits: 0, points: 0, spend: 0 } }
+      : await postBill(tx, guestId, total, outbox);
+    if (!lookup) await guestDateOffers(tx, guestId, outbox);
     const guest = await tx.guest.findUniqueOrThrow({
       where: { id: guestId },
       include: { cards: { where: { status: "ISSUED", expiresAt: { gt: new Date() } }, orderBy: { expiresAt: "asc" } } },
@@ -302,7 +306,7 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
     upgradedTo: b.upgradedTo,
     pointsEarned: b.points,
     guest,
-    message: `${result.visit.counted ? `Checked in: visit ${guest.visitCount}, bill $${total.toFixed(2)}, ${earned}.` : `Already checked in today, so this visit is counted once. Added $${total.toFixed(2)} to tonight’s total: ${earned}.`} ${steps.join(" ")}`,
+    message: lookup ? `Looked up: ${guest.levelName}, ${guest.points} points. No visit counted. ${steps.join(" ")}` : `${result.visit.counted ? `Checked in: visit ${guest.visitCount}, bill $${total.toFixed(2)}, ${earned}.` : `Already checked in today, so this visit is counted once. Added $${total.toFixed(2)} to tonight’s total: ${earned}.`} ${steps.join(" ")}`,
   };
 }
 

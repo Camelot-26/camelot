@@ -43,12 +43,13 @@ export function AdminCheckIn() {
     <section className="rewards-checkin" aria-labelledby="checkin-title">
       <div className="admin-bookings-panel">
         <h2 id="checkin-title">Check in a guest</h2>
-        <p>Card number, mobile or last 4 digits, then the bill total.</p>
+        <p>Card number, mobile or last 4 digits, then the bill total. To only see a guest&apos;s points and offers, press Look up.</p>
         <form onSubmit={(event) => { event.preventDefault(); run({ query, total }); }}>
           <div className="checkin-row">
             <input aria-label="Card number or mobile" autoComplete="off" autoFocus onChange={(event) => setQuery(event.target.value)} placeholder="CM 4471 2208 or 0302" required value={query} />
             <input aria-label="Bill total" className="checkin-total" inputMode="decimal" min="0.01" onChange={(event) => setTotal(event.target.value)} placeholder="Bill total $" required step="0.01" type="number" value={total} />
             <button className="button button-dark" disabled={pending} type="submit">{pending ? "Checking…" : "Check in"}</button>
+            <button className="button" disabled={pending || !query} onClick={() => run({ query, lookup: true })} type="button">Look up</button>
           </div>
           {result && !result.success && result.canAdd && (
             <div className="checkin-row">
@@ -61,7 +62,7 @@ export function AdminCheckIn() {
         {result && !result.success && result.matches && (
           <div className="checkin-matches">
             {result.matches.map((match) => (
-              <button className="button" key={match.id} onClick={() => run({ guestId: match.id, total })} type="button">{match.name} · {match.phoneEnd} · {match.cardCode}</button>
+              <button className="button" key={match.id} onClick={() => run({ guestId: match.id, total, lookup: !total })} type="button">{match.name} · {match.phoneEnd} · {match.cardCode}</button>
             ))}
           </div>
         )}

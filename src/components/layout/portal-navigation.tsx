@@ -15,6 +15,7 @@ type NavigationItem = {
   href?: string;
   icon: AdminNavigationIcon;
   label: string;
+  match?: string[];
 };
 
 type AdminNavigationItem = {
@@ -99,9 +100,8 @@ function AdminNavigationIconView({ icon }: { icon: AdminNavigationIcon }) {
 const navigation: Record<"customer", NavigationItem[]> = {
   customer: [
     { href: "/customer/rewards", icon: "bell", label: "My Rewards" },
-    { href: "/customer/bookings", icon: "booking", label: "My Bookings" },
+    { href: "/customer/bookings", icon: "booking", label: "My Bookings", match: ["/customer/events"] },
     { href: "/customer/enquiries", icon: "mail", label: "My Enquiries" },
-    { href: "/customer/events", icon: "calendar", label: "My Events" },
     { href: "/customer/profile", icon: "user", label: "My Profile" },
   ],
 };
@@ -166,7 +166,7 @@ const adminNavigation: AdminNavigationSection[] = [
     icon: "settings",
     label: "Settings",
     items: [
-      { href: "/admin/settings", icon: "settings", label: "Settings", match: ["/admin/settings"] },
+      { href: "/admin/settings/venue", icon: "settings", label: "Settings", match: ["/admin/settings"] },
     ],
   },
 ];

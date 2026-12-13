@@ -1,12 +1,6 @@
-import { AdminThemeSettings } from "@/components/layout/admin-theme";
-import { AdminPermissionBoundary } from "@/components/admin/admin-permission-boundary";
+import { redirect } from "next/navigation";
 
-export const instant = false;
-
+/** Night and Day is switched in the top bar, so Settings opens on Venue. */
 export default function AdminSettingsPage() {
-  return (
-    <AdminPermissionBoundary permission="settings.view">
-      <AdminThemeSettings />
-    </AdminPermissionBoundary>
-  );
+  redirect("/admin/settings/venue");
 }

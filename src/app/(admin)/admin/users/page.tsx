@@ -1,7 +1,6 @@
-import { AdminUserListPage } from "@/components/admin/admin-user-list-page";
+import { redirect } from "next/navigation";
 
-export const instant = false;
-
+/** Everyone is in Guests (guests) or Staff and roles (team); this combined list repeated both. */
 export default function AdminUsersPage() {
-  return <AdminUserListPage role="all" />;
+  redirect("/admin/guests");
 }

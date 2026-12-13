@@ -1,12 +1,6 @@
-import { FeaturePage } from "@/components/layout/feature-page";
+import { redirect } from "next/navigation";
 
-export default function AboutPage() {
-  return (
-    <FeaturePage
-      eyebrow="Our story"
-      title="A good place to come together."
-      description="Camelot brings comfortable stays, a welcoming lodge, and a restaurant under one roof. We’re here for easy weekends, memorable meals, and the moments in between."
-      detail="More about our people and place will be shared here soon."
-    />
-  );
+/** An unlinked page left from an earlier template (it described rooms and a lodge). The home page covers Camelot. */
+export default function Page() {
+  redirect("/");
 }

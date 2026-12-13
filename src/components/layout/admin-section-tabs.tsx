@@ -7,6 +7,10 @@ import { getAdminPermissionForPath, hasAdminPermission } from "@/lib/admin-permi
 /** Screens that are one item in the menu, shown as tabs at the top of the page. */
 const GROUPS: { href: string; label: string }[][] = [
   [
+    { href: "/customer/bookings", label: "Table bookings" },
+    { href: "/customer/events", label: "Private events" },
+  ],
+  [
     { href: "/admin/scorecard", label: "Scorecard" },
     { href: "/admin/reports/bookings", label: "Bookings" },
     { href: "/admin/reports/enquiries", label: "Enquiries" },
@@ -31,7 +35,6 @@ const GROUPS: { href: string; label: string }[][] = [
     { href: "/admin/restaurant/categories", label: "Categories" },
   ],
   [
-    { href: "/admin/settings", label: "General" },
     { href: "/admin/settings/venue", label: "Venue" },
     { href: "/admin/settings/reservation", label: "Reservations" },
     { href: "/admin/settings/rewards", label: "Reward rules" },

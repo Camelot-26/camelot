@@ -121,11 +121,6 @@ export function AdminRewards({
           <strong>{stats.givenThisMonth}</strong>
           <small>{stats.usedThisMonth} used · cost {money(stats.costThisMonth)}</small>
         </article>
-        <article>
-          <span>Regulars (3+ visits)</span>
-          <strong>{stats.regulars}</strong>
-          <small>of {stats.guestsTotal} guests</small>
-        </article>
       </div>
 
       <div className="rewards-forms">

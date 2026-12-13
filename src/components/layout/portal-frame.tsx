@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { PortalNavigation } from "@/components/layout/portal-navigation";
+import { AdminSectionTabs } from "@/components/layout/admin-section-tabs";
 import type { UserRole } from "@/types";
 
 export function PortalFrame({
@@ -29,9 +30,7 @@ export function PortalFrame({
         user={user}
       />
       <main className="portal-main">
-        <div className="portal-preview-notice">
-          Signed in · {title} access verified
-        </div>
+        {role === "customer" && <AdminSectionTabs adminPermissions={[]} isSuperAdmin />}
         {children}
       </main>
     </div>
