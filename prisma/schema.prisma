@@ -656,11 +656,20 @@ model Guest {
   visitCount       Int          @default(0) @map("visit_count")
   /// Camelot Rewards card number, e.g. CM44712208. Set by the database on every new guest.
   cardCode         String?      @unique @default(dbgenerated("('CM'::text || lpad(((floor((random() * (100000000)::double precision)))::bigint)::text, 8, '0'::text))")) @map("card_code")
-  /// MEMBER or GOLD. Gold is earned after 5 visits in a calendar year.
-  level            String       @default("MEMBER")
-  goldSince        DateTime?    @map("gold_since")
-  /// Gold lasts for the rest of the year it was earned and all of the next year.
-  goldUntil        DateTime?    @map("gold_until") @db.Date
+  /// KNIGHT, CHAMPION or PENDRAGON. Champion: 5 visits or 1,000 points in a calendar year.
+  /// Pendragon: $5,000 spent in a calendar year, or by invitation.
+  level            String       @default("KNIGHT")
+  levelSince       DateTime?    @map("gold_since")
+  /// A level lasts for the rest of the year it was earned and all of the next year.
+  levelUntil       DateTime?    @map("gold_until") @db.Date
+  /// Set when the owner or GM invites the guest to Pendragon.
+  pendragonInvite  Boolean      @default(false) @map("pendragon_invite")
+  /// Points available now (earned minus used and expired).
+  pointsBalance    Int          @default(0) @map("points_balance")
+  /// The member whose link brought this guest in, and whether their 250 points were given.
+  referredById     String?      @map("referred_by_id")
+  referralCredited Boolean      @default(false) @map("referral_credited")
+  points           GuestPoints[]
   /// Running total of bills entered at check-in, in dollars.
   totalSpend       Decimal      @default(0) @map("total_spend") @db.Decimal(12, 2)
   visits           GuestVisit[]
@@ -680,7 +689,14 @@ model Guest {
 model RewardCard {
   id             String           @id
   code           String           @unique
-  gate           Int
+  /// Kept for older visit gift cards; 0 for offers.
+  gate           Int              @default(0)
+  /// Which automatic offer created it (points_reward, birthday, …) or "staff".
+  kind           String           @default("staff")
+  /// Smallest bill the offer can be used on, if any.
+  minSpend       Decimal?         @map("min_spend") @db.Decimal(10, 2)
+  /// Stops the same automatic offer being given twice, e.g. birthday:guestId:2027.
+  issueKey       String?          @unique @map("issue_key")
   offer          String
   offerCost      Decimal?         @map("offer_cost") @db.Decimal(10, 2)
   channel        String           @default("physical")
@@ -974,4 +990,43 @@ model GuestVisit {
   @@unique([guestId, visitDate])
   @@index([visitDate])
   @@map("guest_visits")
+}
+
+/// Every change to a guest's points: earned on a bill, bonus, referral, used for a reward, or expired.
+model GuestPoints {
+  id         String    @id
+  guestId    String    @map("guest_id")
+  points     Int
+  kind       String
+  note       String?
+  /// For earned points: how many are still unused, and when they expire.
+  remaining  Int       @default(0)
+  expiresAt  DateTime? @map("expires_at")
+  remindedAt DateTime? @map("reminded_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  guest      Guest     @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([guestId, createdAt])
+  @@index([expiresAt])
+  @@map("guest_points")
+}
+
+/// The automatic offers. Owner or GM can turn each on or off and change the offer.
+model OfferRule {
+  key       String   @id
+  title     String
+  trigger   String
+  offer     String
+  cost      Decimal  @default(0) @db.Decimal(10, 2)
+  /// How long the offer is good for, in days. 0 means "until the end of the month or quarter".
+  validDays Int      @default(30) @map("valid_days")
+  minSpend  Decimal? @map("min_spend") @db.Decimal(10, 2)
+  /// Points given (referral) or weekdays for double points ("2,3" = Tuesday, Wednesday).
+  points    Int?
+  days      String?
+  enabled   Boolean  @default(true)
+  sort      Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("offer_rules")
 }

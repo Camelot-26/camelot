@@ -1,23 +1,24 @@
 /* eslint-disable @next/next/no-img-element */
 
-/** The Camelot Rewards card: Member (wine) or Gold. Used on the website, My card and gift pages. */
+/** The Camelot Rewards card: Knight (wine), Champion (silver) or Pendragon (gold). */
 export function CamelotCard({
   tier,
   name,
   number,
   footnote,
-  level = "MEMBER",
+  level = "KNIGHT",
   className = "",
 }: {
   tier: string;
   name: string;
   number: string;
   footnote?: string;
-  level?: "MEMBER" | "GOLD" | string;
+  level?: string;
   className?: string;
 }) {
+  const style = level === "PENDRAGON" ? "cm-card-pendragon" : level === "CHAMPION" ? "cm-card-champion" : "cm-card-member";
   return (
-    <div className={`cm-card ${level === "GOLD" ? "cm-card-gold" : "cm-card-member"} ${className}`.trim()}>
+    <div className={`cm-card ${style} ${className}`.trim()}>
       <span className="cm-card-tier">{tier}</span>
       <img alt="Camelot" className="cm-card-logo" src="/assets/camelot-logo-silver.png" />
       <span className="cm-card-name">{name}</span>

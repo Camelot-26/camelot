@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { joinFoundingList } from "@/app/(public)/founding-list/actions";
 import { MONTH_NAMES } from "@/lib/rewards";
 import { CamelotCard } from "@/components/rewards/camelot-card";
@@ -36,13 +36,19 @@ export function FoundingListForm({ variant = "opening" }: { variant?: "opening" 
   const [done, setDone] = useState(false);
   const [card, setCard] = useState<{ number: string; name: string; level: string; qrSvg: string; emailSent: boolean; hasAccount: boolean; email: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [referral, setReferral] = useState("");
+  // A friend's referral link (/rewards?ref=CM12345678) credits them once this guest pays their first bill.
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get("ref");
+    if (ref) setReferral(ref.slice(0, 20));
+  }, []);
 
   if (done) {
     return (
       <div className="founding-success" role="status">
         <h3>{variant === "rewards" ? "Welcome to Camelot Rewards." : "You're on the list."}</h3>
         {card?.number && (
-          <CamelotCard footnote="Member" level={card.level} name={card.name} number={card.number} tier={card.level === "GOLD" ? "Gold" : "Member"} />
+          <CamelotCard footnote="Member" level={card.level} name={card.name} number={card.number} tier={card.level === "PENDRAGON" ? "Pendragon" : card.level === "CHAMPION" ? "Champion" : "Knight"} />
         )}
         <p>{status}</p>
         {card?.qrSvg && (
@@ -80,7 +86,9 @@ export function FoundingListForm({ variant = "opening" }: { variant?: "opening" 
             setStatus(
               result.alreadyJoined
                 ? "Your details are updated. We will be in touch before opening."
-                : "You are on the Opening List. Members hear first about opening night, presale tables and member perks.",
+                : variant === "rewards"
+                  ? "You are a Camelot Knight. Dessert on us is waiting on your card for your first visit, and every dollar you spend earns points."
+                  : "You are on the Opening List. Members hear first about opening night, presale tables and member perks.",
             );
           } else {
             setStatus(result.message);
@@ -124,6 +132,7 @@ export function FoundingListForm({ variant = "opening" }: { variant?: "opening" 
         autoComplete="off"
         aria-hidden="true"
       />
+      <input name="ref" type="hidden" value={referral} />
       <button className="button primary" type="submit" disabled={pending}>
         {pending ? "Joining…" : variant === "rewards" ? "Join Camelot Rewards, free" : "Join the Opening List"} <span>↗</span>
       </button>

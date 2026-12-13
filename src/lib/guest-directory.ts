@@ -1,5 +1,5 @@
 import "server-only";
-import { currentLevel } from "@/lib/visits";
+import { currentLevel } from "@/lib/levels";
 import { getPrisma } from "@/lib/prisma";
 import { formatPhone, normalizePhone } from "@/lib/rewards";
 
@@ -9,7 +9,8 @@ export const GUEST_FILTERS = [
   { key: "email", label: "Email opt-in" },
   { key: "sms", label: "Text opt-in" },
   { key: "regulars", label: "Regulars (3+ visits)" },
-  { key: "gold", label: "Gold" },
+  { key: "champion", label: "Champions" },
+  { key: "pendragon", label: "Pendragons" },
   { key: "birthday", label: "Birthday or anniversary this month" },
   { key: "account", label: "Has an account" },
 ] as const;
@@ -70,7 +71,7 @@ export async function getGuestDirectory(): Promise<DirectoryGuest[]> {
         name: raw.name?.trim() || "Guest",
         email, phone, visits: 0, specialDay: null,
         onOpeningList: false, emailOptIn: false, smsOptIn: false, hasAccount: false,
-        sources: [], addedAt: raw.at, specialMonth: [], cardCode: null, level: "MEMBER",
+        sources: [], addedAt: raw.at, specialMonth: [], cardCode: null, level: "KNIGHT",
       };
       list.push(entry);
     }
@@ -116,7 +117,8 @@ export function filterGuests(list: DirectoryGuest[], filter: GuestFilter, query:
     if (filter === "email" && !guest.emailOptIn) return false;
     if (filter === "sms" && !guest.smsOptIn) return false;
     if (filter === "regulars" && guest.visits < 3) return false;
-    if (filter === "gold" && guest.level !== "GOLD") return false;
+    if (filter === "champion" && guest.level !== "CHAMPION") return false;
+    if (filter === "pendragon" && guest.level !== "PENDRAGON") return false;
     if (filter === "birthday" && !guest.specialMonth.includes(month)) return false;
     if (filter === "account" && !guest.hasAccount) return false;
     if (!q) return true;

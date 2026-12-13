@@ -8,6 +8,8 @@ import { headers } from "next/headers";
 import { isGuestFormRateLimited } from "@/lib/public-enquiry-protection";
 import { getPrisma } from "@/lib/prisma";
 import { normalizePhone, parseMonthDay } from "@/lib/rewards";
+import { normalizeCardCode } from "@/lib/visits";
+import { issueOffer, newOutbox } from "@/lib/loyalty";
 
 export type FoundingListResult =
   | { success: true; alreadyJoined: boolean; cardNumber: string; name: string; level: string; qrSvg: string; accountEmailSent: boolean; hasAccount: boolean }
@@ -42,6 +44,7 @@ export async function joinFoundingList(formData: FormData): Promise<FoundingList
   const phone = normalizePhone(clean(formData.get("phone"), 40));
   const birthday = parseMonthDay(formData.get("birthMonth"), formData.get("birthDay"));
   const anniversary = parseMonthDay(formData.get("anniversaryMonth"), formData.get("anniversaryDay"));
+  const referralCode = normalizeCardCode(clean(formData.get("ref"), 20));
   const emailConsent = formData.get("emailConsent") === "on";
   const smsConsent = formData.get("smsConsent") === "on";
 
@@ -69,7 +72,10 @@ export async function joinFoundingList(formData: FormData): Promise<FoundingList
         : {};
 
     await prisma.$transaction(async (tx) => {
-      await tx.guest.upsert({
+      const referrer = referralCode && !existingGuest
+        ? await tx.guest.findUnique({ where: { cardCode: referralCode }, select: { id: true, phone: true } })
+        : null;
+      const saved = await tx.guest.upsert({
         where: { phone },
         create: {
           id: randomUUID(),
@@ -80,10 +86,14 @@ export async function joinFoundingList(formData: FormData): Promise<FoundingList
           emailConsent,
           smsConsent,
           consentAt: emailConsent || smsConsent ? now : null,
+          referredById: referrer && referrer.phone !== phone ? referrer.id : null,
           ...occasionData,
         },
         update: { name, email, ...occasionData, ...consentData },
       });
+      // New members get the first visit gift on their card right away.
+      // The welcome email mentions it, so it is not emailed separately.
+      if (!existingGuest) await issueOffer(tx, saved.id, "first_visit", `first_visit:${saved.id}`, newOutbox());
       await tx.marketingSubscriber.upsert({
         where: { email },
         create: {

@@ -48,8 +48,8 @@ async function ScorecardContent({ searchParams }: { searchParams: Promise<{ days
 
       <h2 className="scorecard-heading">Guests coming back</h2>
       <div className="tasks-summary scorecard-grid">
-        {card.gates.map((gate) => (
-          <Tile key={gate.gate} label={`${["1st", "2nd", "3rd"].at(gate.gate - 1)} visit gift returned`} value={pct(gate.returnRate)} note={`${gate.redeemed} of ${gate.issued} gifts`} />
+        {card.offers.map((offer) => (
+          <Tile key={offer.kind} label={offer.label} value={pct(offer.returnRate)} note={`${offer.redeemed} of ${offer.issued} offers`} />
         ))}
         <Tile label="Regulars (3+ visits)" value={card.guests.regulars} note={`of ${card.guests.totalGuests} guests`} />
         <Tile label="New guests" value={card.guests.newGuests} note={`${card.guests.foundingSignups} from the Opening List`} />
@@ -57,10 +57,10 @@ async function ScorecardContent({ searchParams }: { searchParams: Promise<{ days
 
       <h2 className="scorecard-heading">What it cost</h2>
       <div className="tasks-summary scorecard-grid">
-        <Tile label="Gifts redeemed" value={money(card.cost.rewards)} />
+        <Tile label="Offers used" value={money(card.cost.rewards)} />
         <Tile label="Comps" value={money(card.cost.comps)} note={`${card.cost.compCount} comps`} />
-        <Tile label="Cost per regular" value={card.cost.perRegular === null ? "—" : money(card.cost.perRegular)} note="Gifts plus comps, divided by regulars" />
-        <Tile label="Sales and spend per guest" value="—" note="Appears when the POS is connected" />
+        <Tile label="Cost per regular" value={card.cost.perRegular === null ? "—" : money(card.cost.perRegular)} note="Offers plus comps, divided by regulars" />
+        <Tile label="Member bills entered" value={money(card.spend.total)} note={card.spend.perVisit === null ? "No bills yet" : `${card.spend.bills} bills · ${money(card.spend.perVisit)} average`} />
       </div>
       {card.cost.compsByReason.length > 0 && (
         <table className="admin-tonight-table scorecard-table">
@@ -69,12 +69,12 @@ async function ScorecardContent({ searchParams }: { searchParams: Promise<{ days
         </table>
       )}
 
-      <h2 className="scorecard-heading">Managers: 1st visit gifts</h2>
+      <h2 className="scorecard-heading">Offers given by staff</h2>
       <table className="admin-tonight-table scorecard-table">
-        <thead><tr><th>Manager</th><th>Gifts given</th><th>Came back</th><th>Return rate</th></tr></thead>
+        <thead><tr><th>Staff</th><th>Offers given</th><th>Used</th><th>Use rate</th></tr></thead>
         <tbody>
           {card.managers.map((row) => <tr key={row.name}><td>{row.name}</td><td>{row.issued}</td><td>{row.redeemed}</td><td>{pct(row.returnRate)}</td></tr>)}
-          {!card.managers.length && <tr><td colSpan={4} className="admin-tonight-empty">No gifts given in this period.</td></tr>}
+          {!card.managers.length && <tr><td colSpan={4} className="admin-tonight-empty">No offers given by staff in this period.</td></tr>}
         </tbody>
       </table>
 

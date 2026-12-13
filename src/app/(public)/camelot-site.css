@@ -1223,8 +1223,10 @@ body:has(.camelot-home) .site-footer {
 .rewards-hero-cards{position:relative;height:300px}
 .rewards-hero-cards .cm-card{position:absolute;width:min(100%,360px)}
 .rewards-hero-cards .cm-card:first-child{left:0;top:70px;transform:rotate(-7deg)}
-.rewards-hero-cards .cm-card:last-child{left:16%;top:10px;transform:rotate(4deg)}
-.rewards-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.rewards-hero-cards .cm-card:nth-child(2){left:12%;top:36px;transform:rotate(-1deg)}
+.rewards-hero-cards .cm-card:last-child{left:24%;top:0;transform:rotate(5deg)}
+.rewards-fineprint{color:#a8998c;font-size:13px;line-height:1.6;margin:16px 4px 0}
+.rewards-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .rewards-tier{border:1px solid rgba(222,190,126,.24);border-radius:18px;padding:24px;background:#140d0e}
 .rewards-tier.is-featured{border-color:#c9a15d;box-shadow:0 0 0 1px rgba(201,161,93,.3),0 30px 60px rgba(0,0,0,.4)}
 .rewards-tier h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;margin:18px 0 2px}

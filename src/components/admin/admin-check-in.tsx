@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { checkInGuest, type CheckInResult } from "@/app/(admin)/admin/rewards/actions";
+import { checkInGuest, redeemRewardCard, type CheckInResult } from "@/app/(admin)/admin/rewards/actions";
 import { CamelotCard } from "@/components/rewards/camelot-card";
 
 /** Host stand: scan or type a card number, a mobile, or the last 4 digits. */
@@ -13,6 +13,15 @@ export function AdminCheckIn() {
   const [name, setName] = useState("");
   const [total, setTotal] = useState("");
   const [result, setResult] = useState<CheckInResult | null>(null);
+  const [used, setUsed] = useState<Record<string, string>>({});
+
+  function useOffer(code: string) {
+    start(async () => {
+      const outcome = await redeemRewardCard({ code });
+      setUsed((prev) => ({ ...prev, [code]: outcome.message }));
+      if (outcome.success) router.refresh();
+    });
+  }
 
   function run(payload: Record<string, unknown>) {
     start(async () => {
@@ -22,6 +31,7 @@ export function AdminCheckIn() {
         setQuery("");
         setName("");
         setTotal("");
+        setUsed({});
         router.refresh();
       }
     });
@@ -59,13 +69,26 @@ export function AdminCheckIn() {
       <div className="admin-bookings-panel checkin-result" aria-live="polite">
         {result?.success ? (
           <>
-            <CamelotCard footnote={result.guest.level === "GOLD" ? "Gold" : `${result.guest.visitsThisYear} of 5 to Gold`} level={result.guest.level} name={result.guest.name} number={result.guest.cardCode} tier={result.guest.level === "GOLD" ? "Gold" : "Member"} />
-            <p><strong>{result.guest.name}</strong> · {result.guest.phone} · visit {result.guest.visitCount}</p>
+            <CamelotCard footnote={`${result.guest.points} points`} level={result.guest.level} name={result.guest.name} number={result.guest.cardCode} tier={result.guest.levelName} />
+            <p><strong>{result.guest.name}</strong> · {result.guest.levelName} · {result.guest.phone} · visit {result.guest.visitCount} · {result.guest.points} points</p>
             <ul className="checkin-steps">{steps.map((step) => <li key={step}>{step}</li>)}</ul>
+            {result.guest.offers.length > 0 && (
+              <div className="checkin-offers">
+                <h3>Ready to use</h3>
+                {result.guest.offers.map((offer) => (
+                  <div className="checkin-offer" key={offer.code}>
+                    <span><strong>{offer.offer}</strong><small>{offer.code} · until {offer.expires}{offer.minSpend ? ` · bill $${offer.minSpend.toFixed(0)}+` : ""}</small></span>
+                    {used[offer.code]
+                      ? <small className="checkin-offer-done">{used[offer.code]}</small>
+                      : <button className="button" disabled={pending} onClick={() => useOffer(offer.code)} type="button">Mark used</button>}
+                  </div>
+                ))}
+              </div>
+            )}
             {result.guest.notes && <p>Note: {result.guest.notes}</p>}
           </>
         ) : (
-          <p>The guest’s card, visit number, gifts ready and what to do next appear here.</p>
+          <p>The guest’s card, points, offers ready to use and what to do next appear here.</p>
         )}
       </div>
     </section>

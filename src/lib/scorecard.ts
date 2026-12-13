@@ -21,17 +21,17 @@ export async function getScorecard(days: number, now = new Date()) {
     deliveries, deliveriesRejected, temps, tempsOut,
     feedback, feedbackLow, feedbackHandled,
     showsUpcoming, seatRequests, memberSeatRequests,
-    bookings,
+    bookings, billTotals,
   ] = await Promise.all([
     prisma.guest.count({ where: { createdAt: inPeriod } }),
     prisma.guest.count({ where: { createdAt: inPeriod, source: { in: ["opening-list", "founding-list"] } } }),
     prisma.guest.count(),
     prisma.guest.count({ where: { visitCount: { gte: 3 } } }),
-    prisma.rewardCard.groupBy({ by: ["gate"], where: { issuedAt: inPeriod, status: { not: "VOID" } }, _count: { _all: true } }),
-    prisma.rewardCard.groupBy({ by: ["gate"], where: { issuedAt: inPeriod, status: "REDEEMED" }, _count: { _all: true } }),
+    prisma.rewardCard.groupBy({ by: ["kind"], where: { issuedAt: inPeriod, status: { not: "VOID" } }, _count: { _all: true } }),
+    prisma.rewardCard.groupBy({ by: ["kind"], where: { issuedAt: inPeriod, status: "REDEEMED" }, _count: { _all: true } }),
     prisma.rewardCard.aggregate({ where: { redeemedAt: inPeriod, status: "REDEEMED" }, _sum: { offerCost: true } }),
-    prisma.rewardCard.groupBy({ by: ["issuedByName"], where: { issuedAt: inPeriod, status: { not: "VOID" }, gate: 1 }, _count: { _all: true } }),
-    prisma.rewardCard.groupBy({ by: ["issuedByName"], where: { issuedAt: inPeriod, status: "REDEEMED", gate: 1 }, _count: { _all: true } }),
+    prisma.rewardCard.groupBy({ by: ["issuedByName"], where: { issuedAt: inPeriod, status: { not: "VOID" }, kind: "staff" }, _count: { _all: true } }),
+    prisma.rewardCard.groupBy({ by: ["issuedByName"], where: { issuedAt: inPeriod, status: "REDEEMED", kind: "staff" }, _count: { _all: true } }),
     prisma.compLog.aggregate({ where: { createdAt: inPeriod }, _sum: { amount: true }, _count: true }),
     prisma.compLog.groupBy({ by: ["reason"], where: { createdAt: inPeriod }, _sum: { amount: true }, _count: { _all: true } }),
     prisma.staffTask.count({ where: { status: "DONE", completedAt: inPeriod } }),
@@ -51,12 +51,13 @@ export async function getScorecard(days: number, now = new Date()) {
     prisma.seatRequest.aggregate({ where: { createdAt: inPeriod, status: { not: "DECLINED" } }, _sum: { partySize: true }, _count: true }),
     prisma.seatRequest.count({ where: { createdAt: inPeriod, isMember: true, status: { not: "DECLINED" } } }),
     prisma.booking.findMany({ where: { createdAt: inPeriod, deletedAt: null }, select: { adults: true, children: true, status: true } }),
+    prisma.guestVisit.aggregate({ where: { at: inPeriod, spend: { not: null } }, _sum: { spend: true }, _count: true }),
   ]);
 
-  const gateRow = (gate: number) => {
-    const issued = cardsByGate.find((row) => row.gate === gate)?._count._all ?? 0;
-    const redeemed = redeemedByGate.find((row) => row.gate === gate)?._count._all ?? 0;
-    return { gate, issued, redeemed, returnRate: rate(redeemed, issued) };
+  const offerRow = (kind: string, label: string) => {
+    const issued = cardsByGate.find((row) => row.kind === kind)?._count._all ?? 0;
+    const redeemed = redeemedByGate.find((row) => row.kind === kind)?._count._all ?? 0;
+    return { kind, label, issued, redeemed, returnRate: rate(redeemed, issued) };
   };
   const rewardSpend = Number(rewardCost._sum.offerCost ?? 0);
   const compSpend = Number(comps._sum.amount ?? 0);
@@ -65,7 +66,17 @@ export async function getScorecard(days: number, now = new Date()) {
   return {
     days,
     guests: { newGuests, foundingSignups, totalGuests, regulars },
-    gates: [gateRow(1), gateRow(2), gateRow(3)],
+    offers: [
+      offerRow("points_reward", "$20 points rewards used"),
+      offerRow("miss_you", "\u201cWe miss you\u201d brought back"),
+      offerRow("birthday", "Birthday offers used"),
+      offerRow("first_visit", "First visit gifts used"),
+    ],
+    spend: {
+      total: Number(billTotals._sum.spend ?? 0),
+      bills: billTotals._count,
+      perVisit: billTotals._count ? Number(billTotals._sum.spend ?? 0) / billTotals._count : null,
+    },
     managers: cardsByManager
       .map((row) => {
         const redeemed = redeemedByManager.find((item) => item.issuedByName === row.issuedByName)?._count._all ?? 0;

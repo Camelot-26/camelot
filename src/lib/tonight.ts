@@ -1,5 +1,5 @@
 import "server-only";
-import { currentLevel } from "@/lib/visits";
+import { currentLevel } from "@/lib/levels";
 import { getPrisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/rewards";
 
@@ -82,7 +82,7 @@ export async function getTonightData(now = new Date()) {
   const guests = phones.length
     ? await prisma.guest.findMany({
         where: { phone: { in: phones } },
-        select: { phone: true, visitCount: true, birthMonth: true, anniversaryMonth: true, notes: true, level: true, goldUntil: true, lastVisitAt: true },
+        select: { phone: true, visitCount: true, birthMonth: true, anniversaryMonth: true, notes: true, level: true, levelUntil: true, pendragonInvite: true, lastVisitAt: true },
       })
     : [];
   const guestByPhone = new Map(guests.map((guest) => [guest.phone, guest]));

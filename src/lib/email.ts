@@ -67,27 +67,27 @@ export async function sendTemporaryPasswordEmail(
   });
 }
 
-type AccountLinkEmail = { name: string; email: string; url: string; cardNumber?: string };
+type AccountLinkEmail = { name: string; email: string; url: string; cardNumber?: string; gift?: string };
 
 /**
  * Sends the "set your password" link. A new Camelot Rewards member gets it as a welcome
  * email with their card number; anyone else gets it as a password reset.
- * MAIL_CAPTURE_FILE (local testing only) writes the email to a file instead of sending it.
  */
-export async function sendAccountLinkEmail({ name, email, url, cardNumber }: AccountLinkEmail) {
+export async function sendAccountLinkEmail({ name, email, url, cardNumber, gift }: AccountLinkEmail) {
   const welcome = /welcome(=|%3D)1/i.test(url) || Boolean(cardNumber);
   const subject = welcome ? "Welcome to Camelot Rewards: open your account" : "Reset your Camelot password";
   const text = (welcome
     ? [
         `Hello ${name},`,
         "",
-        "Welcome to Camelot Rewards. Your member card is ready.",
+        "Welcome to Camelot Rewards. Your Knight card is ready.",
         ...(cardNumber ? [`Card number: ${cardNumber}`] : []),
+        ...(gift ? ["", `A welcome gift is waiting on your card: ${gift}.`] : []),
         "",
         "Set your password to open your account and keep your card and scan code on your phone:",
         url,
         "",
-        "This link works for 7 days. Your rewards start counting from your first visit.",
+        "This link works for 7 days. You earn points on every dollar from your first visit, and every 500 points becomes a $20 reward.",
       ]
     : [
         `Hello ${name},`,
@@ -98,11 +98,19 @@ export async function sendAccountLinkEmail({ name, email, url, cardNumber }: Acc
         "If you did not ask for this, you can ignore this email.",
       ]).join("\n");
 
+  await sendGuestEmail({ to: email, subject, text });
+}
+
+/**
+ * Sends a plain email to a guest from the site's address.
+ * MAIL_CAPTURE_FILE (local testing only) writes the email to a file instead of sending it.
+ */
+export async function sendGuestEmail({ to, subject, text }: { to: string; subject: string; text: string }) {
   if (process.env.MAIL_CAPTURE_FILE) {
-    await appendFile(process.env.MAIL_CAPTURE_FILE, JSON.stringify({ to: email, subject, text }) + "\n");
+    await appendFile(process.env.MAIL_CAPTURE_FILE, JSON.stringify({ to, subject, text }) + "\n");
     return;
   }
   const from = process.env.SMTP_FROM;
   if (!from) throw new Error("SMTP_FROM is not configured.");
-  await createSmtpTransport().sendMail({ from, to: email, subject, text });
+  await createSmtpTransport().sendMail({ from, to, subject, text });
 }

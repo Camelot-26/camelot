@@ -1,3 +1,4 @@
+import { levelName } from "@/lib/levels";
 import Link from "next/link";
 import { AdminPermissionBoundary } from "@/components/admin/admin-permission-boundary";
 import { adminCan } from "@/lib/authorization";
@@ -65,7 +66,7 @@ async function GuestsContent({ searchParams }: { searchParams: Search }) {
             {rows.slice(0, 300).map((guest) => (
               <tr key={guest.key}>
                 <td><strong>{guest.name}</strong>{fullPhone && guest.email ? <><br /><small>{guest.email}</small></> : null}</td>
-                <td>{guest.cardCode ? formatCardCode(guest.cardCode) : "—"}{guest.level === "GOLD" && <span className="tonight-badge is-gold">Gold</span>}</td>
+                <td>{guest.cardCode ? formatCardCode(guest.cardCode) : "—"}{guest.level !== "KNIGHT" && <span className={`tonight-badge is-${guest.level.toLowerCase()}`}>{levelName(guest.level)}</span>}</td>
                 <td>{showPhone(guest.phone, fullPhone)}</td>
                 <td>{guest.sources.join(", ")}</td>
                 <td>{guest.visits}</td>

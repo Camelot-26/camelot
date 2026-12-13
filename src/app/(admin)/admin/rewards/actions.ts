@@ -5,7 +5,8 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getAuth } from "@/lib/auth";
 import { requireAdminPermission } from "@/lib/authorization";
-import { currentLevel, formatCardCode, normalizeCardCode, parseBillTotal, recordVisit, visitsThisYear, GOLD_VISITS } from "@/lib/visits";
+import { CHAMPION_VISITS, formatCardCode, normalizeCardCode, parseBillTotal, recordVisit } from "@/lib/visits";
+import { currentLevel, evaluateLevel, guestDateOffers, issueOffer, levelName, newOutbox, postBill, REWARD_POINTS, sendOfferEmails, yearProgress } from "@/lib/loyalty";
 import { getPrisma } from "@/lib/prisma";
 import {
   DEFAULT_REWARD_VALID_DAYS,
@@ -34,19 +35,16 @@ async function currentStaff() {
 }
 
 /**
- * Manager logs a reward card at the table.
- * Physical card: type the pre-printed code. Digital card: leave code blank to generate one.
- * Giving a card on gate N means the guest is on visit N now.
+ * Manager gives a one-off offer to a guest (a comp, an apology, a thank-you).
+ * Automatic offers (points rewards, birthdays and so on) are given by the system.
+ * Physical card: type the pre-printed code. Digital: leave code blank to generate one.
  */
 export async function issueRewardCard(value: unknown): Promise<RewardActionResult> {
   await requireAdminPermission("rewards.manage");
-  if (!record(value)) return { success: false, message: "Enter the card details." };
-
-  const gate = Number(value.gate);
-  if (![1, 2, 3].includes(gate)) return { success: false, message: "Choose 1st, 2nd or 3rd visit." };
+  if (!record(value)) return { success: false, message: "Enter the offer details." };
 
   const offer = cleanText(value.offer, 160);
-  if (!offer) return { success: false, message: "Write the offer exactly as on the card." };
+  if (!offer) return { success: false, message: "Write the offer, e.g. Dessert on us." };
 
   const costInput = cleanText(value.offerCost, 12);
   const offerCost = costInput === "" ? null : Number(costInput);
@@ -62,87 +60,64 @@ export async function issueRewardCard(value: unknown): Promise<RewardActionResul
   const rawCode = cleanText(value.code, 20);
   const channel = rawCode ? "physical" : "digital";
   const code = rawCode ? normalizeRewardCode(rawCode) : generateRewardCode(randomBytes);
-  if (!code) {
-    return { success: false, message: "That card code is not valid. It looks like CM-4K7P9X." };
-  }
+  if (!code) return { success: false, message: "That card code is not valid. It looks like CM-4K7P9X." };
 
-  const phoneInput = cleanText(value.phone, 40);
-  const phone = phoneInput ? normalizePhone(phoneInput) : null;
-  if (phoneInput && !phone) return { success: false, message: "Enter a valid phone number." };
+  const query = cleanText(value.phone, 40);
+  const card = normalizeCardCode(query);
+  const phone = card ? null : query ? normalizePhone(query) : null;
+  if (query && !card && !phone) return { success: false, message: "Enter the guest's card number or mobile." };
   const guestName = cleanText(value.guestName, 120) || null;
   const notes = cleanText(value.notes, 500) || null;
 
   const prisma = getPrisma();
   const staff = await currentStaff();
   const now = new Date();
+  const outbox = newOutbox();
 
   try {
     await prisma.$transaction(async (tx) => {
-      const existing = await tx.rewardCard.findUnique({ where: { code } });
-      if (existing) throw new Error("DUPLICATE_CODE");
-
+      if (await tx.rewardCard.findUnique({ where: { code } })) throw new Error("DUPLICATE_CODE");
       let guestId: string | null = null;
-      if (phone) {
-        const guest = await tx.guest.upsert({
+      if (card) {
+        guestId = (await tx.guest.findUnique({ where: { cardCode: card }, select: { id: true } }))?.id ?? null;
+        if (!guestId) throw new Error("NO_GUEST");
+      } else if (phone) {
+        guestId = (await tx.guest.upsert({
           where: { phone },
-          create: {
-            id: randomUUID(),
-            phone,
-            name: guestName,
-            visitCount: gate - 1,
-            firstVisitAt: now,
-            lastVisitAt: now,
-          },
-          update: { lastVisitAt: now, ...(guestName ? { name: guestName } : {}) },
-        });
-        // A gift is given at the end of a visit, so tonight counts as a visit.
-        await recordVisit(tx, guest.id, staff.name, "gift-given");
-        const fresh = await tx.guest.findUniqueOrThrow({ where: { id: guest.id } });
-        if (fresh.visitCount < gate) {
-          await tx.guest.update({ where: { id: guest.id }, data: { visitCount: gate } });
-        }
-        guestId = guest.id;
+          create: { id: randomUUID(), phone, name: guestName, source: "staff-offer" },
+          update: guestName ? { name: guestName } : {},
+        })).id;
       }
-
+      const id = randomUUID();
       await tx.rewardCard.create({
-        data: {
-          id: randomUUID(),
-          code,
-          gate,
-          offer,
-          offerCost,
-          channel,
-          guestId,
-          issuedById: staff.id,
-          issuedByName: staff.name,
-          expiresAt: new Date(now.getTime() + validDays * 86_400_000),
-          notes,
-        },
+        data: { id, code, kind: "staff", offer, offerCost, channel, guestId, issuedById: staff.id, issuedByName: staff.name, expiresAt: new Date(now.getTime() + validDays * 86_400_000), notes },
       });
+      if (guestId) outbox.cardIds.push(id);
     });
   } catch (error) {
-    if (error instanceof Error && error.message === "DUPLICATE_CODE") {
-      return { success: false, message: `Card ${code} was already logged. Use a new card.` };
-    }
-    console.error("Could not issue reward card.", error);
-    return { success: false, message: "Could not save the card. Please try again." };
+    if (error instanceof Error && error.message === "DUPLICATE_CODE") return { success: false, message: `Card ${code} was already used. Use a new card.` };
+    if (error instanceof Error && error.message === "NO_GUEST") return { success: false, message: `No guest with card ${formatCardCode(card)}.` };
+    console.error("Could not give the offer.", error);
+    return { success: false, message: "Could not save the offer. Please try again." };
   }
 
+  await sendOfferEmails(outbox);
   revalidatePath("/admin/rewards");
   return {
     success: true,
     code,
-    message:
-      channel === "digital"
-        ? `Digital reward ${code} created. Share the link /reward/${code} with the guest.`
+    message: outbox.cardIds.length
+      ? `Offer ${code} added to the guest's account and emailed to them.`
+      : channel === "digital"
+        ? `Offer ${code} created. Share the link /reward/${code} with the guest.`
         : `Card ${code} logged.`,
   };
 }
 
-/** Staff redeems a card on the guest's return visit. Counts the visit. */
+/** Staff applies an offer when the guest pays. */
 export async function redeemRewardCard(value: unknown): Promise<RewardActionResult> {
   await requireAdminPermission("rewards.view");
-  if (!record(value)) return { success: false, message: "Enter a card code." };
+  if (!record(value)) return { success: false, message: "Enter the offer code." };
   const code = normalizeRewardCode(value.code);
   if (!code) return { success: false, message: "That code is not valid. It looks like CM-4K7P9X." };
 
@@ -155,40 +130,22 @@ export async function redeemRewardCard(value: unknown): Promise<RewardActionResu
   const now = new Date();
 
   const card = await prisma.rewardCard.findUnique({ where: { code } });
-  if (!card) return { success: false, message: `No card ${code} found. Check the code.` };
+  if (!card) return { success: false, message: `No offer ${code} found. Check the code.` };
   if (card.status === "REDEEMED") {
-    return {
-      success: false,
-      message: `Already used on ${card.redeemedAt?.toLocaleDateString("en-US") ?? "an earlier visit"}.`,
-    };
+    return { success: false, message: `Already used on ${card.redeemedAt?.toLocaleDateString("en-US") ?? "an earlier visit"}.` };
   }
-  if (card.status === "VOID") return { success: false, message: "This card was cancelled." };
+  if (card.status === "VOID") return { success: false, message: "This offer was cancelled." };
   if (card.expiresAt < now) {
-    return {
-      success: false,
-      message: `Expired on ${card.expiresAt.toLocaleDateString("en-US")}. Manager may honor it as a courtesy and issue a new card.`,
-    };
+    return { success: false, message: `Expired on ${card.expiresAt.toLocaleDateString("en-US")}. A manager may honor it as a courtesy.` };
   }
 
-  const returnVisit = card.gate + 1;
   await prisma.$transaction(async (tx) => {
     let guestId = card.guestId;
     if (!guestId && phone) {
-      const guest = await tx.guest.upsert({
-        where: { phone },
-        create: { id: randomUUID(), phone, visitCount: returnVisit - 1, firstVisitAt: card.issuedAt, lastVisitAt: now },
-        update: {},
-      });
-      guestId = guest.id;
+      guestId = (await tx.guest.upsert({ where: { phone }, create: { id: randomUUID(), phone }, update: {} })).id;
     }
-    if (guestId) {
-      await recordVisit(tx, guestId, staff.name, "gift-redeemed");
-      const guest = await tx.guest.findUniqueOrThrow({ where: { id: guestId } });
-      if (guest.visitCount < returnVisit) {
-        await tx.guest.update({ where: { id: guestId }, data: { visitCount: returnVisit } });
-      }
-    }
-    // Conditional update protects against two staff redeeming the same card at once.
+    if (guestId) await recordVisit(tx, guestId, staff.name, "offer-used");
+    // Conditional update protects against two staff using the same offer at once.
     const updated = await tx.rewardCard.updateMany({
       where: { id: card.id, status: "ISSUED" },
       data: { status: "REDEEMED", redeemedAt: now, redeemedByName: staff.name, guestId },
@@ -197,11 +154,10 @@ export async function redeemRewardCard(value: unknown): Promise<RewardActionResu
   });
 
   revalidatePath("/admin/rewards");
-  const next =
-    returnVisit >= 3
-      ? "Third visit: give the 3rd visit gift. This guest is now a regular."
-      : `Visit ${returnVisit}: manager should visit the table and hand-write the 2nd visit gift card.`;
-  return { success: true, message: `Redeemed: ${card.offer}. ${next}` };
+  return {
+    success: true,
+    message: `Used: ${card.offer}.${card.minSpend ? ` Only on a bill of $${Number(card.minSpend).toFixed(0)} or more.` : ""}`,
+  };
 }
 
 export async function voidRewardCard(value: unknown): Promise<RewardActionResult> {
@@ -217,27 +173,32 @@ export async function voidRewardCard(value: unknown): Promise<RewardActionResult
     : { success: false, message: "Only unused cards can be cancelled." };
 }
 
+export type CheckInOffer = { code: string; offer: string; expires: string; minSpend: number | null };
 export type CheckInGuest = {
   id: string;
   name: string;
   phone: string;
   cardCode: string;
   level: string;
+  levelName: string;
   visitCount: number;
   visitsThisYear: number;
+  points: number;
+  toNextReward: number;
   birthdayThisMonth: boolean;
   anniversaryThisMonth: boolean;
-  giftsReady: { code: string; offer: string; expires: string }[];
+  offers: CheckInOffer[];
   notes: string | null;
 };
 
 export type CheckInResult =
-  | { success: true; message: string; guest: CheckInGuest; counted: boolean; becameGold: boolean }
+  | { success: true; message: string; guest: CheckInGuest; counted: boolean; upgradedTo: string | null; pointsEarned: number }
   | { success: false; message: string; matches?: { id: string; name: string; phoneEnd: string; cardCode: string }[]; canAdd?: boolean };
 
 /**
- * Host checks a guest in: by card number, full mobile, or the last 4 digits of the mobile.
- * Counts the visit once per day and tells the host what to do next.
+ * Host checks a guest in when the bill is paid: by card number, full mobile, or the last 4 digits.
+ * Counts the visit once per day, adds the points, gives any offer the guest now qualifies for,
+ * and tells the host what to do next.
  */
 export async function checkInGuest(value: unknown): Promise<CheckInResult> {
   const actor = await requireAdminPermission("rewards.view");
@@ -249,8 +210,10 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
   if (total === null) return { success: false, message: "Enter the bill total. A visit counts once the guest has paid." };
   const prisma = getPrisma();
   const staff = await currentStaff();
+  const outbox = newOutbox();
 
   let guestId = guestIdInput;
+  let added = false;
   if (!guestId) {
     const card = normalizeCardCode(query);
     const phone = normalizePhone(query);
@@ -262,8 +225,9 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
       guestId = (await prisma.guest.findUnique({ where: { phone }, select: { id: true } }))?.id ?? null;
       if (!guestId && value.add === true) {
         guestId = (await prisma.guest.create({ data: { id: randomUUID(), phone, name: addName, source: "check-in" }, select: { id: true } })).id;
+        added = true;
       }
-      if (!guestId) return { success: false, message: "Not a member yet. Add them now: it’s free and their card starts tonight.", canAdd: true };
+      if (!guestId) return { success: false, message: "Not a member yet. Add them now: it’s free and they earn points on tonight’s bill.", canAdd: true };
     } else if (digits.length === 4) {
       const matches = await prisma.guest.findMany({ where: { phone: { endsWith: digits } }, take: 6, select: { id: true, name: true, phone: true, cardCode: true } });
       if (!matches.length) return { success: false, message: `No guest with a mobile ending in ${digits}.` };
@@ -277,48 +241,127 @@ export async function checkInGuest(value: unknown): Promise<CheckInResult> {
   }
 
   const result = await prisma.$transaction(async (tx) => {
+    if (added) await issueOffer(tx, guestId, "first_visit", `first_visit:${guestId}`, outbox);
     const visit = await recordVisit(tx, guestId, staff.name, "check-in", total);
+    const bill = await postBill(tx, guestId, total, outbox);
+    await guestDateOffers(tx, guestId, outbox);
     const guest = await tx.guest.findUniqueOrThrow({
       where: { id: guestId },
       include: { cards: { where: { status: "ISSUED", expiresAt: { gt: new Date() } }, orderBy: { expiresAt: "asc" } } },
     });
-    return { visit, guest, yearVisits: await visitsThisYear(tx, guestId) };
-  });
+    return { visit, bill, guest, year: await yearProgress(tx, guestId) };
+  }, { timeout: 20_000 });
+  await sendOfferEmails(outbox);
 
   const month = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", month: "numeric" }).format(new Date()));
   const g = result.guest;
+  const level = currentLevel(g);
   const full = actor.isSuperAdmin || actor.adminPermissions.includes("guests.manage");
   const guest: CheckInGuest = {
     id: g.id,
     name: g.name ?? "Guest",
     phone: full ? formatPhone(g.phone) : `••• •••-${g.phone.slice(-4)}`,
     cardCode: formatCardCode(g.cardCode),
-    level: currentLevel(g),
+    level,
+    levelName: levelName(level),
     visitCount: g.visitCount,
-    visitsThisYear: result.yearVisits,
+    visitsThisYear: result.year.visits,
+    points: g.pointsBalance,
+    toNextReward: REWARD_POINTS - (g.pointsBalance % REWARD_POINTS),
     birthdayThisMonth: g.birthMonth === month,
     anniversaryThisMonth: g.anniversaryMonth === month,
-    giftsReady: g.cards.map((c) => ({ code: c.code, offer: c.offer, expires: c.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" }) })),
+    offers: g.cards.map((c) => ({
+      code: c.code,
+      offer: c.offer,
+      expires: c.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      minSpend: c.minSpend ? Number(c.minSpend) : null,
+    })),
     notes: g.notes,
   };
 
+  const b = result.bill;
   const steps: string[] = [];
-  if (result.visit.becameGold) steps.push(`${guest.name} just reached Gold. A manager task was created to hand over the gold card.`);
-  else if (guest.level === "GOLD") steps.push("Gold member: welcome drink on the house.");
-  if (guest.giftsReady.length) steps.push(`Gift ready: ${guest.giftsReady[0].offer} (${guest.giftsReady[0].code}). Redeem it when they order.`);
-  if (guest.visitCount === 1) steps.push("First visit: the manager greets the table and hand-writes the 1st visit gift card at the end.");
-  else if (guest.visitCount === 2 && !guest.giftsReady.length) steps.push("2nd visit: the manager visits the table.");
+  if (b.upgradedTo === "PENDRAGON") steps.push(`${guest.name} just became a Pendragon. The GM was asked to call them within 2 days.`);
+  else if (b.upgradedTo === "CHAMPION") steps.push(`${guest.name} just became a Champion. A manager task was created to hand over the silver card.`);
+  else if (level === "PENDRAGON") steps.push("Pendragon: welcome drink on the house, and let the manager know they are here.");
+  else if (level === "CHAMPION") steps.push("Champion: welcome drink on the house.");
+  if (b.rewardsEarned) steps.push(`Passed ${REWARD_POINTS} points: ${b.rewardsEarned === 1 ? "a $20 reward was" : `${b.rewardsEarned} $20 rewards were`} added to their account and emailed.`);
+  if (b.referrerCredited) steps.push("Their friend who referred them earned 250 points.");
+  if (guest.visitCount === 1) steps.push("First visit: the manager greets the table.");
   if (guest.birthdayThisMonth) steps.push("Birthday this month.");
   if (guest.anniversaryThisMonth) steps.push("Anniversary this month.");
-  if (guest.level !== "GOLD") steps.push(`${guest.visitsThisYear} of ${GOLD_VISITS} visits toward Gold.`);
+  if (level === "KNIGHT") steps.push(`${Math.min(result.year.visits, CHAMPION_VISITS)} of ${CHAMPION_VISITS} visits toward Champion.`);
+  steps.push(`${guest.toNextReward} points to the next $20 reward.`);
 
+  const earned = `+${b.points} points${b.double ? " (double points night)" : ""}`;
   revalidatePath("/admin/rewards");
   revalidatePath("/admin/dashboard");
   return {
     success: true,
     counted: result.visit.counted,
-    becameGold: result.visit.becameGold,
+    upgradedTo: b.upgradedTo,
+    pointsEarned: b.points,
     guest,
-    message: `${result.visit.counted ? `Checked in: visit ${guest.visitCount}, bill $${total.toFixed(2)}.` : `Already checked in today, so this visit is counted once. Added $${total.toFixed(2)} to tonight’s total ($${(result.visit.tonightSpend ?? total).toFixed(2)}).`} ${steps.join(" ")}`,
+    message: `${result.visit.counted ? `Checked in: visit ${guest.visitCount}, bill $${total.toFixed(2)}, ${earned}.` : `Already checked in today, so this visit is counted once. Added $${total.toFixed(2)} to tonight’s total: ${earned}.`} ${steps.join(" ")}`,
+  };
+}
+
+/** Owner or GM changes an automatic offer: on or off, the offer, its cost, how long it lasts. */
+export async function updateOfferRule(value: unknown): Promise<RewardActionResult> {
+  await requireAdminPermission("settings.manage");
+  if (!record(value) || typeof value.key !== "string") return { success: false, message: "Pick an offer." };
+  const prisma = getPrisma();
+  const rule = await prisma.offerRule.findUnique({ where: { key: value.key } });
+  if (!rule) return { success: false, message: "That offer does not exist." };
+  const offer = cleanText(value.offer, 160);
+  if (!offer) return { success: false, message: "Write what the guest gets." };
+  const cost = Number(cleanText(value.cost, 12) || 0);
+  if (!Number.isFinite(cost) || cost < 0 || cost > 1000) return { success: false, message: "Cost must be between $0 and $1,000." };
+  const validDays = Number(cleanText(value.validDays, 4) || 0);
+  if (!Number.isInteger(validDays) || validDays < 0 || validDays > 365) return { success: false, message: "Good for must be 0 to 365 days." };
+  const minText = cleanText(value.minSpend, 12);
+  const minSpend = minText === "" ? null : Number(minText);
+  if (minSpend !== null && (!Number.isFinite(minSpend) || minSpend < 0 || minSpend > 10000)) return { success: false, message: "Minimum bill must be a dollar amount." };
+  let days: string | null = rule.days;
+  if (rule.key === "double_points") {
+    const picked = Array.isArray(value.days) ? value.days.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6) : [];
+    days = [...new Set(picked)].sort().join(",") || null;
+  }
+  const points = rule.key === "referral" ? Math.max(0, Math.min(5000, Math.round(Number(value.points ?? rule.points ?? 0)))) : rule.points;
+  await prisma.offerRule.update({
+    where: { key: rule.key },
+    data: { enabled: value.enabled === true, offer, cost, validDays, minSpend, days, points },
+  });
+  revalidatePath("/admin/rewards");
+  return { success: true, message: `${rule.title} saved.` };
+}
+
+/** Owner or GM invites a guest to Pendragon, or removes the invitation. */
+export async function setPendragonInvite(value: unknown): Promise<RewardActionResult> {
+  await requireAdminPermission("settings.manage");
+  if (!record(value)) return { success: false, message: "Enter a card number or mobile." };
+  const query = cleanText(value.query, 40);
+  const card = normalizeCardCode(query);
+  const phone = card ? null : normalizePhone(query);
+  if (!card && !phone) return { success: false, message: "Enter the guest's card number or full mobile." };
+  const prisma = getPrisma();
+  const guest = await prisma.guest.findUnique({ where: card ? { cardCode: card } : { phone: phone! } });
+  if (!guest) return { success: false, message: "No guest found with that card or mobile." };
+  const on = value.on === true;
+  const outbox = newOutbox();
+  await prisma.$transaction(async (tx) => {
+    await tx.guest.update({
+      where: { id: guest.id },
+      data: on ? { pendragonInvite: true } : { pendragonInvite: false, level: "KNIGHT", levelUntil: null },
+    });
+    await evaluateLevel(tx, guest.id, outbox);
+  });
+  await sendOfferEmails(outbox);
+  revalidatePath("/admin/rewards");
+  return {
+    success: true,
+    message: on
+      ? `${guest.name ?? "The guest"} is now a Pendragon. The welcome offer was emailed and the GM has a task to call them.`
+      : `${guest.name ?? "The guest"} is no longer a Pendragon by invitation. Their level now follows what they earn.`,
   };
 }

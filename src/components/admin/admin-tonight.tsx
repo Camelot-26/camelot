@@ -1,3 +1,4 @@
+import { levelName } from "@/lib/levels";
 import Link from "next/link";
 import { formatPhone, MONTH_NAMES } from "@/lib/rewards";
 import { TonightCheckIn } from "@/components/admin/tonight-check-in";
@@ -70,7 +71,7 @@ export function AdminTonight({ data, fullPhone = true }: { data: TonightData; fu
                     <td>{booking.time}</td>
                     <td><strong>{booking.name}</strong>{booking.status === "PENDING" && <small> · not confirmed</small>}</td>
                     <td>{booking.partySize}</td>
-                    <td><span className={`tonight-badge${booking.firstVisit ? " is-first" : ""}`}>{booking.visitLabel}</span>{booking.level === "GOLD" && <span className="tonight-badge is-gold">Gold</span>}</td>
+                    <td><span className={`tonight-badge${booking.firstVisit ? " is-first" : ""}`}>{booking.visitLabel}</span>{booking.level && booking.level !== "KNIGHT" && <span className={`tonight-badge is-${booking.level.toLowerCase()}`}>{levelName(booking.level)}</span>}</td>
                     <td>{[booking.occasion, booking.celebration, booking.notes].filter(Boolean).join(" · ") || "—"}</td>
                     <td>{booking.phone ? <TonightCheckIn checkedIn={booking.checkedIn} name={booking.name} phone={booking.phone} /> : "—"}</td>
                   </tr>
