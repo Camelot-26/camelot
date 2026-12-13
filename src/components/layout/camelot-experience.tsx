@@ -609,50 +609,7 @@ export function CamelotExperience() {
           </div>
         </section>
 
-        <section className="three-worlds" aria-label="Camelot experience pillars">
-          {[
-            {
-              eyebrow: "Cuisine",
-              title: "Flavor with theatre.",
-              description:
-                "Modern American Asian Fusion envisioned as an expressive culinary journey—not an afterthought to the show.",
-              image: "/assets/table-service.webp",
-              alt: "Camelot table service concept",
-            },
-            {
-              eyebrow: "Entertainment",
-              title: "The room becomes the performance.",
-              description:
-                "Stage, lighting, sound and multimedia content combine to create a different emotional world around every gathering.",
-              image: "/assets/tour-main-hall.png",
-              alt: "Camelot live stage and entertainment hall",
-            },
-            {
-              eyebrow: "Hospitality",
-              title: "Every ritual carries the crest.",
-              description:
-                "From the welcome drink to the final detail, the Camelot identity is designed to feel intentional, tactile and memorable.",
-              image: "/assets/cocktail-glassware.webp",
-              alt: "Camelot cocktail glassware concept",
-            },
-          ].map((world, index) => (
-            <article className="world reveal" key={world.eyebrow}>
-              <Image
-                src={world.image}
-                alt={world.alt}
-                fill
-                sizes="(max-width: 850px) 100vw, 33vw"
-              />
-              <div>
-                <span>0{index + 1}</span>
-                <p className="eyebrow">{world.eyebrow}</p>
-                <h2>{world.title}</h2>
-                <p>{world.description}</p>
-              </div>
-            </article>
-          ))}
-        </section>
-        <div className="royal-marquee" aria-hidden="true">
+                <div className="royal-marquee" aria-hidden="true">
           <div>
             CAMELOT · CUISINE · LIVE PERFORMANCE · IMMERSIVE STORYTELLING ·
             CAMELOT · CUISINE · LIVE PERFORMANCE · IMMERSIVE STORYTELLING ·
@@ -747,65 +704,7 @@ export function CamelotExperience() {
           </div>
         </section>
 
-                                <section className="digital">
-          <div className="digital-copy reveal">
-            <p className="eyebrow">A connected experience</p>
-            <h2>
-              The house identity,
-              <br />
-              carried to every touchpoint.
-            </h2>
-            <p>
-              Illustrative concepts explore how reservations, events and VIP
-              moments could continue the Camelot aesthetic beyond the room.
-            </p>
-          </div>
-          <div className="digital-images reveal">
-            <Image
-              src="/assets/camelot-app.webp"
-              alt="Illustrative Camelot mobile interface concept"
-              width={800}
-              height={1000}
-            />
-            <Image
-              src="/assets/camelot-tablet.webp"
-              alt="Illustrative Camelot tabletop interface concept"
-              width={800}
-              height={1000}
-            />
-          </div>
-        </section>
-
-        <section className="closing">
-          <Image
-            src="/assets/camelot-crest.png"
-            alt=""
-            aria-hidden="true"
-            width={180}
-            height={180}
-          />
-          <p className="eyebrow">
-            Currently in development · Downtown Riverside
-          </p>
-          <h2>
-            Camelot is
-            <br />
-            taking <em>shape.</em>
-          </h2>
-          <p className="closing-copy">
-            Explore the architectural vision now. Opening details,
-            reservations and confirmed programming will follow.
-          </p>
-          <a
-            className="button primary"
-            href={tourUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Enter the 360° preview <span>↗</span>
-          </a>
-        </section>
-      </div>
+                                              </div>
 
       <footer className="camelot-footer">
         <div className="camelot-footer-brand">
