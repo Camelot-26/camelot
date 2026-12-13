@@ -15,6 +15,7 @@ export const adminPermissionSections = [
   { key: "tasks", label: "Tasks (view = do own tasks, manage = add, cancel, edit checklists)", canManage: true },
   { key: "foodSafety", label: "Food safety logs (manage = record deliveries and temperatures)", canManage: true },
   { key: "comps", label: "Comps (manage = record comps)", canManage: true },
+  { key: "inventory", label: "Inventory (view = see stock, manage = add items, receive, use, count)", canManage: true },
   { key: "training", label: "Training and policies (edit, assign roles)", canManage: true },
   { key: "settings", label: "Settings", canManage: true },
   { key: "roles", label: "Roles & permissions", canManage: true },
@@ -91,6 +92,7 @@ export function getAdminPermissionForPath(path: string): AdminPermission | null 
   }
   if (path.startsWith("/admin/tasks")) return "tasks.view";
   if (path.startsWith("/admin/food-safety")) return "foodSafety.view";
+  if (path.startsWith("/admin/inventory")) return "inventory.view";
   if (path.startsWith("/admin/guests")) return "guests.view";
   if (path.startsWith("/admin/rewards") || path.startsWith("/admin/check-in")) return "rewards.view";
   if (path.startsWith("/admin/feedback")) return "feedback.view";

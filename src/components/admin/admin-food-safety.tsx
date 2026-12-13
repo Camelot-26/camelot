@@ -71,7 +71,7 @@ export function AdminFoodSafety({ deliveries, temps, comps, compTotal30, compCou
         <div>
           <p className="eyebrow">Operations</p>
           <h1>Food safety and comps</h1>
-          <p>Every delivery, temperature reading and comp, with who recorded it and when. Records are kept and cannot be edited.</p>
+          <p>Every delivery, temperature reading and comp, with who recorded it and when. Records are kept and cannot be edited. Stock, use-by dates and waste are in <a href="/admin/inventory">Inventory</a>.</p>
         </div>
       </header>
 

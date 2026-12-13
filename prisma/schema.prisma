@@ -1030,3 +1030,63 @@ model OfferRule {
 
   @@map("offer_rules")
 }
+
+// ── Inventory ───────────────────────────────────────────────────────────
+// Stock on hand, added by hand or by barcode. Every change is a movement:
+// received, used, waste, or a count correction.
+
+model InventoryItem {
+  id        String              @id
+  name      String
+  /// Food, Liquor, Beer, Wine, Non-alcoholic or Supplies.
+  category  String
+  /// each, lb, oz, kg, case, bottle, gallon or L.
+  unit      String
+  barcode   String?             @unique
+  supplier  String?
+  /// Walk-in, Freezer, Dry storage or Bar.
+  storage   String?
+  /// Minimum to keep on hand. Below this the item goes on the reorder list.
+  parLevel  Decimal             @default(0) @map("par_level") @db.Decimal(12, 2)
+  onHand    Decimal             @default(0) @map("on_hand") @db.Decimal(12, 2)
+  unitCost  Decimal             @default(0) @map("unit_cost") @db.Decimal(10, 2)
+  active    Boolean             @default(true)
+  createdAt DateTime            @default(now()) @map("created_at")
+  updatedAt DateTime            @updatedAt @map("updated_at")
+  movements InventoryMovement[]
+
+  @@index([category, active])
+  @@map("inventory_items")
+}
+
+model InventoryMovement {
+  id          String        @id
+  itemId      String        @map("item_id")
+  /// received, used, waste or count.
+  kind        String
+  /// Change in stock: positive for received, negative for used or waste, either for a count.
+  quantity    Decimal       @db.Decimal(12, 2)
+  onHandAfter Decimal       @map("on_hand_after") @db.Decimal(12, 2)
+  unitCost    Decimal?      @map("unit_cost") @db.Decimal(10, 2)
+  useBy       DateTime?     @map("use_by") @db.Date
+  note        String?
+  byName      String?       @map("by_name")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  item        InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, createdAt])
+  @@index([useBy])
+  @@map("inventory_movements")
+}
+
+/// A weekly count: what was used since the last count, its cost, and sales for food and drink cost %.
+model InventoryCount {
+  id        String   @id
+  usageCost Decimal  @map("usage_cost") @db.Decimal(12, 2)
+  sales     Decimal? @db.Decimal(12, 2)
+  items     Int
+  byName    String?  @map("by_name")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("inventory_counts")
+}
