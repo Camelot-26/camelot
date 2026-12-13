@@ -33,7 +33,7 @@ async function GuestsContent({ searchParams }: { searchParams: Search }) {
     <section className="admin-events-page admin-tasks-page admin-guests-page">
       <header className="admin-events-header">
         <div>
-          <p className="eyebrow">Users</p>
+          <p className="eyebrow">Guests</p>
           <h1>Guests</h1>
           <p>One list of everyone: Opening List, subscribers, gift cards, bookings and guest accounts, matched by mobile number and email.</p>
         </div>

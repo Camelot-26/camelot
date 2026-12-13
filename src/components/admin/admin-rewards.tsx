@@ -88,11 +88,11 @@ export function AdminRewards({
     <section className="admin-events-page admin-menu-page admin-rewards-page">
       <header className="admin-events-header">
         <div>
-          <p className="eyebrow">Marketing</p>
+          <p className="eyebrow">Guests</p>
           <h1>Rewards</h1>
           <p>
             Members, points and every offer given. Guests are checked in on the <Link href="/admin/check-in">Check-in</Link> screen.
-            {canSetRules ? <> Offer settings are in <Link href="/admin/settings/rewards">Settings → Rewards</Link>.</> : null}
+            {canSetRules ? <> Offer settings are in <Link href="/admin/settings/rewards">Settings → Reward rules</Link>.</> : null}
           </p>
         </div>
       </header>
@@ -109,7 +109,7 @@ export function AdminRewards({
         <article>
           <span>Members</span>
           <strong>{stats.knights + stats.champions + stats.pendragons}</strong>
-          <small>{stats.knights} Knights · {stats.champions} Champions · {stats.pendragons} Pendragons</small>
+          <small>Knights {stats.knights} · Champions {stats.champions} · Pendragons {stats.pendragons}</small>
         </article>
         <article>
           <span>Points not yet used</span>
