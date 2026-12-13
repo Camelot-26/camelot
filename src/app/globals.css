@@ -8112,3 +8112,7 @@ a {
 .customer-points strong{font-family:"Cormorant Garamond",Georgia,serif;font-size:52px;line-height:1;margin-right:6px}
 .referral-link{display:flex;flex-wrap:wrap;gap:10px}
 .referral-link input{flex:1 1 260px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(0,0,0,.15);font-size:14px}
+.admin-rewards-page .offer-rules{padding:22px;display:grid;gap:10px}
+.admin-rewards-page .offer-rules h2,.admin-rewards-page .offer-rules>p{margin:0}
+.admin-rewards-page>section.admin-bookings-panel:last-child{padding:22px}
+.admin-rewards-page>section.admin-bookings-panel:last-child h2{margin:0 0 12px}
