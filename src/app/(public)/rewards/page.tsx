@@ -11,28 +11,27 @@ const TIERS = [
   {
     level: "KNIGHT",
     title: "Knight",
-    how: "Free to join, online or at the host stand",
-    perks: ["1 point per $1", "Every 500 points: a $20 reward, added automatically, for any bill of $75 or more", "Double points every Tuesday and Wednesday", "250 points for every friend you bring who joins", "Dessert on us on your first visit", "Birthday and anniversary gifts", "Show seats 48 hours before everyone else"],
+    how: "Free to join",
+    perks: ["1 point per $1", "Dessert on us on your first visit", "A gift in your birthday month"],
   },
   {
     level: "CHAMPION",
     title: "Champion",
-    how: "5 visits or 1,000 points between Jan 1 and Dec 31",
-    perks: ["Everything for Knights", "2 points per $1", "A bottle on the house the night you become a Champion", "Welcome drink on every visit", "Priority tables on busy nights", "Invitations to Champion nights and chef tastings", "Silver Champion card, handed over by the manager"],
+    how: "5 visits in a year",
+    perks: ["2 points per $1", "A bottle on the house when you reach Champion", "Welcome drink and priority tables"],
   },
   {
     level: "PENDRAGON",
     title: "Pendragon",
-    how: "$5,000 spent between Jan 1 and Dec 31, or by invitation",
-    perks: ["Everything for Champions", "5 points per $1", "Dinner for two on the house when you become a Pendragon", "A personal host: one number to text for tables", "A table held with 24 hours’ notice, even on sold-out nights", "A bottle on the house every quarter", "First call for private events and new menus", "Metal gold Pendragon card, handed over by the owner or GM"],
+    how: "$5,000 in a year, or by invitation",
+    perks: ["5 points per $1", "Dinner for two when you reach Pendragon", "A personal host and a table held for you"],
   },
 ];
 
 const STEPS = [
-  ["1. Join", "From anywhere. Your card and account are ready right away."],
-  ["2. Earn", "Show your card when you pay. 1, 2 or 5 points per $1 by level, before tax and tip."],
-  ["3. Get rewarded", "At 500 points, a $20 reward lands in your account. Gifts arrive automatically too."],
-  ["4. Rise to Champion, then Pendragon", "Champion at 5 visits or 1,000 points in a year. Pendragon at $5,000 in a year. Both last through the end of next year."],
+  ["1. Join free", "Your card is ready right away, on your phone."],
+  ["2. Earn", "Show your card when you pay. Every dollar earns points."],
+  ["3. Get $20", "Every 500 points becomes $20, added to your account automatically."],
 ];
 
 export default function RewardsPage() {
@@ -42,7 +41,7 @@ export default function RewardsPage() {
         <div>
           <p className="eyebrow">Camelot Rewards</p>
           <h1>Every visit <em>remembered.</em></h1>
-          <p>Earn points on every dollar you spend. Every 500 points becomes $20 to spend at Camelot, and the higher your level, the faster you earn. Rewards and gifts go into your account automatically.</p>
+          <p>Earn points on every dollar. 500 points = $20. Come back more and you earn faster.</p>
           <a className="button primary" href="#join">Join Camelot Rewards, free <span>↓</span></a>
         </div>
         <div className="rewards-hero-cards" aria-hidden="true">
@@ -63,7 +62,7 @@ export default function RewardsPage() {
         ))}
       </section>
 
-      <p className="rewards-fineprint">Points are earned on the bill before tax and tip, not on gift card purchases. Rewards apply to bills of $75 or more. Points expire 12 months after you earn them. Visits and progress toward Champion and Pendragon start again every January 1.</p>
+      <p className="rewards-fineprint">Double points every Tuesday and Wednesday. 250 points when a friend you invite joins and pays their first bill. Points are earned on the bill before tax and tip. $20 rewards apply to bills of $75 or more. Points expire after 12 months. Levels are earned each calendar year and last through the end of the next year.</p>
 
       <section className="rewards-steps">
         <h2>How it works</h2>

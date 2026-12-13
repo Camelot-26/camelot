@@ -4,6 +4,7 @@ import { formatPhone, MONTH_NAMES } from "@/lib/rewards";
 import { TonightCheckIn } from "@/components/admin/tonight-check-in";
 import type { TonightData } from "@/lib/tonight";
 
+const rewardMoney = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 function shortDate(value: Date) {
   return value.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
 }
@@ -19,7 +20,7 @@ export function AdminTonight({ data, fullPhone = true }: { data: TonightData; fu
   const metrics = [
     { label: "Bookings today", value: data.tonight.length, detail: `${data.covers} guests` },
     { label: "First-time guests", value: data.firstTimers, detail: "Manager visits every table" },
-    { label: "Gifts expiring", value: data.expiringCards.length, detail: "In the next 3 days", href: "/admin/rewards" },
+    { label: "Offers expiring", value: data.expiringCards.length, detail: "In the next 3 days", href: "/admin/rewards" },
     { label: "Follow-ups due", value: data.followUps.length, detail: `${data.newEnquiries} new enquiries`, href: "/admin/enquiries" },
     { label: "Overdue tasks", value: data.overdueTasks, detail: "Across all roles", href: "/admin/tasks" },
     { label: "Unhappy guests", value: data.unhappyGuests, detail: "Callback within 24 hours", href: "/admin/feedback" },
@@ -33,8 +34,8 @@ export function AdminTonight({ data, fullPhone = true }: { data: TonightData; fu
           <h1 id="tonight-title">Tonight</h1>
           <p>Who is coming, who to greet, and what needs doing today.</p>
         </div>
-        <Link className="button button-dark admin-dashboard-primary" href="/admin/rewards">
-          Log or redeem a gift <span aria-hidden="true">→</span>
+        <Link className="button button-dark admin-dashboard-primary" href="/admin/check-in">
+          Check in a guest <span aria-hidden="true">→</span>
         </Link>
       </div>
 
@@ -50,6 +51,22 @@ export function AdminTonight({ data, fullPhone = true }: { data: TonightData; fu
           </article>
         ))}
       </div>
+
+      <section className="tonight-rewards" aria-labelledby="tonight-rewards-title">
+        <div className="admin-panel-heading">
+          <div>
+            <p className="eyebrow">Camelot Rewards</p>
+            <h2 id="tonight-rewards-title">Rewards today</h2>
+          </div>
+          <Link href="/admin/rewards">Rewards <span aria-hidden="true">→</span></Link>
+        </div>
+        <div className="tonight-rewards-row">
+          <div><strong>{data.rewards.checkedIn}</strong><span>Guests checked in</span><small>{rewardMoney(data.rewards.billsTotal)} in bills</small></div>
+          <div><strong>{data.rewards.newMembers}</strong><span>New members</span><small>Last 7 days</small></div>
+          <div><strong>{data.rewards.offersUsed}</strong><span>Offers used today</span><small>Cost {rewardMoney(data.rewards.offersCost)}</small></div>
+          <div><strong>{data.rewards.topGuests.length}</strong><span>Champions and Pendragons tonight</span><small>{data.rewards.topGuests.length ? data.rewards.topGuests.map((g) => `${g.name} (${levelName(g.level)}, ${g.time}${g.offersReady ? `, ${g.offersReady} offer${g.offersReady === 1 ? "" : "s"} ready` : ""})`).join(" · ") : "None booked"}</small></div>
+        </div>
+      </section>
 
       <div className="admin-tonight-grid">
         <section className="admin-dashboard-panel">

@@ -29,6 +29,8 @@ export type TonightBooking = {
   notes: string | null;
   phone: string | null;
   level: string | null;
+  points: number;
+  offersReady: number;
   checkedIn: boolean;
 };
 
@@ -75,6 +77,15 @@ export async function getTonightData(now = new Date()) {
     prisma.staffTask.count({ where: { status: "OPEN", dueAt: { lt: now } } }),
   ]);
 
+  // Camelot Rewards today.
+  const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+  const [billsToday, newMembers, usedRecently] = await Promise.all([
+    prisma.guestVisit.aggregate({ where: { visitDate: todayDate, spend: { not: null } }, _sum: { spend: true }, _count: true }),
+    prisma.guest.count({ where: { createdAt: { gte: weekAgo } } }),
+    prisma.rewardCard.findMany({ where: { status: "REDEEMED", redeemedAt: { gte: new Date(now.getTime() - 30 * 3_600_000) } }, select: { redeemedAt: true, offerCost: true } }),
+  ]);
+  const offersUsedToday = usedRecently.filter((card) => card.redeemedAt && venueToday(card.redeemedAt).iso === today.iso);
+
   // Match bookings to guest records by mobile number.
   const phones = bookings
     .map((booking) => normalizePhone(booking.customer.phone ?? ""))
@@ -82,7 +93,7 @@ export async function getTonightData(now = new Date()) {
   const guests = phones.length
     ? await prisma.guest.findMany({
         where: { phone: { in: phones } },
-        select: { phone: true, visitCount: true, birthMonth: true, anniversaryMonth: true, notes: true, level: true, levelUntil: true, pendragonInvite: true, lastVisitAt: true },
+        select: { phone: true, visitCount: true, birthMonth: true, anniversaryMonth: true, notes: true, level: true, levelUntil: true, pendragonInvite: true, lastVisitAt: true, pointsBalance: true, _count: { select: { cards: { where: { status: "ISSUED", expiresAt: { gt: now } } } } } },
       })
     : [];
   const guestByPhone = new Map(guests.map((guest) => [guest.phone, guest]));
@@ -113,6 +124,8 @@ export async function getTonightData(now = new Date()) {
       notes: guest?.notes ?? null,
       phone,
       level: guest ? currentLevel(guest) : null,
+      points: guest?.pointsBalance ?? 0,
+      offersReady: guest?._count.cards ?? 0,
       checkedIn,
     };
   });
@@ -134,6 +147,14 @@ export async function getTonightData(now = new Date()) {
     tonight,
     covers: tonight.reduce((sum, booking) => sum + booking.partySize, 0),
     firstTimers: tonight.filter((booking) => booking.firstVisit).length,
+    rewards: {
+      checkedIn: billsToday._count,
+      billsTotal: Number(billsToday._sum.spend ?? 0),
+      newMembers,
+      offersUsed: offersUsedToday.length,
+      offersCost: offersUsedToday.reduce((sum, card) => sum + Number(card.offerCost ?? 0), 0),
+      topGuests: tonight.filter((booking) => booking.level === "CHAMPION" || booking.level === "PENDRAGON"),
+    },
     occasions,
     expiringCards: expiringCards.map((card) => ({
       id: card.id,

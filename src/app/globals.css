@@ -8116,3 +8116,16 @@ a {
 .admin-rewards-page .offer-rules h2,.admin-rewards-page .offer-rules>p{margin:0}
 .admin-rewards-page>section.admin-bookings-panel:last-child{padding:22px}
 .admin-rewards-page>section.admin-bookings-panel:last-child h2{margin:0 0 12px}
+.rewards-give{padding:0!important}
+.rewards-give>summary{cursor:pointer;padding:18px 22px;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;list-style:none}
+.rewards-give>summary::before{content:"+ ";color:var(--admin-gold,#c9a15d)}
+.rewards-give[open]>summary::before{content:"− "}
+.admin-rewards-page .rewards-forms{grid-template-columns:1fr}
+
+/* Tonight: rewards today */
+.tonight-rewards{margin:0 0 18px;padding:20px 22px;border:1px solid var(--admin-line,rgba(201,161,93,.2));border-radius:16px;background:var(--admin-panel,transparent)}
+.tonight-rewards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:12px}
+.tonight-rewards-row>div{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--admin-line,rgba(201,161,93,.15));border-radius:12px}
+.tonight-rewards-row strong{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;line-height:1}
+.tonight-rewards-row span{font-size:13px}
+.tonight-rewards-row small{font-size:12px;opacity:.7}

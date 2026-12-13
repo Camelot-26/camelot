@@ -13,18 +13,16 @@ export { asLevel, currentLevel, LEVELS, levelName, type Level };
 
 /**
  * Camelot Rewards rules.
- * Knight (everyone), Champion (5 visits or 1,000 points in a calendar year),
+ * Knight (everyone), Champion (5 visits in a calendar year),
  * Pendragon ($5,000 spent in a calendar year, or by invitation).
  * Points per $1 by level, a $20 reward every 500 points, and the automatic offers in offer_rules.
  */
 export const REWARD_POINTS = 500;
-export const CHAMPION_POINTS = 1000;
 export const PENDRAGON_SPEND = 5000;
 export const MISS_YOU_DAYS = 45;
 export const MISS_YOU_REPEAT_DAYS = 90;
 export const POINTS_LIFE_MONTHS = 12;
 export const POINTS_REMINDER_DAYS = 30;
-export const CHAMPION_SURPRISE_COUNT = 5;
 
 type Tx = Prisma.TransactionClient;
 /** Offers created inside a transaction; their emails are sent once it commits. */
@@ -37,12 +35,6 @@ function endOfMonth(todayIso: string) {
   const y = Number(todayIso.slice(0, 4));
   const m = Number(todayIso.slice(5, 7));
   return venueDateTime(new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10), "23:59");
-}
-
-function endOfQuarter(todayIso: string) {
-  const y = Number(todayIso.slice(0, 4));
-  const q = Math.ceil(Number(todayIso.slice(5, 7)) / 3);
-  return venueDateTime(new Date(Date.UTC(y, q * 3, 0)).toISOString().slice(0, 10), "23:59");
 }
 
 function weekday(todayIso: string) {
@@ -71,9 +63,7 @@ export async function issueOffer(tx: Tx, guestId: string, ruleKey: string, issue
   const expiresAt =
     rule.validDays > 0
       ? new Date(now.getTime() + rule.validDays * DAY)
-      : ruleKey === "pendragon_quarterly"
-        ? endOfQuarter(todayIso)
-        : endOfMonth(todayIso);
+      : endOfMonth(todayIso);
   const id = randomUUID();
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const created = await tx.rewardCard.createMany({
@@ -157,7 +147,7 @@ export async function evaluateLevel(tx: Tx, guestId: string, outbox: Outbox, tod
   const target: Level =
     guest.pendragonInvite || p.spend >= PENDRAGON_SPEND
       ? "PENDRAGON"
-      : p.visits >= CHAMPION_VISITS || p.points >= CHAMPION_POINTS
+      : p.visits >= CHAMPION_VISITS
         ? "CHAMPION"
         : "KNIGHT";
   const until = levelEndFor(todayIso);
@@ -174,7 +164,7 @@ export async function evaluateLevel(tx: Tx, guestId: string, outbox: Outbox, tod
         data: [{
           id: randomUUID(),
           title: `Hand ${name} their silver Champion card`,
-          details: `${name} just became a Champion (${CHAMPION_VISITS} visits or ${CHAMPION_POINTS.toLocaleString("en-US")} points this year). Present the silver card at the table and thank them. Champion lasts through Dec 31, ${until.getUTCFullYear()}.`,
+          details: `${name} just became a Champion (${CHAMPION_VISITS} visits this year). Present the silver card at the table and thank them. Champion lasts through Dec 31, ${until.getUTCFullYear()}.`,
           kind: "champion",
           role: "Manager",
           dueAt: venueDateTime(todayIso, "23:59"),
@@ -242,22 +232,17 @@ export async function postBill(tx: Tx, guestId: string, total: number, outbox: O
   return { points, double, rate: LEVELS[level].rate, rewardsEarned, referrerCredited, ...result };
 }
 
-/** Birthday, anniversary, "we miss you" and the Pendragon quarterly bottle, for one guest. */
+/** Birthday and "we miss you" offers for one guest. */
 export async function guestDateOffers(tx: Tx, guestId: string, outbox: Outbox, todayIso = venueToday().iso) {
   const guest = await tx.guest.findUniqueOrThrow({ where: { id: guestId } });
   const month = Number(todayIso.slice(5, 7));
   const year = todayIso.slice(0, 4);
   if (guest.birthMonth === month) await issueOffer(tx, guestId, "birthday", `birthday:${guestId}:${year}`, outbox, todayIso);
-  if (guest.anniversaryMonth === month) await issueOffer(tx, guestId, "anniversary", `anniversary:${guestId}:${year}`, outbox, todayIso);
   if (guest.lastVisitAt && Date.now() - guest.lastVisitAt.getTime() > MISS_YOU_DAYS * DAY) {
     const recent = await tx.rewardCard.count({
       where: { guestId, kind: "miss_you", issuedAt: { gt: new Date(Date.now() - MISS_YOU_REPEAT_DAYS * DAY) } },
     });
     if (!recent) await issueOffer(tx, guestId, "miss_you", `miss_you:${guestId}:${todayIso}`, outbox, todayIso);
-  }
-  if (currentLevel(guest) === "PENDRAGON") {
-    const q = Math.ceil(month / 3);
-    await issueOffer(tx, guestId, "pendragon_quarterly", `pendragon_quarterly:${guestId}:${year}Q${q}`, outbox, todayIso);
   }
 }
 
@@ -287,12 +272,9 @@ const OFFER_REASON: Record<string, string> = {
   points_reward: `Your points reached ${REWARD_POINTS}`,
   first_visit: "Welcome to Camelot Rewards",
   birthday: "Happy birthday month",
-  anniversary: "Happy anniversary month",
   miss_you: "We haven't seen you in a while",
   champion_reached: "You're now a Camelot Champion",
-  champion_surprise: "A surprise for one of our Champions",
   pendragon_reached: "You're now a Camelot Pendragon",
-  pendragon_quarterly: "Your Pendragon gift for this quarter",
   staff: "A gift from the Camelot team",
 };
 
@@ -334,9 +316,8 @@ export async function sendOfferEmails(outbox: Outbox) {
 }
 
 /**
- * The nightly run: expires old points, drops levels whose year ran out, gives birthday,
- * anniversary, "we miss you" and Pendragon quarterly offers, and once a month picks the
- * Champion surprise. Safe to run more than once a day: every offer has an issue key.
+ * The nightly run: expires old points, renews or drops levels, and gives birthday and
+ * "we miss you" offers. Safe to run more than once a day: every offer has an issue key.
  */
 export async function runDailyRewards(todayIso = venueToday().iso) {
   const prisma = getPrisma();
@@ -350,17 +331,6 @@ export async function runDailyRewards(todayIso = venueToday().iso) {
       await evaluateLevel(tx, id, outbox, todayIso);
       await guestDateOffers(tx, id, outbox, todayIso);
     });
-  }
-
-  // Champion surprise: once a month, a few Champions picked at random.
-  const monthKey = todayIso.slice(0, 7);
-  const alreadyPicked = await prisma.rewardCard.count({ where: { kind: "champion_surprise", issueKey: { startsWith: `champion_surprise:${monthKey}:` } } });
-  if (!alreadyPicked) {
-    const champions = (await prisma.guest.findMany({ where: { level: "CHAMPION" } })).filter((g) => currentLevel(g) === "CHAMPION");
-    const picked = champions.sort(() => Math.random() - 0.5).slice(0, CHAMPION_SURPRISE_COUNT);
-    for (const guest of picked) {
-      await prisma.$transaction((tx) => issueOffer(tx, guest.id, "champion_surprise", `champion_surprise:${monthKey}:${guest.id}`, outbox, todayIso));
-    }
   }
 
   await sendOfferEmails(outbox);

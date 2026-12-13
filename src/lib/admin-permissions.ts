@@ -92,7 +92,7 @@ export function getAdminPermissionForPath(path: string): AdminPermission | null 
   if (path.startsWith("/admin/tasks")) return "tasks.view";
   if (path.startsWith("/admin/food-safety")) return "foodSafety.view";
   if (path.startsWith("/admin/guests")) return "guests.view";
-  if (path.startsWith("/admin/rewards")) return "rewards.view";
+  if (path.startsWith("/admin/rewards") || path.startsWith("/admin/check-in")) return "rewards.view";
   if (path.startsWith("/admin/feedback")) return "feedback.view";
   // Every staff member can open their own training; editing needs training.manage.
   if (path.startsWith("/admin/training")) return "dashboard.view";

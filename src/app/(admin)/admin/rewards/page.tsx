@@ -1,6 +1,6 @@
 import { adminCan } from "@/lib/authorization";
 import { AdminPermissionBoundary } from "@/components/admin/admin-permission-boundary";
-import { AdminRewards, type OfferRuleRow, type RewardCardRow, type RewardStats } from "@/components/admin/admin-rewards";
+import { AdminRewards, type RewardCardRow, type RewardStats } from "@/components/admin/admin-rewards";
 import { currentLevel } from "@/lib/levels";
 import { getPrisma } from "@/lib/prisma";
 import { formatPhone } from "@/lib/rewards";
@@ -28,7 +28,7 @@ async function RewardsContent() {
       take: 100,
       include: { guest: { select: { phone: true, name: true, visitCount: true } } },
     }),
-    prisma.offerRule.findMany({ orderBy: { sort: "asc" } }),
+    prisma.offerRule.findMany({ select: { key: true, title: true } }),
     prisma.guest.findMany({ select: { level: true, levelUntil: true, pendragonInvite: true, pointsBalance: true, visitCount: true } }),
     prisma.rewardCard.count({ where: { issuedAt: { gte: monthStart } } }),
     prisma.rewardCard.aggregate({ where: { status: "REDEEMED", redeemedAt: { gte: monthStart } }, _count: { _all: true }, _sum: { offerCost: true } }),
@@ -63,19 +63,6 @@ async function RewardsContent() {
     expiresAt: card.expiresAt.toLocaleDateString("en-US"),
   }));
 
-  const ruleRows: OfferRuleRow[] = rules.map((rule) => ({
-    key: rule.key,
-    title: rule.title,
-    trigger: rule.trigger,
-    offer: rule.offer,
-    cost: Number(rule.cost),
-    validDays: rule.validDays,
-    minSpend: rule.minSpend === null ? null : Number(rule.minSpend),
-    points: rule.points,
-    days: rule.days ? rule.days.split(",").map(Number) : [],
-    enabled: rule.enabled,
-  }));
-
   const [[canManage], [canSetRules]] = await Promise.all([adminCan("rewards.manage"), adminCan("settings.manage")]);
-  return <AdminRewards canManage={canManage} canSetRules={canSetRules} cards={rows} rules={ruleRows} stats={stats} />;
+  return <AdminRewards canManage={canManage} canSetRules={canSetRules} cards={rows} stats={stats} />;
 }

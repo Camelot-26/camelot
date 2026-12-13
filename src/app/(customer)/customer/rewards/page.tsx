@@ -8,7 +8,7 @@ import { getCustomerBookingUser } from "@/lib/customer-booking";
 import { getPrisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/rewards";
 import { CHAMPION_VISITS, formatCardCode } from "@/lib/visits";
-import { CHAMPION_POINTS, currentLevel, LEVELS, levelName, PENDRAGON_SPEND, REWARD_POINTS, yearProgress } from "@/lib/loyalty";
+import { currentLevel, LEVELS, levelName, PENDRAGON_SPEND, REWARD_POINTS, yearProgress } from "@/lib/loyalty";
 import { ReferralLink } from "@/components/customer/referral-link";
 import { CamelotCard } from "@/components/rewards/camelot-card";
 import { VENUE_TIME_ZONE } from "@/lib/tonight";
@@ -60,8 +60,13 @@ async function RewardsContent() {
   const year = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }).format(now);
   const balance = guest?.pointsBalance ?? 0;
   const toReward = REWARD_POINTS - (balance % REWARD_POINTS);
-  const championPct = Math.max(Math.min(1, progress.visits / CHAMPION_VISITS), Math.min(1, progress.points / CHAMPION_POINTS)) * 100;
-  const pendragonPct = Math.min(1, progress.spend / PENDRAGON_SPEND) * 100;
+  // One "next level" bar: Knights work toward Champion by visits, Champions toward Pendragon by spend.
+  const next =
+    level === "KNIGHT"
+      ? { label: `Champion in ${year}`, value: `${Math.min(progress.visits, CHAMPION_VISITS)} of ${CHAMPION_VISITS} visits`, pct: Math.min(1, progress.visits / CHAMPION_VISITS) * 100 }
+      : level === "CHAMPION"
+        ? { label: `Pendragon in ${year}`, value: `$${Math.round(progress.spend).toLocaleString("en-US")} of $${PENDRAGON_SPEND.toLocaleString("en-US")}`, pct: Math.min(1, progress.spend / PENDRAGON_SPEND) * 100 }
+        : null;
   const site = (process.env.BETTER_AUTH_URL ?? "").replace(/\/$/, "");
 
   return (
@@ -85,17 +90,11 @@ async function RewardsContent() {
             <p className="customer-points"><strong>{balance.toLocaleString("en-US")}</strong> points</p>
             <p className="customer-card-progress-label"><span>Next $20 reward</span><strong>{balance % REWARD_POINTS} of {REWARD_POINTS}</strong></p>
             <div className="customer-card-progress"><b style={{ width: `${((balance % REWARD_POINTS) / REWARD_POINTS) * 100}%` }} /></div>
-            <p>{toReward} more points and a $20 reward lands in your account, for any bill of $75 or more.</p>
-            {level === "KNIGHT" && (
+            <p>{toReward} more points to your next $20.</p>
+            {next && (
               <>
-                <p className="customer-card-progress-label"><span>Champion in {year}</span><strong>{Math.min(progress.visits, CHAMPION_VISITS)} of {CHAMPION_VISITS} visits · {Math.min(progress.points, CHAMPION_POINTS).toLocaleString("en-US")} of {CHAMPION_POINTS.toLocaleString("en-US")} points</strong></p>
-                <div className="customer-card-progress"><b style={{ width: `${championPct}%` }} /></div>
-              </>
-            )}
-            {level !== "PENDRAGON" && (
-              <>
-                <p className="customer-card-progress-label"><span>Pendragon in {year}</span><strong>${Math.round(progress.spend).toLocaleString("en-US")} of ${PENDRAGON_SPEND.toLocaleString("en-US")}</strong></p>
-                <div className="customer-card-progress"><b style={{ width: `${pendragonPct}%` }} /></div>
+                <p className="customer-card-progress-label"><span>{next.label}</span><strong>{next.value}</strong></p>
+                <div className="customer-card-progress"><b style={{ width: `${next.pct}%` }} /></div>
               </>
             )}
             <div aria-label={`Card code ${formatCardCode(guest.cardCode)}`} className="customer-card-qr" dangerouslySetInnerHTML={{ __html: qr }} role="img" />

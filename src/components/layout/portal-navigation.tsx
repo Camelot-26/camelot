@@ -107,6 +107,7 @@ const adminNavigation: AdminNavigationSection[] = [
     label: "Overview",
     items: [
       { href: "/admin/dashboard", icon: "dashboard", label: "Dashboard" },
+      { href: "/admin/check-in", icon: "bell", label: "Check-in" },
       { href: "/admin/scorecard", icon: "dashboard", label: "Scorecard" },
     ],
   },
@@ -133,8 +134,6 @@ const adminNavigation: AdminNavigationSection[] = [
     items: [
       { href: "/admin/rewards", icon: "bell", label: "Rewards" },
       { href: "/admin/feedback", icon: "mail", label: "Guest feedback" },
-      { href: "/admin/marketing/opening-list", icon: "calendar", label: "Opening List" },
-      { href: "/admin/marketing/subscribers", icon: "users", label: "Subscribers" },
       { href: "/admin/marketing/announcements", icon: "bell", label: "Announcements" },
     ],
   },
@@ -199,6 +198,7 @@ const adminNavigation: AdminNavigationSection[] = [
       { href: "/admin/settings/reservation", icon: "booking", label: "Reservation Settings" },
       { href: "/admin/settings/venue", icon: "page", label: "Venue Information" },
       { href: "/admin/settings/notifications", icon: "bell", label: "Notifications" },
+      { href: "/admin/settings/rewards", icon: "bell", label: "Rewards" },
     ],
   },
 ];
