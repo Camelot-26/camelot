@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminSectionTabs } from "@/components/layout/admin-section-tabs";
 import {
   Suspense,
   createContext,
@@ -134,7 +135,10 @@ export function AdminPortalFrame({
       />
       <main className="portal-main">
         <AdminTopBar theme={theme} />
-        <div className="portal-admin-content">{children}</div>
+        <div className="portal-admin-content">
+          <AdminSectionTabs adminPermissions={user.adminPermissions} isSuperAdmin={user.isSuperAdmin} />
+          {children}
+        </div>
         <Suspense fallback={null}><AdminMotion /></Suspense>
         <footer className="portal-admin-footer">
           <small>© 2026 Camelot. All rights reserved.</small>

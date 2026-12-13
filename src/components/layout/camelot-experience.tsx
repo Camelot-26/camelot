@@ -307,7 +307,7 @@ export function CamelotExperience() {
           </Link>
         </nav>
         <a className="nav-cta" href="#founding" onClick={closeMenu}>
-          Join the List <span>↗</span>
+          Join Camelot Rewards <span>↗</span>
         </a>
         <button
           className="menu"
@@ -755,19 +755,19 @@ export function CamelotExperience() {
 
         <section className="founding-section" id="founding">
           <div className="founding-copy reveal">
-            <p className="eyebrow">Opening List</p>
+            <p className="eyebrow">Camelot Rewards</p>
             <h2>
-              Be the first
+              Be first in.
               <br />
-              <em>to know.</em>
+              <em>Join free.</em>
             </h2>
             <p>
-              Join the Opening List for first access to opening-night tables,
-              performance presales and member-only evenings. Members
-              get a birthday and anniversary gift from the house.
+              Members hear first about opening night, get dessert on us on
+              their first visit, and earn points on every dollar. 500 points =
+              $20.
             </p>
           </div>
-          <FoundingListForm />
+          <FoundingListForm variant="rewards" />
         </section>
 
         <section className="reserve-section" id="reserve">
@@ -794,7 +794,7 @@ export function CamelotExperience() {
                 Send your preferred date and party details to our team. We will
                 review your request and follow up to confirm availability.
               </p>
-              <Link className="button primary" href="/general-enquiry">
+              <Link className="button primary" href="/contact">
                 Make an Enquiry <span>↗</span>
               </Link>
             </article>
@@ -896,50 +896,6 @@ export function CamelotExperience() {
                   <span>0{index + 1}</span> {item.caption}
                 </figcaption>
               </figure>
-            ))}
-          </div>
-        </section>
-
-        <section className="spaces" id="moments">
-          <div className="section-heading reveal">
-            <p className="eyebrow">The night is yours</p>
-            <h2>
-              Three reasons to
-              <br />
-              enter the kingdom.
-            </h2>
-          </div>
-          <div className="space-grid">
-            {[
-              {
-                title: "Dinner as an Event",
-                description:
-                  "For guests who want cuisine, service and atmosphere to carry the same creative ambition.",
-                className: "main-hall",
-              },
-              {
-                title: "Private Celebrations",
-                description:
-                  "For milestone nights that deserve a setting with its own identity, energy and sense of occasion.",
-                className: "party-room",
-              },
-              {
-                title: "Live Nights",
-                description:
-                  "For evenings shaped by stagecraft, music, multimedia storytelling and collective energy.",
-                className: "lounge",
-              },
-            ].map((space, index) => (
-              <article
-                className={`space-card ${space.className} reveal`}
-                key={space.title}
-              >
-                <div className="num">0{index + 1}</div>
-                <div>
-                  <h3>{space.title}</h3>
-                  <p>{space.description}</p>
-                </div>
-              </article>
             ))}
           </div>
         </section>
@@ -1096,18 +1052,16 @@ export function CamelotExperience() {
         <nav aria-label="Get in touch" className="camelot-footer-column">
           <h2>Get in Touch</h2>
           <Link href="/contact">Contact Us</Link>
-          <Link href="/general-enquiry">General Enquiry</Link>
           <Link href="/private-events">Private Events</Link>
-          <a href="#founding">Opening List</a>
         </nav>
         <div className="camelot-footer-meta">
           <small>© 2026 Camelot Dining Entertainment</small>
-          <Link href="/login">Account</Link>
+          <Link href="/login">Sign in</Link>
         </div>
       </footer>
 
       <a className="mobile-reserve" href="#founding">
-        <span>Join the Opening List</span>
+        <span>Join Camelot Rewards</span>
         <b>↓</b>
       </a>
 

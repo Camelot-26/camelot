@@ -36,19 +36,13 @@ export function SiteFooter() {
             <Link href="/contact">Contact Us</Link>
           </li>
           <li>
-            <Link href="/general-enquiry">General Enquiry</Link>
-          </li>
-          <li>
             <Link href="/private-events">Private Events</Link>
-          </li>
-          <li>
-            <Link href="/#founding">Opening List</Link>
           </li>
         </ul>
       </nav>
       <div className="site-footer-meta">
         <small>© Camelot Dining Entertainment</small>
-        <Link href="/login">Account</Link>
+        <Link href="/login">Sign in</Link>
       </div>
     </footer>
   );

@@ -21,7 +21,15 @@ type AdminNavigationItem = {
   href?: string;
   icon: AdminNavigationIcon;
   label: string;
+  /** Other screens that belong to this item (shown as tabs at the top of the page). */
+  match?: string[];
 };
+
+function isActiveItem(item: { href?: string; match?: string[] }, pathname: string) {
+  if (!item.href) return false;
+  if (pathname === item.href) return true;
+  return (item.match ?? []).some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
 
 type AdminNavigationSection = {
   id: string;
@@ -95,67 +103,52 @@ const navigation: Record<"customer", NavigationItem[]> = {
     { href: "/customer/enquiries", icon: "mail", label: "My Enquiries" },
     { href: "/customer/events", icon: "calendar", label: "My Events" },
     { href: "/customer/rewards", icon: "bell", label: "My Rewards" },
-    { icon: "bell", label: "Notifications" },
     { href: "/customer/profile", icon: "user", label: "My Profile" },
   ],
 };
 
 const adminNavigation: AdminNavigationSection[] = [
   {
-    id: "overview",
+    id: "tonight",
     icon: "dashboard",
-    label: "Overview",
+    label: "Tonight",
     items: [
-      { href: "/admin/dashboard", icon: "dashboard", label: "Dashboard" },
+      { href: "/admin/dashboard", icon: "dashboard", label: "Tonight" },
       { href: "/admin/check-in", icon: "bell", label: "Check-in" },
-      { href: "/admin/scorecard", icon: "dashboard", label: "Scorecard" },
+      { href: "/admin/scorecard", icon: "chart", label: "Reports", match: ["/admin/reports"] },
     ],
   },
   {
-    id: "operations",
-    icon: "booking",
-    label: "Operations",
+    id: "guests",
+    icon: "users",
+    label: "Guests",
     items: [
-      { href: "/admin/bookings", icon: "booking", label: "Booking" },
-      { href: "/admin/contact-us", icon: "mail", label: "Contact Us" },
-      { href: "/admin/enquiries", icon: "mail", label: "Enquiry" },
-      { href: "/admin/event-categories", icon: "category", label: "Event Category" },
+      { href: "/admin/guests", icon: "users", label: "Guests", match: ["/admin/customers", "/admin/marketing/opening-list", "/admin/marketing/subscribers"] },
+      { href: "/admin/rewards", icon: "bell", label: "Rewards" },
+      { href: "/admin/feedback", icon: "mail", label: "Guest feedback" },
+      { href: "/admin/agents", icon: "referral", label: "Agents" },
+    ],
+  },
+  {
+    id: "bookings",
+    icon: "booking",
+    label: "Bookings and events",
+    items: [
+      { href: "/admin/bookings", icon: "booking", label: "Bookings" },
+      { href: "/admin/events", icon: "calendar", label: "Events", match: ["/admin/event-categories"] },
       { href: "/admin/shows", icon: "calendar", label: "What's On (shows)" },
-      { href: "/admin/events", icon: "calendar", label: "Events" },
+      { href: "/admin/enquiries", icon: "mail", label: "Enquiries", match: ["/admin/contact-us"] },
+    ],
+  },
+  {
+    id: "team",
+    icon: "shield",
+    label: "Team",
+    items: [
       { href: "/admin/tasks", icon: "calendar", label: "Tasks and checklists" },
       { href: "/admin/training", icon: "users", label: "Training and policies" },
       { href: "/admin/food-safety", icon: "restaurant", label: "Food safety and comps" },
-    ],
-  },
-  {
-    id: "marketing",
-    icon: "mail",
-    label: "Marketing",
-    items: [
-      { href: "/admin/rewards", icon: "bell", label: "Rewards" },
-      { href: "/admin/feedback", icon: "mail", label: "Guest feedback" },
-      { href: "/admin/marketing/announcements", icon: "bell", label: "Announcements" },
-    ],
-  },
-  {
-    id: "users",
-    icon: "users",
-    label: "Users",
-    items: [
-      { href: "/admin/guests", icon: "users", label: "Guests" },
-      { href: "/admin/customers", icon: "user", label: "Customer" },
-      { href: "/admin/agents", icon: "users", label: "Agents" },
-      // { label: "Referrals" },
-    ],
-  },
-  {
-    id: "restaurant",
-    icon: "restaurant",
-    label: "Restaurant",
-    items: [
-      { href: "/admin/restaurant/categories", icon: "category", label: "Menu Categories" },
-      { href: "/admin/restaurant/menus", icon: "restaurant", label: "Menus" },
-      { icon: "performance", label: "Performances" },
+      { href: "/admin/admin-users", icon: "key", label: "Staff and roles", match: ["/admin/roles", "/admin/permissions"] },
     ],
   },
   {
@@ -165,28 +158,8 @@ const adminNavigation: AdminNavigationSection[] = [
     items: [
       { href: "/admin/pages", icon: "page", label: "Pages" },
       { href: "/admin/banners", icon: "image", label: "Banners" },
-      { icon: "folder", label: "Media" },
-    ],
-  },
-  {
-    id: "management",
-    icon: "shield",
-    label: "Management",
-    items: [
-      { href: "/admin/admin-users", icon: "users", label: "Back-office User" },
-      { href: "/admin/roles", icon: "shield", label: "Roles" },
-      { href: "/admin/permissions", icon: "key", label: "Permissions" },
-    ],
-  },
-  {
-    id: "reports",
-    icon: "chart",
-    label: "Reports",
-    items: [
-      { href: "/admin/reports/enquiries", icon: "chart", label: "Enquiry Report" },
-      { href: "/admin/reports/events", icon: "chart", label: "Event Report" },
-      { href: "/admin/reports/bookings", icon: "chart", label: "Booking Report" },
-      { href: "/admin/reports/agents", icon: "chart", label: "Agent Report" },
+      { href: "/admin/restaurant/menus", icon: "restaurant", label: "Food and drinks menu", match: ["/admin/restaurant"] },
+      { href: "/admin/marketing/announcements", icon: "bell", label: "Announcements" },
     ],
   },
   {
@@ -194,11 +167,7 @@ const adminNavigation: AdminNavigationSection[] = [
     icon: "settings",
     label: "Settings",
     items: [
-      { href: "/admin/settings", icon: "settings", label: "General Settings" },
-      { href: "/admin/settings/reservation", icon: "booking", label: "Reservation Settings" },
-      { href: "/admin/settings/venue", icon: "page", label: "Venue Information" },
-      { href: "/admin/settings/notifications", icon: "bell", label: "Notifications" },
-      { href: "/admin/settings/rewards", icon: "bell", label: "Rewards" },
+      { href: "/admin/settings", icon: "settings", label: "Settings", match: ["/admin/settings"] },
     ],
   },
 ];
@@ -248,12 +217,12 @@ export function PortalNavigation({
   const [expandedSection, setExpandedSection] = useState<string | null>(
     () =>
       groupedNavigation.find((section) =>
-        section.items.some((item) => item.href === pathname),
+        section.items.some((item) => isActiveItem(item, pathname)),
       )?.id ?? groupedNavigation[0]?.id ?? null,
   );
   useEffect(() => {
     const activeSection = groupedNavigation.find((section) =>
-      section.items.some((item) => item.href === pathname),
+      section.items.some((item) => isActiveItem(item, pathname)),
     );
     if (activeSection) {
       const timeout = window.setTimeout(
@@ -403,10 +372,10 @@ export function PortalNavigation({
                               isSidebarCollapsed ? item.label : undefined
                             }
                             aria-current={
-                              pathname === item.href ? "page" : undefined
+                              isActiveItem(item, pathname) ? "page" : undefined
                             }
                             className={
-                              pathname === item.href ? "is-active" : undefined
+                              isActiveItem(item, pathname) ? "is-active" : undefined
                             }
                             href={item.href}
                             key={item.label}
@@ -448,13 +417,13 @@ export function PortalNavigation({
                 item.href ? (
                   <Link
                     aria-current={
-                      pathname === item.href ? "page" : undefined
+                      isActiveItem(item, pathname) ? "page" : undefined
                     }
                     aria-label={
                       isSidebarCollapsed ? item.label : undefined
                     }
                     className={
-                      pathname === item.href ? "is-active" : undefined
+                      isActiveItem(item, pathname) ? "is-active" : undefined
                     }
                     href={item.href}
                     key={item.label}

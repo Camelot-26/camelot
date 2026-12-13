@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ContactForm } from "@/components/contact/contact-form";
+import { GeneralEnquiryForm } from "@/components/contact/contact-form";
 import { PageBackLink } from "@/components/layout/page-back-link";
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export default function ContactPage() {
             <h2 id="contact-form-heading">Send us a message</h2>
             <p>Complete the form and our team will be in touch.</p>
           </div>
-          <ContactForm />
+          <GeneralEnquiryForm />
         </section>
       </div>
     </div>

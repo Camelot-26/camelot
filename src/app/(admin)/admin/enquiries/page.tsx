@@ -78,9 +78,8 @@ async function AdminEnquiriesContent({
     deletedAt: null,
     ...(status ? { status } : {}),
     ...(priority ? { priority } : {}),
-    ...(enquiryType
-      ? { enquiryType }
-      : { enquiryType: { not: "CONTACT" as const } }),
+    // One inbox: website contact messages are included (filter by type to see only them).
+    ...(enquiryType ? { enquiryType } : {}),
     ...(agentId ? { assignedAgentId: agentId } : {}),
     ...(followup === "upcoming"
       ? { nextFollowUpAt: { gte: today } }

@@ -25,10 +25,10 @@ export function SiteHeader() {
       </nav>
       <div className="site-header-actions">
         <Link className="header-account" href="/login">
-          Account
+          Sign in
         </Link>
-        <Link className="header-booking" href="/#founding">
-          Join the List
+        <Link className="header-booking" href="/rewards#join">
+          Join Rewards
         </Link>
         <details className="site-menu">
           <summary aria-label="Toggle main navigation menu">
@@ -42,8 +42,7 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            <Link href="/general-enquiry">General Enquiry</Link>
-            <Link href="/login">Account</Link>
+            <Link href="/login">Sign in</Link>
           </nav>
         </details>
       </div>
