@@ -454,3 +454,4 @@
 .admin-section-tabs a:hover{opacity:1;border-color:#c9a15d}
 .admin-section-tabs a.is-active{opacity:1;border-color:#c9a15d;color:#f1d79d;background:rgba(201,161,93,.12)}
 .portal[data-admin-theme="light"] .admin-section-tabs a.is-active{color:#7a5520}
+.portal-admin-content>.admin-section-tabs{padding:22px clamp(18px,2.6vw,36px) 0;margin:0}

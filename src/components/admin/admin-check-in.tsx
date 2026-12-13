@@ -43,7 +43,7 @@ export function AdminCheckIn() {
     <section className="rewards-checkin" aria-labelledby="checkin-title">
       <div className="admin-bookings-panel">
         <h2 id="checkin-title">Check in a guest</h2>
-        <p>Check the guest in when the bill is paid. Scan their card (a handheld scanner types the number here), or type the card number, their mobile, or the last 4 digits, then enter the bill total. Each guest counts once a day.</p>
+        <p>Card number, mobile or last 4 digits, then the bill total.</p>
         <form onSubmit={(event) => { event.preventDefault(); run({ query, total }); }}>
           <div className="checkin-row">
             <input aria-label="Card number or mobile" autoComplete="off" autoFocus onChange={(event) => setQuery(event.target.value)} placeholder="CM 4471 2208 or 0302" required value={query} />

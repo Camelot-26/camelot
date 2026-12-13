@@ -368,7 +368,7 @@ export function AdminUserDirectory({
               ? "Add Agent"
               : initialRole === "customer"
                 ? "Add Customer"
-                : "Add Admin User"}{" "}
+                : "Add staff member"}{" "}
             <span aria-hidden="true">＋</span>
           </button>
         )}
@@ -570,7 +570,7 @@ export function AdminUserDirectory({
                     ? "Add Agent"
                     : initialRole === "customer"
                       ? "Add Customer"
-                      : "Add Admin User"}
+                      : "Add staff member"}
                 </h2>
               </div>
               <button

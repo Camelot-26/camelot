@@ -45,7 +45,7 @@ function RuleRow({ rule, canEdit, onSave, pending }: { rule: OfferRuleRow; canEd
               </fieldset>
             )}
             {rule.key === "referral" && <label>Points<input defaultValue={rule.points ?? 250} inputMode="numeric" name="points" /></label>}
-            {!noValidity && <label>Good for (days, 0 = whole month or quarter)<input defaultValue={rule.validDays} inputMode="numeric" name="validDays" /></label>}
+            {!noValidity && <label>Good for (days, 0 = rest of the month)<input defaultValue={rule.validDays} inputMode="numeric" name="validDays" /></label>}
             {noValidity && <input name="validDays" type="hidden" value="0" />}
             {rule.key === "points_reward" && <label>Minimum bill ($)<input defaultValue={rule.minSpend ?? ""} inputMode="decimal" name="minSpend" /></label>}
             <label>Cost to Camelot ($)<input defaultValue={rule.cost} inputMode="decimal" name="cost" /></label>
@@ -92,7 +92,7 @@ export function AdminOfferSettings({ rules, canEdit }: { rules: OfferRuleRow[]; 
       <header className="admin-events-header">
         <div>
           <p className="eyebrow">Settings</p>
-          <h1>Rewards</h1>
+          <h1>Reward rules</h1>
           <p>Knights earn 1 point per $1, Champions 2 and Pendragons 5. Every 500 points becomes a $20 reward. The offers below go into guests&apos; accounts by themselves, with an email.</p>
         </div>
       </header>

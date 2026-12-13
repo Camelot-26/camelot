@@ -26,19 +26,19 @@ async function AdminUserListContent({ role }: { role: DirectoryRole }) {
   const actor = await requireAdminPermission("users.view");
   const title =
     role === "customer"
-      ? "Customers"
+      ? "Guest accounts"
       : role === "agent"
         ? "Agents"
         : role === "admin"
-          ? "Back-office Users"
+          ? "Staff"
           : "User directory";
   const description =
     role === "customer"
-      ? "Create and manage customer accounts."
+      ? "Guests who signed up with an email and password."
       : role === "agent"
         ? "Create and manage agent accounts."
         : role === "admin"
-          ? "Browse administrator accounts."
+          ? "Everyone who signs in to the back office, and their role."
           : "Browse Camelot customer and team accounts.";
 
   return (
