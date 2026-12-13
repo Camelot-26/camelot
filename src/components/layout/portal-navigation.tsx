@@ -98,11 +98,10 @@ function AdminNavigationIconView({ icon }: { icon: AdminNavigationIcon }) {
 
 const navigation: Record<"customer", NavigationItem[]> = {
   customer: [
-    { href: "/customer/dashboard", icon: "dashboard", label: "Dashboard" },
+    { href: "/customer/rewards", icon: "bell", label: "My Rewards" },
     { href: "/customer/bookings", icon: "booking", label: "My Bookings" },
     { href: "/customer/enquiries", icon: "mail", label: "My Enquiries" },
     { href: "/customer/events", icon: "calendar", label: "My Events" },
-    { href: "/customer/rewards", icon: "bell", label: "My Rewards" },
     { href: "/customer/profile", icon: "user", label: "My Profile" },
   ],
 };

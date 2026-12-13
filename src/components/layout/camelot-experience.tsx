@@ -138,7 +138,6 @@ const sectionNavigation = [
   { id: "performance", label: "What's On", href: "#performance" },
   { id: "menu", label: "Food & Drinks", href: "#menu" },
   { id: "spaces", label: "Venue", href: "#spaces" },
-  { id: "reserve", label: "Private Events", href: "#reserve" },
 ] as const;
 
 export function CamelotExperience() {
@@ -407,59 +406,7 @@ export function CamelotExperience() {
           <span>Private Celebrations</span>
         </div>
 
-        <section className="gallery" id="gallery">
-          <div className="gallery-top reveal">
-            <div>
-              <p className="eyebrow">Explore the world</p>
-              <h2>
-                A closer look
-                <br />
-                at Camelot.
-              </h2>
-              <p className="gallery-note">
-                Selected concept visualizations communicate the intended
-                atmosphere and guest experience. Final details may evolve
-                during development.
-              </p>
-            </div>
-            <div className="gallery-controls" role="group" aria-label="Filter gallery">
-              {["all", "interior", "identity", "digital"].map((item) => (
-                <button
-                  className={filter === item ? "active" : ""}
-                  type="button"
-                  key={item}
-                  aria-pressed={filter === item}
-                  onClick={() => setFilter(item)}
-                >
-                  {item === "all" ? "All" : item === "interior" ? "Interiors" : item}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="gallery-grid">
-            {galleries
-              .filter((item) => filter === "all" || item.category === filter)
-              .map((item) => (
-                <button
-                  className={`gallery-item reveal ${item.shape ?? ""}`}
-                  type="button"
-                  key={item.title}
-                  onClick={() => setSelectedImage(item)}
-                  aria-label={`View ${item.title}`}
-                >
-                  <Image
-                    src={item.image}
-                    alt={item.alt}
-                    width={960}
-                    height={700}
-                  />
-                  <span>{item.title}</span>
-                </button>
-              ))}
-          </div>
-        </section>
-
-        <section className="desire-sequence" id="experience" aria-label="The Camelot evening">
+                <section className="desire-sequence" id="experience" aria-label="The Camelot evening">
           <div className="desire-heading">
             <p className="eyebrow">Why Camelot</p>
             <h2>
@@ -614,8 +561,8 @@ export function CamelotExperience() {
               plate to the final cocktail. Final dishes and pricing will follow
               culinary development.
             </p>
-            <a className="button text" href="#reserve">
-              Request opening updates <span>↓</span>
+            <a className="button text" href="#founding">
+              Get opening updates <span>↓</span>
             </a>
           </div>
           <div className="menu-stories">
@@ -770,63 +717,7 @@ export function CamelotExperience() {
           <FoundingListForm variant="rewards" />
         </section>
 
-        <section className="reserve-section" id="reserve">
-          <div className="reserve-heading reveal">
-            <p className="eyebrow">
-              Dining · Celebrations · Private events
-            </p>
-            <h2>
-              Choose your reason
-              <br />
-              <em>to enter Camelot.</em>
-            </h2>
-            <p>
-              Request a table, enquire about a private event, or get in touch
-              with our team. We will follow up to confirm the details.
-            </p>
-          </div>
-          <div className="reserve-options">
-            <article className="reserve-card table-card reveal">
-              <span>01</span>
-              <p className="eyebrow">Dinner &amp; Performance</p>
-              <h3>Your Night at Camelot</h3>
-              <p>
-                Send your preferred date and party details to our team. We will
-                review your request and follow up to confirm availability.
-              </p>
-              <Link className="button primary" href="/contact">
-                Make an Enquiry <span>↗</span>
-              </Link>
-            </article>
-            <article className="reserve-card buyout-card reveal">
-              <span>02</span>
-              <p className="eyebrow">Private Events</p>
-              <h3>Make the Room Yours</h3>
-              <p>
-                Milestone celebrations, corporate gatherings, private-room
-                experiences and full-venue buyouts. Tell us about your plans
-                and our team will follow up.
-              </p>
-              <Link className="button primary" href="/private-events">
-                Plan Your Event <span>↗</span>
-              </Link>
-            </article>
-            <article className="reserve-card bottle-card reveal">
-              <span>03</span>
-              <p className="eyebrow">Get in Touch</p>
-              <h3>Questions for Our Team</h3>
-              <p>
-                Ask about opening details, dining, entertainment, facilities,
-                or anything else. We are here to help.
-              </p>
-              <Link className="button primary" href="/contact">
-                Contact Us <span>↗</span>
-              </Link>
-            </article>
-          </div>
-        </section>
-
-        <section className="visit-section" id="visit">
+                <section className="visit-section" id="visit">
           <div className="visit-heading reveal">
             <p className="eyebrow">Plan your visit</p>
             <h2>
@@ -856,120 +747,7 @@ export function CamelotExperience() {
           </div>
         </section>
 
-        <section className="details" id="details">
-          <div className="details-heading reveal">
-            <p className="eyebrow">The Camelot language</p>
-            <h2>
-              Every detail belongs
-              <br />
-              to the same kingdom.
-            </h2>
-            <p>
-              From the lounge to the tabletop, the identity is tactile, warm
-              and unmistakably Camelot.
-            </p>
-          </div>
-          <div className="detail-grid">
-            {[
-              {
-                image: "/assets/booth-couch.webp",
-                alt: "Camelot booth seating concept in oxblood velvet, charcoal and gold",
-                caption: "Velvet & brass",
-              },
-              {
-                image: "/assets/bar-napkin.webp",
-                alt: "Camelot bar napkin branding concepts",
-                caption: "Branded ritual",
-              },
-              {
-                image: "/assets/centerpiece.webp",
-                alt: "Camelot floral and candle centerpiece concept",
-                caption: "The table as theatre",
-              },
-            ].map((item, index) => (
-              <figure
-                className={`${index === 0 ? "detail-large " : ""}reveal`}
-                key={item.caption}
-              >
-                <Image src={item.image} alt={item.alt} width={1000} height={900} />
-                <figcaption>
-                  <span>0{index + 1}</span> {item.caption}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-        <section className="design" id="design">
-          <div className="facade reveal">
-            <Image
-              src="/assets/camelot-real-exterior.png"
-              alt="Architectural rendering of the planned Camelot building exterior"
-              width={1400}
-              height={1000}
-            />
-          </div>
-          <div className="design-copy reveal">
-            <p className="eyebrow">The planned exterior</p>
-            <h2>
-              Restrained outside.
-              <br />
-              Transportive within.
-            </h2>
-            <p>
-              The architectural rendering shows Camelot’s planned
-              Downtown Riverside façade. Inside, black lacquer, oxblood
-              textiles, antique gold, layered light and multimedia scenography
-              define the visual language.
-            </p>
-            <div className="material-row">
-              <span>Black lacquer</span>
-              <span>Oxblood velvet</span>
-              <span>Antique gold</span>
-              <span>Candlelight</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="collection" id="collection">
-          <div className="collection-heading reveal">
-            <p className="eyebrow">Camelot at home</p>
-            <h2>The house collection.</h2>
-            <p>
-              A future extension of the Camelot experience. Tableware,
-              textiles and barware will be introduced only after products,
-              pricing and fulfillment are confirmed.
-            </p>
-          </div>
-          <div className="collection-grid">
-            {products.map((product) => (
-              <article className="product-card reveal" key={product.title}>
-                <Image
-                  src={product.image}
-                  alt={product.alt}
-                  width={800}
-                  height={1000}
-                />
-                <div>
-                  <p>{product.category}</p>
-                  <h3>{product.title}</h3>
-                  <span className="product-status">
-                    Concept in development
-                  </span>
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="store-note reveal">
-            <span>Future house collection</span>
-            <p>
-              Commerce will open only after product design, pricing,
-              inventory, fulfillment and customer service are confirmed.
-            </p>
-          </div>
-        </section>
-
-        <section className="digital">
+                                <section className="digital">
           <div className="digital-copy reveal">
             <p className="eyebrow">A connected experience</p>
             <h2>

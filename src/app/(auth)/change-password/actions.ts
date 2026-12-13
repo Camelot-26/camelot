@@ -11,7 +11,7 @@ import type { UserRole } from "@/types";
 const rolePaths: Record<UserRole, string> = {
   admin: "/admin/dashboard",
   agent: "/agent/dashboard",
-  customer: "/customer/dashboard",
+  customer: "/customer/rewards",
 };
 
 type PasswordChangeResult =

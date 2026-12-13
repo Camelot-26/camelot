@@ -11,7 +11,7 @@ import { getPrisma } from "@/lib/prisma";
 const STAFF_SESSION_HOURS = 12;
 
 const rolePaths: Record<UserRole, string> = {
-  customer: "/customer/dashboard",
+  customer: "/customer/rewards",
   agent: "/agent/dashboard",
   admin: "/admin/dashboard",
 };

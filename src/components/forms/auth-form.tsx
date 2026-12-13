@@ -6,28 +6,9 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import type { UserRole } from "@/types";
 
-const workspaces: {
-  role: UserRole;
-  label: string;
-  detail: string;
-  code: string;
-}[] = [
-  {
-    role: "customer",
-    label: "Customer",
-    detail: "Your bookings & profile",
-    code: "01",
-  },
-  {
-    role: "agent",
-    label: "Agent",
-    detail: "Referrals & enquiries",
-    code: "02",
-  },
-];
 
 const rolePaths: Record<UserRole, string> = {
-  customer: "/customer/dashboard",
+  customer: "/customer/rewards",
   agent: "/agent/dashboard",
   admin: "/admin/dashboard",
 };
@@ -44,7 +25,7 @@ export function AuthForm({
   role?: UserRole;
 }) {
   const router = useRouter();
-  const [role, setRole] = useState<UserRole>(fixedRole ?? "customer");
+  const role: UserRole = fixedRole ?? "customer";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -95,7 +76,6 @@ export function AuthForm({
         : await authClient.signIn.email({
             email,
             password,
-            callbackURL: rolePaths[role],
           });
 
       if (result.error) {
@@ -118,7 +98,9 @@ export function AuthForm({
         }
         destination = rolePaths[registeredRole];
       } else {
-        destination = rolePaths[role];
+        // Go to the right place for the account: guests to My Rewards, agents to their workspace.
+        const signedInRole = (result.data as { user?: { role?: string } } | null)?.user?.role ?? "";
+        destination = fixedRole ? rolePaths[fixedRole] : isUserRole(signedInRole) ? rolePaths[signedInRole] : rolePaths.customer;
       }
 
       router.replace(destination);
@@ -155,29 +137,9 @@ export function AuthForm({
           ? "Sign in with your administrator account to manage Camelot."
           : isRegister
             ? "Create an account to keep your bookings and details together."
-            : "Choose your account type to continue to your Camelot workspace."}
+            : "Sign in with your email and password."}
       </p>
 
-      {!isRegister && !fixedRole && (
-        <div className="workspace-list" aria-label="Choose your account type">
-          {workspaces.map((workspace) => (
-            <button
-              aria-pressed={role === workspace.role}
-              className="workspace-option"
-              key={workspace.role}
-              onClick={() => setRole(workspace.role)}
-              type="button"
-            >
-              <span className="workspace-code">{workspace.code}</span>
-              <span className="workspace-copy">
-                <strong>{workspace.label}</strong>
-                <small>{workspace.detail}</small>
-              </span>
-              <span className="workspace-check" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      )}
 
       {needCode ? (
         <form className="auth-form" onSubmit={handleCode}>
