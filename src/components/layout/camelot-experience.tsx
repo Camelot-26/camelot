@@ -305,9 +305,9 @@ export function CamelotExperience() {
             Contact Us
           </Link>
         </nav>
-        <a className="nav-cta" href="#founding" onClick={closeMenu}>
+        <Link className="nav-cta" href="/rewards" onClick={closeMenu}>
           Join Camelot Rewards <span>↗</span>
-        </a>
+        </Link>
         <button
           className="menu"
           type="button"
@@ -838,10 +838,10 @@ export function CamelotExperience() {
         </div>
       </footer>
 
-      <a className="mobile-reserve" href="#founding">
+      <Link className="mobile-reserve" href="/rewards">
         <span>Join Camelot Rewards</span>
         <b>↓</b>
-      </a>
+      </Link>
 
       <dialog
         className="lightbox"
