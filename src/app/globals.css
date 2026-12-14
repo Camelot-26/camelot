@@ -1219,6 +1219,28 @@ a {
   object-fit: contain;
 }
 
+.portal-brand-full {
+  display: block;
+  line-height: 0;
+}
+
+.portal-brand-logo {
+  width: 150px;
+  height: auto;
+}
+
+.portal:not([data-admin-theme]) .portal-brand-logo-silver {
+  display: none;
+}
+
+.portal:not([data-admin-theme]) .portal-brand-logo-dark {
+  display: block;
+}
+
+.portal:not([data-admin-theme]):not(.portal-sidebar-collapsed) .portal-brand-mark {
+  display: none;
+}
+
 .portal-sidebar.is-collapsed .portal-brand-full,
 .portal-sidebar.is-collapsed .portal-title,
 .portal-sidebar.is-collapsed .portal-nav-section-label,

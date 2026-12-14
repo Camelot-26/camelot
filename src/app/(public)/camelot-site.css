@@ -226,8 +226,10 @@ body:has(.camelot-home) .site-footer {
 
 .contact-page {
   padding-bottom: 30px;
-  background: #f7f6f1;
-  color: #1e2825;
+  background:
+    radial-gradient(circle at 100% 22%, rgba(104, 23, 47, 0.18), transparent 42%),
+    #0c0909;
+  color: #f4eee3;
 }
 
 .contact-hero--contact {
@@ -293,7 +295,7 @@ body:has(.camelot-home) .site-footer {
 }
 
 .contact-note .eyebrow {
-  color: #8d7042;
+  color: #d3b370;
 }
 
 .contact-note-rule {
@@ -306,7 +308,7 @@ body:has(.camelot-home) .site-footer {
 
 .contact-note h2 {
   max-width: 390px;
-  color: #304a3c;
+  color: #f4eee3;
   font-size: clamp(38px, 4vw, 54px);
   line-height: 1.02;
 }
@@ -314,24 +316,24 @@ body:has(.camelot-home) .site-footer {
 .contact-note > p:not(.eyebrow) {
   max-width: 390px;
   margin: 21px 0 0;
-  color: #67736b;
+  color: #cfc2b7;
   font-size: 13px;
   line-height: 1.85;
 }
 
 .contact-note .contact-note-signoff {
   padding-top: 19px;
-  border-top: 1px solid #d8d1c4;
-  color: #8d7042;
+  border-top: 1px solid rgba(222, 190, 126, 0.24);
+  color: #f1d79d;
   font-family: var(--serif);
   font-size: 24px;
 }
 
 .contact-card {
   padding: clamp(25px, 4vw, 42px);
-  border: 1px solid #e6e1d6;
-  background: #fffefa;
-  box-shadow: 0 20px 55px rgba(30, 40, 37, 0.08);
+  border: 1px solid rgba(222, 190, 126, 0.24);
+  background: #140d0e;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.28);
 }
 
 .contact-card-heading {
@@ -340,19 +342,19 @@ body:has(.camelot-home) .site-footer {
 
 .contact-card-heading .eyebrow {
   margin-bottom: 10px;
-  color: #8d7042;
+  color: #d3b370;
 }
 
 .contact-card-heading h2,
 .contact-success h2 {
-  color: #1e2825;
+  color: #f4eee3;
   font-size: clamp(34px, 4vw, 45px);
   line-height: 1.05;
 }
 
 .contact-card-heading > p:last-child {
   margin: 13px 0 0;
-  color: #67736b;
+  color: #cfc2b7;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -371,7 +373,7 @@ body:has(.camelot-home) .site-footer {
 .contact-form label {
   display: grid;
   gap: 8px;
-  color: #34443a;
+  color: #d8cdbf;
   font-size: 12px;
   font-weight: 600;
 }
@@ -382,7 +384,7 @@ body:has(.camelot-home) .site-footer {
 }
 
 .contact-label-title {
-  color: #34443a;
+  color: #d8cdbf;
 }
 
 .contact-form input,
@@ -391,10 +393,10 @@ body:has(.camelot-home) .site-footer {
   width: 100%;
   min-height: 47px;
   padding: 12px 13px;
-  border: 1px solid #dcd9ce;
+  border: 1px solid rgba(222, 190, 126, 0.24);
   border-radius: 0;
-  background: #fffefa;
-  color: #1e2825;
+  background: #1b1112;
+  color: #f4eee3;
   font: inherit;
   font-size: 13px;
   font-weight: 400;
@@ -453,14 +455,15 @@ body:has(.camelot-home) .site-footer {
 
 .contact-form-footer > p {
   margin: 0;
-  color: #7a8179;
+  color: #a8998c;
   font-size: 11px;
 }
 
 .contact-form-footer .button {
   border: 0;
   cursor: pointer;
-  background: linear-gradient(135deg, #304a3c, #22372c);
+  background: linear-gradient(135deg, #f0d59c, #b88235);
+  color: #190e08;
 }
 
 .contact-form-footer .button:disabled {
@@ -506,7 +509,7 @@ body:has(.camelot-home) .site-footer {
 }
 
 .contact-success > p:not(.eyebrow) {
-  color: #67736b;
+  color: #cfc2b7;
   font-size: 13px;
   line-height: 1.75;
 }
@@ -561,7 +564,9 @@ body:has(.camelot-home) .site-footer {
 }
 
 .private-events-page {
-  background: #10251f;
+  background:
+    radial-gradient(circle at 100% 22%, rgba(104, 23, 47, 0.22), transparent 42%),
+    #0c0909;
   color: #f4eee3;
 }
 
@@ -675,23 +680,25 @@ body:has(.camelot-home) .site-footer {
 .private-events-card {
   min-width: 0;
   padding: clamp(25px, 4vw, 54px);
-  background: #f4eee3;
-  color: #17241e;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(222, 190, 126, 0.24);
+  background: #140d0e;
+  color: #f4eee3;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
 }
 
 .private-events-card-heading {
   padding-bottom: 24px;
-  border-bottom: 1px solid #d5cbbb;
+  border-bottom: 1px solid rgba(222, 190, 126, 0.24);
 }
 
 .private-events-card-heading .eyebrow {
   margin-bottom: 12px;
-  color: #94723d;
+  color: #d3b370;
 }
 
 .private-events-card-heading h2 {
   margin: 0;
+  color: #f4eee3;
   font-family: var(--serif);
   font-size: clamp(34px, 4vw, 48px);
   font-weight: 500;
@@ -701,7 +708,7 @@ body:has(.camelot-home) .site-footer {
 
 .private-events-card-heading > p:last-child {
   margin: 12px 0 0;
-  color: #68746d;
+  color: #cfc2b7;
   font-size: 11px;
 }
 
@@ -718,13 +725,13 @@ body:has(.camelot-home) .site-footer {
   margin: 0;
   padding: 0 0 22px;
   border: 0;
-  border-bottom: 1px solid #d5cbbb;
+  border-bottom: 1px solid rgba(222, 190, 126, 0.18);
 }
 
 .private-event-form legend {
   width: 100%;
   margin-bottom: 15px;
-  color: #183b30;
+  color: #f1d79d;
   font-family: var(--serif);
   font-size: 24px;
   font-weight: 600;
@@ -741,7 +748,7 @@ body:has(.camelot-home) .site-footer {
   align-content: start;
   gap: 7px;
   min-width: 0;
-  color: #283a32;
+  color: #d8cdbf;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.035em;
@@ -757,10 +764,10 @@ body:has(.camelot-home) .site-footer {
   width: 100%;
   min-height: 44px;
   padding: 11px 12px;
-  border: 1px solid #d6cebf;
+  border: 1px solid rgba(222, 190, 126, 0.24);
   border-radius: 0;
-  background: #fffdf8;
-  color: #17241e;
+  background: #1b1112;
+  color: #f4eee3;
   font: inherit;
   font-size: 12px;
   letter-spacing: 0;
@@ -812,7 +819,7 @@ body:has(.camelot-home) .site-footer {
 .private-event-form-footer > p {
   max-width: 650px;
   margin: 0;
-  color: #68746d;
+  color: #a8998c;
   font-size: 10px;
   line-height: 1.65;
 }
@@ -822,8 +829,8 @@ body:has(.camelot-home) .site-footer {
   min-height: 48px;
   justify-content: space-between;
   border: 0;
-  background: #173c31;
-  color: #f5efe4;
+  background: linear-gradient(135deg, #f0d59c, #b88235);
+  color: #190e08;
   cursor: pointer;
 }
 
@@ -850,7 +857,7 @@ body:has(.camelot-home) .site-footer {
 
 .private-event-success h3 {
   margin: 0;
-  color: #19382f;
+  color: #f4eee3;
   font-family: var(--serif);
   font-size: clamp(32px, 4vw, 46px);
   font-weight: 500;
@@ -858,13 +865,13 @@ body:has(.camelot-home) .site-footer {
 
 .private-event-success > p:not(.eyebrow) {
   max-width: 620px;
-  color: #5e6a62;
+  color: #cfc2b7;
   font-size: 13px;
   line-height: 1.8;
 }
 
 .private-event-success .private-event-email-confirmation {
-  color: #234f3d;
+  color: #f1d79d;
   font-weight: 600;
 }
 

@@ -21,6 +21,7 @@ export default function PrivateEventsPage() {
           className="private-events-hero-image"
           fill
           fetchPriority="high"
+          loading="eager"
           sizes="100vw"
           src="/assets/centerpieces-wide.webp"
         />
