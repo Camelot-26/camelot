@@ -40,6 +40,12 @@ const GROUPS: { href: string; label: string }[][] = [
     { href: "/admin/settings/rewards", label: "Reward rules" },
     { href: "/admin/settings/notifications", label: "Notifications" },
   ],
+  [
+    { href: "/admin/integrations/settings", label: "Integration Settings" },
+    { href: "/admin/integrations", label: "All Integrations" },
+    { href: "/admin/integrations/bookings", label: "External Bookings" },
+    { href: "/admin/integrations/logs", label: "Integration Logs" },
+  ],
 ];
 
 function matches(href: string, pathname: string) {

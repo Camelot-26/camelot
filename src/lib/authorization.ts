@@ -77,6 +77,7 @@ export async function requireUserRole(expectedRole: UserRole) {
   }
 
   return {
+    userId: session.user.id,
     name: session.user.name,
     image: session.user.image ?? null,
     adminPermissions,

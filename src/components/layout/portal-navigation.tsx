@@ -140,6 +140,17 @@ const adminNavigation: AdminNavigationSection[] = [
     ],
   },
   {
+    id: "integrations",
+    icon: "settings",
+    label: "Integrations",
+    items: [
+      { href: "/admin/integrations/settings", icon: "settings", label: "Integration Settings" },
+      { href: "/admin/integrations", icon: "folder", label: "All Integrations" },
+      { href: "/admin/integrations/bookings", icon: "booking", label: "External Bookings", match: ["/admin/integrations/bookings/sevenrooms", "/admin/integrations/bookings/other", "/admin/integrations/bookings/"] },
+      { href: "/admin/integrations/logs", icon: "chart", label: "Integration Logs" },
+    ],
+  },
+  {
     id: "team",
     icon: "shield",
     label: "Team",
