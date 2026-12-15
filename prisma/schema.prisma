@@ -54,6 +54,8 @@ model User {
   eventNewCoordinations       EventAssignmentHistory[]     @relation("event_assignment_new_coordinator")
   eventPreviousAgents         EventAssignmentHistory[]     @relation("event_assignment_previous_agent")
   eventNewAgents              EventAssignmentHistory[]     @relation("event_assignment_new_agent")
+  integrationsCreated         IntegrationCredential[]      @relation("integration_created_by")
+  integrationsUpdated         IntegrationCredential[]      @relation("integration_updated_by")
 
   @@map("user")
 }
@@ -68,6 +70,150 @@ model AdminRole {
   users       User[]
 
   @@map("admin_role")
+}
+
+enum IntegrationConnectionStatus {
+  UNKNOWN
+  CONNECTED
+  ERROR
+}
+
+enum ExternalReservationStatus {
+  PENDING
+  CONFIRMED
+  SEATED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  UNKNOWN
+}
+
+enum IntegrationLogStatus {
+  STARTED
+  SUCCEEDED
+  FAILED
+  RETRYING
+}
+
+model IntegrationProvider {
+  id          String   @id
+  code        String   @unique
+  name        String
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  credentials IntegrationCredential[]
+
+  @@map("integration_provider")
+}
+
+model IntegrationCredential {
+  id                String                       @id
+  providerId        String                       @map("provider_id")
+  name              String
+  clientIdEncrypted String                       @map("client_id_encrypted") @db.Text
+  secretEncrypted   String                       @map("secret_encrypted") @db.Text
+  apiBaseUrl        String                       @map("api_base_url") @db.VarChar(500)
+  venueGroupId      String?                      @map("venue_group_id")
+  venueId           String?                      @map("venue_id")
+  enabled           Boolean                      @default(false)
+  connectionStatus  IntegrationConnectionStatus  @default(UNKNOWN) @map("connection_status")
+  lastTestedAt      DateTime?                    @map("last_tested_at")
+  createdById       String?                      @map("created_by_id")
+  updatedById       String?                      @map("updated_by_id")
+  createdAt         DateTime                     @default(now()) @map("created_at")
+  updatedAt         DateTime                     @updatedAt @map("updated_at")
+  provider          IntegrationProvider          @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  createdBy         User?                         @relation("integration_created_by", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy         User?                         @relation("integration_updated_by", fields: [updatedById], references: [id], onDelete: SetNull)
+  reservations      ExternalReservation[]
+  logs              IntegrationSyncLog[]
+  webhookEvents     IntegrationWebhookEvent[]
+
+  @@unique([providerId, name])
+  @@index([providerId, enabled])
+  @@index([connectionStatus])
+  @@map("integration_credential")
+}
+
+model ExternalReservation {
+  id                     String                      @id
+  integrationCredentialId String                     @map("integration_credential_id")
+  providerReservationId  String                      @map("provider_reservation_id")
+  providerReference      String?                     @map("provider_reference")
+  status                 ExternalReservationStatus  @default(UNKNOWN)
+  reservationAt          DateTime                    @map("reservation_at")
+  partySize              Int                         @map("party_size")
+  guestName              String?                     @map("guest_name")
+  guestEmail             String?                     @map("guest_email")
+  guestPhone             String?                     @map("guest_phone")
+  notes                  String?                     @db.Text
+  providerData           Json?                       @map("provider_data")
+  lastSyncedAt           DateTime?                   @map("last_synced_at")
+  createdAt              DateTime                    @default(now()) @map("created_at")
+  updatedAt              DateTime                    @updatedAt @map("updated_at")
+  integrationCredential  IntegrationCredential       @relation(fields: [integrationCredentialId], references: [id], onDelete: Restrict)
+  guests                 ExternalReservationGuest[]
+
+  @@unique([integrationCredentialId, providerReservationId])
+  @@index([reservationAt, status])
+  @@index([status, reservationAt])
+  @@index([providerReference])
+  @@map("external_reservation")
+}
+
+model ExternalReservationGuest {
+  id                    String              @id
+  externalReservationId String              @map("external_reservation_id")
+  firstName             String?             @map("first_name")
+  lastName              String?             @map("last_name")
+  email                 String?
+  phone                 String?
+  providerGuestId       String?             @map("provider_guest_id")
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  reservation           ExternalReservation @relation(fields: [externalReservationId], references: [id], onDelete: Cascade)
+
+  @@index([externalReservationId])
+  @@map("external_reservation_guest")
+}
+
+model IntegrationSyncLog {
+  id                     String                @id
+  integrationCredentialId String               @map("integration_credential_id")
+  operation              String                @db.VarChar(80)
+  status                 IntegrationLogStatus  @default(STARTED)
+  correlationId          String?               @map("correlation_id")
+  attempt                Int                   @default(1)
+  durationMs             Int?                  @map("duration_ms")
+  safeSummary            String?               @map("safe_summary") @db.Text
+  metadata               Json?
+  startedAt              DateTime              @default(now()) @map("started_at")
+  completedAt            DateTime?             @map("completed_at")
+  credential             IntegrationCredential @relation(fields: [integrationCredentialId], references: [id], onDelete: Restrict)
+
+  @@index([integrationCredentialId, startedAt])
+  @@index([status, startedAt])
+  @@index([correlationId])
+  @@map("integration_sync_log")
+}
+
+model IntegrationWebhookEvent {
+  id                      String                @id
+  integrationCredentialId String?               @map("integration_credential_id")
+  provider                String                @db.VarChar(80)
+  providerEventId         String?               @map("provider_event_id")
+  eventType               String                @map("event_type") @db.VarChar(120)
+  status                  IntegrationLogStatus  @default(STARTED)
+  payload                 Json?
+  receivedAt              DateTime              @default(now()) @map("received_at")
+  processedAt             DateTime?             @map("processed_at")
+  credential              IntegrationCredential? @relation(fields: [integrationCredentialId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerEventId])
+  @@index([integrationCredentialId, receivedAt])
+  @@index([status, receivedAt])
+  @@map("integration_webhook_event")
 }
 
 enum BookingStatus {
