@@ -222,6 +222,12 @@ export function AuthForm({
       </form>
       )}
 
+      {!isRegister && !needCode && (
+        <p className="auth-forgot-link">
+          <Link href="/forgot-password">Forgot your password?</Link>
+        </p>
+      )}
+
       {!isRegister && fixedRole === "admin" && (
         <p className="admin-auth-notice">
           This sign-in is for authorized Camelot administrators.

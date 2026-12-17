@@ -22,8 +22,14 @@ export function SetPasswordForm() {
       <section className="auth-card required-password-card">
         <p className="eyebrow">Camelot account</p>
         <h1>This link has expired.</h1>
-        <p className="auth-intro">Links work for 7 days and only once. Sign up again with the same email and mobile and we will send a new one. Your card stays the same.</p>
-        <Link className="button button-dark auth-submit" href="/rewards">Back to Camelot Rewards</Link>
+        <p className="auth-intro">
+          {welcome
+            ? "This account setup link has expired. Request a new one by signing up again with the same email and mobile. Your card stays the same."
+            : "Password reset links work for 7 days and can only be used once. Request a new link to choose another password."}
+        </p>
+        <Link className="button button-dark auth-submit" href={welcome ? "/rewards" : "/forgot-password"}>
+          {welcome ? "Back to Camelot Rewards" : "Request a new reset link"}
+        </Link>
       </section>
     );
   }

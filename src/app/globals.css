@@ -913,6 +913,16 @@ a {
   font-weight: 700;
 }
 
+.auth-forgot-link {
+  margin: -4px 0 0;
+  font-size: 11px;
+  text-align: right;
+}
+
+.auth-forgot-link a {
+  color: #e2c47f;
+}
+
 .auth-form {
   display: grid;
   gap: 16px;
