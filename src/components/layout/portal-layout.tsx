@@ -26,19 +26,19 @@ export function PortalLayout({
       }
     >
       <ProtectedPortal role={role}>
-        {(user) =>
-          role === "admin" ? (
-            <AdminThemeProvider>
+        {(user) => (
+          <AdminThemeProvider>
+            {role === "admin" ? (
               <AdminPortalFrame title={title} user={user}>
                 {children}
               </AdminPortalFrame>
-            </AdminThemeProvider>
-          ) : (
-            <PortalFrame role={role} title={title} user={user}>
-              {children}
-            </PortalFrame>
-          )
-        }
+            ) : (
+              <PortalFrame role={role} title={title} user={user}>
+                {children}
+              </PortalFrame>
+            )}
+          </AdminThemeProvider>
+        )}
       </ProtectedPortal>
     </Suspense>
   );

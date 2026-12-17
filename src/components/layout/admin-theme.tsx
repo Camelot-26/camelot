@@ -93,7 +93,7 @@ export function AdminThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function useAdminTheme() {
+export function useAdminTheme() {
   const context = useContext(AdminThemeContext);
   if (!context) {
     throw new Error("Admin theme controls must be used within AdminThemeProvider.");
@@ -134,7 +134,7 @@ export function AdminPortalFrame({
         isSuperAdmin={user.isSuperAdmin}
       />
       <main className="portal-main">
-        <AdminTopBar theme={theme} />
+        <AdminTopBar />
         <div className="portal-admin-content">
           <AdminSectionTabs adminPermissions={user.adminPermissions} isSuperAdmin={user.isSuperAdmin} />
           {children}
@@ -204,8 +204,8 @@ export function AdminThemeSettings() {
   );
 }
 
-function AdminTopBar({ theme }: { theme: AdminTheme }) {
-  const { setTheme } = useAdminTheme();
+export function AdminTopBar() {
+  const { theme, setTheme } = useAdminTheme();
   return (
     <div className="portal-preview-notice admin-topbar">
       <span className="admin-live"><i aria-hidden="true" /> <AdminClock /></span>
