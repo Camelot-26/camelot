@@ -618,6 +618,10 @@ a {
   line-height: 1.08;
 }
 
+.portal[data-admin-theme="dark"] .portal-main .feature-page h1 {
+  color: #fff;
+}
+
 .feature-description {
   max-width: 650px;
   margin: 24px 0 0;

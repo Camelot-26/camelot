@@ -36,6 +36,18 @@
   color: var(--admin-accent);
 }
 
+.portal[data-admin-theme] .portal-main .feature-page {
+  color: var(--admin-text);
+}
+
+.portal[data-admin-theme] .portal-main .feature-notice {
+  background: var(--admin-panel);
+}
+
+.portal[data-admin-theme] .portal-main .feature-notice p {
+  color: var(--admin-muted);
+}
+
 /* Sidebar */
 .portal[data-admin-theme="dark"] .portal-sidebar {
   background: linear-gradient(180deg, #120a0c, #0a0708 60%);

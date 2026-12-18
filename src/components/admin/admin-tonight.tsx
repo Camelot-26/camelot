@@ -18,8 +18,8 @@ export function AdminTonight({ data, fullPhone = true }: { data: TonightData; fu
     timeZone: "UTC",
   });
   const metrics = [
-    { label: "Bookings today", value: data.tonight.length, detail: `${data.covers} guests` },
-    { label: "First-time guests", value: data.firstTimers, detail: "Manager visits every table" },
+    { label: "Bookings today", value: data.tonight.length, detail: `${data.covers} guests`, href: "/admin/bookings" },
+    { label: "First-time guests", value: data.firstTimers, detail: "Manager visits every table", href: "/admin/guests" },
     { label: "Offers expiring", value: data.expiringCards.length, detail: "In the next 3 days", href: "/admin/rewards" },
     { label: "Follow-ups due", value: data.followUps.length, detail: `${data.newEnquiries} new enquiries`, href: "/admin/enquiries" },
     { label: "Overdue tasks", value: data.overdueTasks, detail: "Across all roles", href: "/admin/tasks" },
