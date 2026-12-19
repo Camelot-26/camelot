@@ -202,7 +202,7 @@ export async function submitPublicEnquiry(
   });
 
   revalidatePath("/admin/enquiries");
-  if (enquiryType === "CONTACT") revalidatePath("/admin/contact-us");
+  revalidatePath("/admin/contact-us");
   revalidatePath("/customer/enquiries");
   return {
     success: true,

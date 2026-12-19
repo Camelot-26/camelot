@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { AdminContactUs } from "@/components/admin/admin-contact-us";
 import { AdminPermissionBoundary } from "@/components/admin/admin-permission-boundary";
-import { enquiryStatuses } from "@/lib/enquiry-constants";
+import { enquiryStatuses, generalEnquiryTypes } from "@/lib/enquiry-constants";
 import { getPrisma } from "@/lib/prisma";
 import { adminCan } from "@/lib/authorization";
 
@@ -26,7 +26,7 @@ async function ContactContent({ searchParams }: { searchParams: SearchParams }) 
   const requestedPage = pageNumber(first(params.page));
   const where = {
     deletedAt: null,
-    enquiryType: "CONTACT",
+    enquiryType: { in: ["CONTACT", ...generalEnquiryTypes.map((type) => type.value)] },
     ...(status ? { status } : {}),
     ...(q ? { OR: [
       { enquiryNumber: { contains: q, mode: "insensitive" as const } },
