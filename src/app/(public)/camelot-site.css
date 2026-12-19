@@ -773,6 +773,16 @@ body:has(.camelot-home) .site-footer {
   letter-spacing: 0;
 }
 
+.private-event-form input[type="date"] {
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+.private-event-form input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.9;
+}
+
 .private-event-form textarea {
   min-height: 132px;
   resize: vertical;
