@@ -8671,6 +8671,21 @@ a {
   white-space: normal !important;
 }
 
+.admin-private-event-actions {
+  white-space: nowrap !important;
+}
+
+.admin-private-event-actions > * {
+  margin: 0 6px 6px 0;
+}
+
+.admin-private-event-actions .admin-contact-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
 .admin-horizontal-table-control {
   padding: 5px 16px 9px;
   border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
