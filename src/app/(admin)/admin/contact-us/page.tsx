@@ -42,7 +42,7 @@ async function ContactContent({ searchParams }: { searchParams: SearchParams }) 
   const [total, rows] = await Promise.all([
     prisma.enquiry.count({ where }),
     prisma.enquiry.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: (requestedPage - 1) * pageSize, take: pageSize,
-      select: { id: true, enquiryNumber: true, customerName: true, customerEmail: true, customerPhone: true, subject: true, description: true, status: true, createdAt: true },
+      select: { id: true, enquiryNumber: true, customerName: true, customerEmail: true, customerPhone: true, subject: true, description: true, enquiryType: true, status: true, createdAt: true },
     }),
   ]);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
