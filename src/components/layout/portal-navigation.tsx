@@ -136,7 +136,9 @@ const adminNavigation: AdminNavigationSection[] = [
       { href: "/admin/bookings", icon: "booking", label: "Bookings" },
       { href: "/admin/events", icon: "calendar", label: "Events", match: ["/admin/event-categories"] },
       { href: "/admin/shows", icon: "calendar", label: "What's On (shows)" },
-      { href: "/admin/enquiries", icon: "mail", label: "Enquiries", match: ["/admin/contact-us"] },
+      { href: "/admin/enquiries", icon: "mail", label: "All enquiries" },
+      { href: "/admin/contact-us", icon: "mail", label: "Contact submissions" },
+      { href: "/admin/private-events", icon: "calendar", label: "Private event enquiries" },
     ],
   },
   {

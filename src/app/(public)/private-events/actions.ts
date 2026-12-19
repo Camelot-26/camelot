@@ -319,6 +319,7 @@ export async function submitPrivateEventEnquiry(
   });
 
   revalidatePath("/admin/enquiries");
+  revalidatePath("/admin/private-events");
   revalidatePath("/customer/events");
   revalidatePath("/customer/enquiries");
 

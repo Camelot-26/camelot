@@ -574,6 +574,7 @@ export async function deleteEnquiry(id: unknown): Promise<EnquiryActionResult> {
   }
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin/contact-us");
+  revalidatePath("/admin/private-events");
   return { success: true };
 }
 

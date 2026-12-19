@@ -3,6 +3,7 @@ import {
   enquiryStatuses,
   type EnquiryStatusValue,
 } from "@/lib/enquiry-constants";
+import { AdminEnquiryDeleteButton } from "@/components/admin/admin-enquiry-delete-button";
 
 type ContactUsSubmission = {
   id: string;
@@ -21,11 +22,13 @@ export function AdminContactUs({
   filters,
   pageCount,
   total,
+  canDelete,
 }: {
   contacts: ContactUsSubmission[];
   filters: { q: string; status: string; page: number };
   pageCount: number;
   total: number;
+  canDelete: boolean;
 }) {
   function pageHref(page: number) {
     const params = new URLSearchParams();
@@ -110,12 +113,25 @@ export function AdminContactUs({
                       {contact.createdAt.slice(0, 10)}
                     </td>
                     <td>
+                      <details>
+                        <summary>View details</summary>
+                        <dl className="admin-booking-details">
+                          <dt>Name</dt><dd>{contact.customerName}</dd>
+                          <dt>Email</dt><dd>{contact.customerEmail || "Not provided"}</dd>
+                          <dt>Phone</dt><dd>{contact.customerPhone || "Not provided"}</dd>
+                          <dt>Subject</dt><dd>{contact.subject}</dd>
+                          <dt>Message</dt><dd style={{ whiteSpace: "pre-wrap" }}>{contact.description}</dd>
+                          <dt>Status</dt><dd>{contact.status.replaceAll("_", " ")}</dd>
+                          <dt>Received</dt><dd>{contact.createdAt.slice(0, 10)}</dd>
+                        </dl>
+                      </details>
                       <Link
                         className="admin-directory-action"
                         href={`/admin/enquiries?type=CONTACT&q=${encodeURIComponent(contact.enquiryNumber)}`}
                       >
                         Process
                       </Link>
+                      {canDelete && <AdminEnquiryDeleteButton id={contact.id} reference={`contact message ${contact.enquiryNumber}`} />}
                     </td>
                   </tr>
                 ))}
