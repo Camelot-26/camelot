@@ -2,7 +2,7 @@ import { adminCan } from "@/lib/authorization";
 import { AdminPermissionBoundary } from "@/components/admin/admin-permission-boundary";
 import { AdminTasks, type TaskRow, type ChecklistRow } from "@/components/admin/admin-tasks";
 import { getPrisma } from "@/lib/prisma";
-import { STAFF_ROLES, syncAutoTasks, venueDateTime } from "@/lib/tasks";
+import { STAFF_ROLES, venueDateTime } from "@/lib/tasks";
 import { venueToday, VENUE_TIME_ZONE } from "@/lib/tonight";
 
 export const instant = false;
@@ -21,7 +21,6 @@ function when(value: Date) {
 
 async function TasksContent() {
   const now = new Date();
-  await syncAutoTasks(now);
   const prisma = getPrisma();
   const today = venueToday(now);
   const startOfToday = venueDateTime(today.iso, "00:00");

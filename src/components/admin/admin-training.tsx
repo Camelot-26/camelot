@@ -150,8 +150,14 @@ export function AdminTraining({
 
       {editing && (
         <div className="admin-event-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditing(null); }}>
-          <section aria-labelledby="sop-edit-title" aria-modal="true" className="admin-event-modal training-modal" role="dialog">
-            <h2 id="sop-edit-title">{editing === "new" ? "New procedure or policy" : `Edit: ${editing.title}`}</h2>
+          <section aria-labelledby="sop-edit-title" aria-modal="true" className="admin-event-modal training-modal training-editor" role="dialog">
+            <header className="training-modal-header">
+              <div>
+                <p className="eyebrow">{editing === "new" ? "Create document" : `Version ${editing.version}`}</p>
+                <h2 id="sop-edit-title">{editing === "new" ? "New procedure or policy" : "Edit procedure or policy"}</h2>
+              </div>
+              <button aria-label="Close form" className="training-modal-close" onClick={() => setEditing(null)} type="button">×</button>
+            </header>
             <form className="training-form" onSubmit={(event) => {
               event.preventDefault();
               const form = new FormData(event.currentTarget);
@@ -166,20 +172,44 @@ export function AdminTraining({
                 roles: form.getAll("roles"),
               }), () => setEditing(null));
             }}>
-              <label>Title<input name="title" required maxLength={160} defaultValue={editing === "new" ? "" : editing.title} /></label>
-              <label>Category<input name="category" maxLength={60} defaultValue={editing === "new" ? "Procedure" : editing.category} /></label>
-              <label>Summary (one or two sentences)<input name="summary" maxLength={1000} defaultValue={editing === "new" ? "" : editing.summary ?? ""} /></label>
-              <label>Steps (one per line)<textarea name="steps" rows={8} required defaultValue={editing === "new" ? "" : editing.steps.join("\n")} /></label>
-              <label>Video link (optional)<input name="videoUrl" type="url" placeholder="https://" defaultValue={editing === "new" ? "" : editing.videoUrl ?? ""} /></label>
+              <div className="training-form-grid">
+                <label>
+                  <span>Title</span>
+                  <input name="title" required maxLength={160} placeholder="e.g. Opening the bar" defaultValue={editing === "new" ? "" : editing.title} />
+                </label>
+                <label>
+                  <span>Category</span>
+                  <input name="category" maxLength={60} placeholder="Procedure" defaultValue={editing === "new" ? "Procedure" : editing.category} />
+                </label>
+                <label className="training-form-full">
+                  <span>Summary <small>Optional</small></span>
+                  <input name="summary" maxLength={1000} placeholder="A short overview of what staff need to know" defaultValue={editing === "new" ? "" : editing.summary ?? ""} />
+                </label>
+                <label className="training-form-full">
+                  <span>Steps <small>One step per line</small></span>
+                  <textarea name="steps" rows={8} required placeholder={"1. Gather the required equipment\n2. Complete the opening check\n3. Record any issues"} defaultValue={editing === "new" ? "" : editing.steps.join("\n")} />
+                </label>
+                <label className="training-form-full">
+                  <span>Video link <small>Optional</small></span>
+                  <input name="videoUrl" type="url" placeholder="https://" defaultValue={editing === "new" ? "" : editing.videoUrl ?? ""} />
+                </label>
+              </div>
               <fieldset className="training-roles">
                 <legend>Required for</legend>
-                {roles.map((role) => (
-                  <label className="tasks-check" key={role}>
-                    <input name="roles" type="checkbox" value={role} defaultChecked={editing !== "new" && editing.roles.includes(role)} /> {role}
-                  </label>
-                ))}
+                <p>Choose the roles that must read and sign this document.</p>
+                <div className="training-role-options">
+                  {roles.map((role) => (
+                    <label className="training-role-option" key={role}>
+                      <input name="roles" type="checkbox" value={role} defaultChecked={editing !== "new" && editing.roles.includes(role)} />
+                      <span>{role}</span>
+                    </label>
+                  ))}
+                </div>
               </fieldset>
-              <label className="tasks-check"><input name="isPolicy" type="checkbox" defaultChecked={editing !== "new" && editing.isPolicy} /> This is a policy</label>
+              <label className="training-policy-toggle">
+                <input name="isPolicy" type="checkbox" defaultChecked={editing !== "new" && editing.isPolicy} />
+                <span><strong>This is a policy</strong><small>Policies are grouped separately in the staff library.</small></span>
+              </label>
               <p className="training-note">Changing the title, summary or steps creates a new version that everyone must sign again.</p>
               <div className="admin-event-modal-actions">
                 {editing !== "new" && (

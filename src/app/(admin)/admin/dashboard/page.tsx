@@ -6,7 +6,6 @@ import { requireAdminPermission } from "@/lib/authorization";
 import { getAdminPermissionForPath, hasAdminPermission } from "@/lib/admin-permissions";
 import { AdminTonight } from "@/components/admin/admin-tonight";
 import { getTonightData } from "@/lib/tonight";
-import { syncAutoTasks } from "@/lib/tasks";
 
 export const instant = false;
 
@@ -80,7 +79,6 @@ async function AdminDashboardData({
   isSuperAdmin: boolean;
 }) {
   const prisma = getPrisma();
-  await syncAutoTasks();
   const [tonight, totalUsers, customers, agents, admins, recentUsers] = await Promise.all([
     getTonightData(),
     prisma.user.count(),

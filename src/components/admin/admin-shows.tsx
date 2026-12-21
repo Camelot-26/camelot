@@ -101,32 +101,82 @@ export function AdminShows({ shows }: { shows: ShowRow[] }) {
 
       {editing && (
         <div className="admin-event-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditing(null); }}>
-          <section aria-labelledby="show-title" aria-modal="true" className="admin-event-modal training-modal" role="dialog">
-            <h2 id="show-title">{editing === "new" ? "New show" : `Edit: ${editing.title}`}</h2>
-            {error && <p className="admin-event-error" role="alert">{error}</p>}
-            <form className="training-form" onSubmit={(event) => {
+          <section aria-labelledby="show-title" aria-modal="true" className="admin-event-modal training-modal show-editor" role="dialog">
+            <header className="training-modal-header show-editor-header">
+              <div>
+                <p className="eyebrow">{editing === "new" ? "Add to calendar" : "Show details"}</p>
+                <h2 id="show-title">{editing === "new" ? "New show" : "Edit show"}</h2>
+              </div>
+              <button aria-label="Close form" className="training-modal-close" onClick={() => setEditing(null)} type="button">×</button>
+            </header>
+            {error && <p className="admin-event-error show-editor-error" role="alert">{error}</p>}
+            <form className="training-form show-form" onSubmit={(event) => {
               event.preventDefault();
               const data = Object.fromEntries(new FormData(event.currentTarget));
               run(() => saveShow({ ...data, id: editing === "new" ? "" : editing.id }), () => setEditing(null));
             }}>
-              <label>Title<input name="title" required maxLength={140} defaultValue={value("title")} /></label>
-              <div className="tasks-row">
-                <label>Category<select name="category" defaultValue={value("category") || SHOW_CATEGORIES[0]}>{SHOW_CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select></label>
-                <label>Starts<input name="startsAt" type="datetime-local" required defaultValue={value("startsAt")} /></label>
-                <label>Price<input name="priceNote" maxLength={80} placeholder="$20 cover, or Free" defaultValue={value("priceNote")} /></label>
-              </div>
-              <label>Description<textarea name="description" rows={4} required maxLength={3000} defaultValue={value("description")} /></label>
-              <div className="tasks-row">
-                <label>Member presale opens<input name="presaleAt" type="datetime-local" defaultValue={value("presaleAt")} /></label>
-                <label>Public sale opens<input name="onSaleAt" type="datetime-local" defaultValue={value("onSaleAt")} /></label>
-                <label>Seats available<input name="capacity" inputMode="numeric" defaultValue={value("capacity")} /></label>
-              </div>
-              <div className="tasks-row">
-                <label>Image<select name="image" defaultValue={value("image") || SHOW_IMAGES[0].path}>{SHOW_IMAGES.map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}</select></label>
-                <label>Status<select name="status" defaultValue={value("status") || "DRAFT"}><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option><option value="CANCELLED">Cancelled</option></select></label>
-                {editing === "new" && <label>Repeat weekly<select name="repeatWeeks" defaultValue="1">{[1, 2, 4, 8, 12].map((weeks) => <option key={weeks} value={weeks}>{weeks === 1 ? "No, one date" : `${weeks} weeks`}</option>)}</select></label>}
-              </div>
-              <p className="training-note">Leave both sale times empty to open requests to everyone straight away.</p>
+              <section className="show-form-section">
+                <h3>Show information</h3>
+                <div className="show-form-grid">
+                  <label className="show-form-full">
+                    <span>Title</span>
+                    <input name="title" required maxLength={140} placeholder="e.g. Friday night live music" defaultValue={value("title")} />
+                  </label>
+                  <label>
+                    <span>Category</span>
+                    <select name="category" defaultValue={value("category") || SHOW_CATEGORIES[0]}>{SHOW_CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select>
+                  </label>
+                  <label>
+                    <span>Starts</span>
+                    <input name="startsAt" type="datetime-local" required defaultValue={value("startsAt")} />
+                  </label>
+                  <label>
+                    <span>Price <small>Optional</small></span>
+                    <input name="priceNote" maxLength={80} placeholder="$20 cover, or Free" defaultValue={value("priceNote")} />
+                  </label>
+                  <label className="show-form-full">
+                    <span>Description</span>
+                    <textarea name="description" rows={4} required maxLength={3000} placeholder="Tell guests what to expect..." defaultValue={value("description")} />
+                  </label>
+                </div>
+              </section>
+
+              <section className="show-form-section">
+                <h3>Seat requests</h3>
+                <div className="show-form-grid show-form-grid-three">
+                  <label>
+                    <span>Member presale <small>Optional</small></span>
+                    <input name="presaleAt" type="datetime-local" defaultValue={value("presaleAt")} />
+                  </label>
+                  <label>
+                    <span>Public sale <small>Optional</small></span>
+                    <input name="onSaleAt" type="datetime-local" defaultValue={value("onSaleAt")} />
+                  </label>
+                  <label>
+                    <span>Seats available <small>Optional</small></span>
+                    <input name="capacity" type="number" min="1" inputMode="numeric" placeholder="Unlimited" defaultValue={value("capacity")} />
+                  </label>
+                </div>
+                <p className="training-note">Leave both sale times empty to open requests to everyone immediately.</p>
+              </section>
+
+              <section className="show-form-section">
+                <h3>Publishing</h3>
+                <div className="show-form-grid show-form-grid-three">
+                  <label>
+                    <span>Image</span>
+                    <select name="image" defaultValue={value("image") || SHOW_IMAGES[0].path}>{SHOW_IMAGES.map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}</select>
+                  </label>
+                  <label>
+                    <span>Status</span>
+                    <select name="status" defaultValue={value("status") || "DRAFT"}><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option><option value="CANCELLED">Cancelled</option></select>
+                  </label>
+                  {editing === "new" && <label>
+                    <span>Repeat weekly</span>
+                    <select name="repeatWeeks" defaultValue="1">{[1, 2, 4, 8, 12].map((weeks) => <option key={weeks} value={weeks}>{weeks === 1 ? "No, one date" : `${weeks} weeks`}</option>)}</select>
+                  </label>}
+                </div>
+              </section>
               <div className="admin-event-modal-actions">
                 <button className="button button-outline" onClick={() => setEditing(null)} type="button">Cancel</button>
                 <button className="button button-dark" disabled={pending} type="submit">Save</button>
