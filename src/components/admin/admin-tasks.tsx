@@ -60,6 +60,7 @@ export function AdminTasks({
   const [pending, startTransition] = useTransition();
   const [tab, setTab] = useState<Tab>("today");
   const [role, setRole] = useState("All");
+  const [addingTask, setAddingTask] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [completing, setCompleting] = useState<TaskRow | null>(null);
@@ -102,6 +103,13 @@ export function AdminTasks({
           <h1>Tasks and checklists</h1>
           <p>Today&apos;s work for every role. The system adds enquiry replies, follow-ups, first-time tables and daily checklists by itself.</p>
         </div>
+        {canManage && <button
+          className="button button-dark"
+          onClick={() => setAddingTask(true)}
+          type="button"
+        >
+          Add task <span aria-hidden="true">＋</span>
+        </button>}
       </header>
 
       {notice && <p aria-live="polite" className="admin-event-notice">{notice}<button aria-label="Dismiss" onClick={() => setNotice("")} type="button">×</button></p>}
@@ -161,24 +169,6 @@ export function AdminTasks({
             ))}
             {!visible.length && <li className="tasks-empty">Nothing open for {role === "All" ? "anyone" : role} today.</li>}
           </ul>
-
-          {canManage && <form className="admin-bookings-panel tasks-add" onSubmit={(event) => {
-            event.preventDefault();
-            const form = event.currentTarget;
-            const data = Object.fromEntries(new FormData(form));
-            run(() => addTask({ ...data, requiresPhoto: data.requiresPhoto === "on" }), () => form.reset());
-          }}>
-            <h2>Add a task</h2>
-            <label>Task<input name="title" required maxLength={200} placeholder="Replace bulb above table 12" /></label>
-            <div className="tasks-row">
-              <label>For<select name="role" defaultValue="Manager">{roles.map((value) => <option key={value}>{value}</option>)}</select></label>
-              <label>Due date<input name="dueDate" type="date" defaultValue={todayIso} /></label>
-              <label>Due time<input name="dueTime" type="time" defaultValue="17:00" /></label>
-            </div>
-            <label>Details (optional)<input name="details" maxLength={1000} /></label>
-            <label className="tasks-check"><input name="requiresPhoto" type="checkbox" /> Photo required to close</label>
-            <button className="button button-dark" disabled={pending} type="submit">Add task</button>
-          </form>}
         </>
       )}
 
@@ -235,6 +225,43 @@ export function AdminTasks({
             </div>
             <button className="button button-dark" disabled={pending} type="submit">Create checklist</button>
           </form>
+        </div>
+      )}
+
+      {canManage && addingTask && (
+        <div className="admin-event-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAddingTask(false); }}>
+          <section aria-labelledby="add-task-title" aria-modal="true" className="admin-event-modal training-modal training-editor" role="dialog">
+            <header className="training-modal-header">
+              <div>
+                <p className="eyebrow">Operations · Tasks</p>
+                <h2 id="add-task-title">Add a task</h2>
+              </div>
+              <button aria-label="Close form" className="training-modal-close" onClick={() => setAddingTask(false)} type="button">×</button>
+            </header>
+            {error && <p className="admin-event-error" role="alert">{error}</p>}
+            <form className="training-form" onSubmit={(event) => {
+              event.preventDefault();
+              const form = event.currentTarget;
+              const data = Object.fromEntries(new FormData(form));
+              run(() => addTask({ ...data, requiresPhoto: data.requiresPhoto === "on" }), () => {
+                form.reset();
+                setAddingTask(false);
+              });
+            }}>
+              <label>Task<input name="title" required maxLength={200} placeholder="Replace bulb above table 12" /></label>
+              <div className="tasks-row">
+                <label>For<select name="role" defaultValue="Manager">{roles.map((value) => <option key={value}>{value}</option>)}</select></label>
+                <label>Due date<input name="dueDate" type="date" defaultValue={todayIso} /></label>
+                <label>Due time<input name="dueTime" type="time" defaultValue="17:00" /></label>
+              </div>
+              <label>Details (optional)<input name="details" maxLength={1000} /></label>
+              <label className="tasks-check"><input name="requiresPhoto" type="checkbox" /> Photo required to close</label>
+              <div className="admin-event-modal-actions">
+                <button className="button button-outline" onClick={() => setAddingTask(false)} type="button">Cancel</button>
+                <button className="button button-dark" disabled={pending} type="submit">Add task</button>
+              </div>
+            </form>
+          </section>
         </div>
       )}
 
