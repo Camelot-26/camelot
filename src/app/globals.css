@@ -6090,6 +6090,36 @@ a {
   margin: 0 0 18px;
 }
 
+.customer-booking-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.customer-booking-delete {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.customer-booking-delete-error {
+  max-width: 220px;
+  color: #923d32;
+  font-size: 9px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.customer-booking-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .customer-cancellation-modal .admin-user-edit-form {
   display: grid;
   gap: 16px;
@@ -6269,10 +6299,40 @@ a {
   white-space: normal;
 }
 
-.customer-enquiries-page .customer-enquiries-table td:last-child a {
+.customer-enquiry-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.customer-enquiry-row-actions .admin-directory-action,
+.customer-enquiry-detail-actions .admin-modal-secondary {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+}
+
+.customer-enquiry-delete {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.customer-enquiry-delete-error {
+  max-width: 220px;
+  color: #923d32;
+  font-size: 9px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.customer-enquiry-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .customer-enquiry-form {
@@ -6602,10 +6662,41 @@ a {
   min-width: 145px;
 }
 
-.customer-events-page .customer-events-table td:last-child a {
+.customer-event-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.customer-event-actions .admin-directory-action,
+.customer-event-detail-actions .admin-modal-secondary {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+}
+
+.customer-event-delete {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.customer-event-delete-error {
+  max-width: 220px;
+  color: #923d32;
+  font-size: 9px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.customer-event-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .customer-event-filters {

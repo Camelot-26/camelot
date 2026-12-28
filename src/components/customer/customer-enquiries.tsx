@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CustomerEnquiryDeleteButton } from "@/components/customer/customer-enquiry-delete-button";
 import {
   customerEnquiryFilterTypes,
   enquiryTypeLabel,
@@ -161,12 +162,18 @@ export function CustomerEnquiries({
                       </span>
                     </td>
                     <td data-label="Actions">
-                      <Link
-                        className="admin-directory-action"
-                        href={`/customer/enquiries/${enquiry.id}`}
-                      >
-                        View
-                      </Link>
+                      <div className="customer-enquiry-row-actions">
+                        <Link
+                          className="admin-directory-action"
+                          href={`/customer/enquiries/${enquiry.id}`}
+                        >
+                          View
+                        </Link>
+                        <CustomerEnquiryDeleteButton
+                          enquiryId={enquiry.id}
+                          reference={enquiry.enquiryNumber}
+                        />
+                      </div>
                     </td>
                   </tr>
                 ))}

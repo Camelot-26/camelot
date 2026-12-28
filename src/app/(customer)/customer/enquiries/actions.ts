@@ -19,6 +19,10 @@ type CustomerMessageActionResult =
   | { success: true }
   | { success: false; message: string };
 
+type DeleteCustomerEnquiryActionResult =
+  | { success: true }
+  | { success: false; message: string };
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -124,6 +128,48 @@ export async function createCustomerEnquiry(
     }
     throw error;
   }
+}
+
+export async function deleteCustomerEnquiry(
+  enquiryIdValue: unknown,
+): Promise<DeleteCustomerEnquiryActionResult> {
+  const customer = await getCustomerBookingUser();
+  if (!customer) {
+    return { success: false, message: "Your session expired. Sign in again." };
+  }
+  if (
+    typeof enquiryIdValue !== "string" ||
+    !enquiryIdValue ||
+    enquiryIdValue.length > 128
+  ) {
+    return { success: false, message: "This enquiry could not be found." };
+  }
+
+  const result = await getPrisma().enquiry.updateMany({
+    where: {
+      id: enquiryIdValue,
+      customerId: customer.id,
+      deletedAt: null,
+    },
+    data: {
+      deletedAt: new Date(),
+      updatedAt: new Date(),
+    },
+  });
+  if (!result.count) {
+    return {
+      success: false,
+      message: "This enquiry could not be found or was already deleted.",
+    };
+  }
+
+  revalidatePath("/customer/enquiries");
+  revalidatePath(`/customer/enquiries/${enquiryIdValue}`);
+  revalidatePath("/admin/enquiries");
+  revalidatePath("/admin/contact-us");
+  revalidatePath("/admin/private-events");
+  revalidatePath("/admin/reports/enquiries");
+  return { success: true };
 }
 
 export async function sendCustomerEnquiryMessage(

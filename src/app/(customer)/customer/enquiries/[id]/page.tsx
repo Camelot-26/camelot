@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CustomerEnquiryConversation } from "@/components/customer/customer-enquiry-conversation";
+import { CustomerEnquiryDeleteButton } from "@/components/customer/customer-enquiry-delete-button";
 import { CustomerEnquiryLoading } from "@/components/customer/customer-enquiry-loading";
 import {
   customerEnquiryFilterTypes,
@@ -159,9 +160,16 @@ async function CustomerEnquiryDetailsContent({
           <h1>{enquiry.enquiryNumber}</h1>
           <p>{enquiry.subject}</p>
         </div>
-        <Link className="admin-modal-secondary" href="/customer/enquiries">
-          Back to my enquiries
-        </Link>
+        <div className="customer-enquiry-detail-actions">
+          <Link className="admin-modal-secondary" href="/customer/enquiries">
+            Back to my enquiries
+          </Link>
+          <CustomerEnquiryDeleteButton
+            enquiryId={enquiry.id}
+            reference={enquiry.enquiryNumber}
+            redirectAfterDelete
+          />
+        </div>
       </header>
 
       <div className="customer-enquiry-detail-grid">

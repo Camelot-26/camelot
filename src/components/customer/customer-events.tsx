@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { deleteCustomerEvent } from "@/app/(customer)/customer/events/actions";
 import {
   customerEventStatusLabels,
   customerEventStatuses,
@@ -48,6 +51,84 @@ function formatDateTime(value: string) {
     year: "numeric",
     timeZone: "UTC",
   });
+}
+
+function canDeleteCustomerEvent(
+  eventDate: string,
+  status: CustomerEventStatus,
+) {
+  if (
+    status === "REQUEST_SUBMITTED" ||
+    status === "UNDER_REVIEW" ||
+    status === "ADDITIONAL_INFORMATION_REQUIRED" ||
+    status === "PROPOSAL_SHARED" ||
+    status === "AWAITING_CUSTOMER_CONFIRMATION" ||
+    status === "CANCELLED"
+  ) return false;
+  if (!eventDate) return false;
+  const date = new Date(`${eventDate}T00:00:00.000Z`).getTime();
+  if (!Number.isFinite(date)) return false;
+  const now = new Date();
+  const todayStart = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+  );
+  return date < todayStart;
+}
+
+export function CustomerEventDeleteButton({
+  recordId,
+  reference,
+  eventDate,
+  status,
+  redirectAfterDelete = false,
+}: {
+  recordId: string;
+  reference: string;
+  eventDate: string;
+  status: CustomerEventStatus;
+  redirectAfterDelete?: boolean;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (!canDeleteCustomerEvent(eventDate, status)) return null;
+
+  async function remove() {
+    if (!window.confirm(`Delete event ${reference}? It will be removed from your event list.`)) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await deleteCustomerEvent(recordId);
+      if (!result.success) {
+        setError(result.message);
+        return;
+      }
+      if (redirectAfterDelete) router.push("/customer/events");
+      else router.refresh();
+    } catch (actionError) {
+      console.error("Could not delete customer event.", actionError);
+      setError("The event could not be deleted. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <span className="customer-event-delete">
+      <button
+        aria-label={`Delete event ${reference}`}
+        className="admin-directory-action"
+        disabled={busy}
+        onClick={remove}
+        type="button"
+      >
+        {busy ? "Deleting…" : "Delete"}
+      </button>
+      {error && <span className="customer-event-delete-error" role="alert">{error}</span>}
+    </span>
+  );
 }
 
 function pageHref(filters: EventFilters, page: number) {
@@ -178,12 +259,20 @@ export function CustomerEvents({
                     </td>
                     <td data-label="Submitted date">{formatDateTime(event.submittedAt)}</td>
                     <td data-label="Actions">
-                      <Link
-                        className="admin-directory-action"
-                        href={`/customer/events/${event.id}`}
-                      >
-                        View
-                      </Link>
+                      <div className="customer-event-actions">
+                        <Link
+                          className="admin-directory-action"
+                          href={`/customer/events/${event.id}`}
+                        >
+                          View
+                        </Link>
+                        <CustomerEventDeleteButton
+                          recordId={event.id}
+                          reference={event.requestId}
+                          eventDate={event.eventDate}
+                          status={event.status}
+                        />
+                      </div>
                       {event.pendingCancellationRequest && (
                         <span className="customer-event-cancellation-state">
                           Cancellation requested

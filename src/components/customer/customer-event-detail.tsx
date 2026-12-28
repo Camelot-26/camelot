@@ -11,6 +11,7 @@ import {
   customerEventStatusLabels,
   type CustomerEventStatus,
 } from "@/lib/customer-event-constants";
+import { CustomerEventDeleteButton } from "@/components/customer/customer-events";
 
 type EventMessage = {
   id: string;
@@ -171,9 +172,18 @@ export function CustomerEventDetail({
           <h1>{eventRequestId}</h1>
           <p>{eventName}</p>
         </div>
-        <Link className="admin-modal-secondary" href="/customer/events">
-          Back to my events
-        </Link>
+        <div className="customer-event-detail-actions">
+          <Link className="admin-modal-secondary" href="/customer/events">
+            Back to my events
+          </Link>
+          <CustomerEventDeleteButton
+            recordId={recordId}
+            reference={eventRequestId}
+            eventDate={event?.eventDate ?? request.preferredDate}
+            status={status}
+            redirectAfterDelete
+          />
+        </div>
       </header>
 
       <div className="customer-event-detail-grid">

@@ -25,6 +25,10 @@ type CustomerEventActionResult =
   | { success: true }
   | { success: false; message: string };
 
+type DeleteCustomerEventActionResult =
+  | { success: true }
+  | { success: false; message: string };
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -224,6 +228,156 @@ export async function createCustomerEventRequest(
       return {
         success: false,
         message: "The selected category or customer profile is no longer available.",
+      };
+    }
+    throw error;
+  }
+}
+
+export async function deleteCustomerEvent(
+  recordIdValue: unknown,
+): Promise<DeleteCustomerEventActionResult> {
+  const customer = await getCustomerBookingUser();
+  if (!customer) {
+    return { success: false, message: "Your session expired. Sign in again." };
+  }
+  if (
+    typeof recordIdValue !== "string" ||
+    !recordIdValue ||
+    recordIdValue.length > 128
+  ) {
+    return { success: false, message: "This event could not be found." };
+  }
+
+  const prisma = getPrisma();
+  try {
+    const outcome = await prisma.$transaction(
+      async (transaction) => {
+        const enquiry = await transaction.enquiry.findFirst({
+          where: {
+            id: recordIdValue,
+            customerId: customer.id,
+            deletedAt: null,
+            OR: [
+              { eventCategoryId: { not: null } },
+              { enquiryType: { in: privateEventEnquiryTypes } },
+            ],
+          },
+          select: {
+            id: true,
+            description: true,
+            status: true,
+            preferredEventDate: true,
+            events: {
+              where: { customerId: customer.id, deletedAt: null },
+              select: { id: true, eventDate: true, status: true },
+              take: 1,
+            },
+          },
+        });
+        if (enquiry && parseCustomerEventRequest(enquiry.description)) {
+          const event = enquiry.events[0] ?? null;
+          if (
+            event &&
+            (
+              event.status === EventStatus.DRAFT ||
+              event.status === EventStatus.PENDING_APPROVAL ||
+              event.status === EventStatus.CANCELLED
+            )
+          ) {
+            return "NOT_ALLOWED_STATUS" as const;
+          }
+          if (!event) {
+            if (
+              enquiry.status !== EnquiryStatus.CLOSED &&
+              enquiry.status !== EnquiryStatus.LOST
+            ) {
+              return "NOT_ALLOWED_STATUS" as const;
+            }
+          }
+          const eventDate = event?.eventDate ?? enquiry.preferredEventDate;
+          if (!eventDate) return "NOT_AFTER_DATE" as const;
+          const now = new Date();
+          const todayStart = new Date(
+            Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+          );
+          if (eventDate.getTime() >= todayStart.getTime()) {
+            return "NOT_AFTER_DATE" as const;
+          }
+
+          await transaction.enquiry.update({
+            where: { id: enquiry.id },
+            data: { deletedAt: new Date(), updatedAt: new Date() },
+          });
+          if (event) {
+            await transaction.event.update({
+              where: { id: event.id },
+              data: { deletedAt: new Date(), updatedAt: new Date() },
+            });
+          }
+          return "DELETED" as const;
+        }
+
+        const event = await transaction.event.findFirst({
+          where: {
+            id: recordIdValue,
+            customerId: customer.id,
+            deletedAt: null,
+          },
+          select: { id: true, eventDate: true, status: true },
+        });
+        if (!event) return "NOT_FOUND" as const;
+        if (
+          event.status === EventStatus.DRAFT ||
+          event.status === EventStatus.PENDING_APPROVAL ||
+          event.status === EventStatus.CANCELLED
+        ) {
+          return "NOT_ALLOWED_STATUS" as const;
+        }
+        const now = new Date();
+        const todayStart = new Date(
+          Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+        );
+        if (event.eventDate.getTime() >= todayStart.getTime()) {
+          return "NOT_AFTER_DATE" as const;
+        }
+        await transaction.event.update({
+          where: { id: event.id },
+          data: { deletedAt: new Date(), updatedAt: new Date() },
+        });
+        return "DELETED" as const;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+
+    if (outcome === "NOT_FOUND") {
+      return { success: false, message: "This event could not be found." };
+    }
+    if (outcome === "NOT_ALLOWED_STATUS") {
+      return {
+        success: false,
+        message: "Pending or cancelled events cannot be deleted.",
+      };
+    }
+    if (outcome === "NOT_AFTER_DATE") {
+      return {
+        success: false,
+        message: "This event can be deleted only after its event date.",
+      };
+    }
+
+    revalidatePath("/customer/events");
+    revalidatePath(`/customer/events/${recordIdValue}`);
+    revalidatePath("/customer/enquiries");
+    revalidatePath("/admin/events");
+    revalidatePath("/admin/enquiries");
+    revalidatePath("/admin/reports/events");
+    return { success: true };
+  } catch (error) {
+    if (isRequestError(error, "P2034")) {
+      return {
+        success: false,
+        message: "The event changed at the same time. Please try again.",
       };
     }
     throw error;

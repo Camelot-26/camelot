@@ -2,7 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CustomerBookingLoading } from "@/components/customer/customer-booking-loading";
-import { CustomerCancellationAction } from "@/components/customer/customer-bookings";
+import {
+  CustomerBookingDeleteButton,
+  CustomerCancellationAction,
+} from "@/components/customer/customer-bookings";
 import { getCustomerBookingUser } from "@/lib/customer-booking";
 import { getPrisma } from "@/lib/prisma";
 
@@ -105,9 +108,18 @@ async function CustomerBookingDetailsContent({
           <h1>{booking.bookingNumber}</h1>
           <p>Review your booking and its status history.</p>
         </div>
-        <Link className="admin-modal-secondary" href="/customer/bookings">
-          Back to my bookings
-        </Link>
+        <div className="customer-booking-detail-actions">
+          <Link className="admin-modal-secondary" href="/customer/bookings">
+            Back to my bookings
+          </Link>
+          <CustomerBookingDeleteButton
+            bookingId={booking.id}
+            bookingNumber={booking.bookingNumber}
+            bookingDate={booking.bookingDate.toISOString().slice(0, 10)}
+            status={booking.status}
+            redirectAfterDelete
+          />
+        </div>
       </header>
 
       <div className="admin-booking-detail-sections customer-booking-detail">

@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { requestBookingCancellation } from "@/app/(customer)/customer/bookings/actions";
+import {
+  deleteCustomerBooking,
+  requestBookingCancellation,
+} from "@/app/(customer)/customer/bookings/actions";
 import {
   bookingStatuses,
   type BookingStatusValue,
@@ -51,6 +54,98 @@ function formatDate(value: string) {
 
 function canRequestCancellation(status: BookingStatusValue) {
   return status === "PENDING" || status === "CONFIRMED";
+}
+
+export function canDeleteCustomerBooking(
+  bookingDate: string,
+  status: BookingStatusValue,
+) {
+  if (status === "PENDING" || status === "CANCELLED") {
+    return false;
+  }
+  const bookingDateValue = /^\d{4}-\d{2}-\d{2}$/.test(bookingDate)
+    ? new Date(`${bookingDate}T00:00:00.000Z`).getTime()
+    : new Date(bookingDate).getTime();
+  if (!Number.isFinite(bookingDateValue)) {
+    return false;
+  }
+  const now = new Date();
+  const todayStart = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+  );
+  return bookingDateValue < todayStart;
+}
+
+export function CustomerBookingDeleteButton({
+  bookingId,
+  bookingNumber,
+  bookingDate,
+  status,
+  redirectAfterDelete = false,
+}: {
+  bookingId: string;
+  bookingNumber: string;
+  bookingDate: string;
+  status: BookingStatusValue;
+  redirectAfterDelete?: boolean;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!canDeleteCustomerBooking(bookingDate, status)) {
+    return null;
+  }
+
+  async function remove() {
+    if (
+      !window.confirm(
+        `Delete booking ${bookingNumber}? It will be removed from your booking list.`,
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const result = await deleteCustomerBooking(bookingId);
+      if (!result.success) {
+        setError(result.message);
+        return;
+      }
+      if (redirectAfterDelete) {
+        router.push("/customer/bookings");
+      } else {
+        router.refresh();
+      }
+    } catch (actionError) {
+      console.error("Could not delete customer booking.", actionError);
+      setError("The booking could not be deleted. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <span className="customer-booking-delete">
+      <button
+        aria-label={`Delete booking ${bookingNumber}`}
+        className="admin-directory-action"
+        disabled={busy}
+        onClick={remove}
+        type="button"
+      >
+        {busy ? "Deleting…" : "Delete"}
+      </button>
+      {error && (
+        <span className="customer-booking-delete-error" role="alert">
+          {error}
+        </span>
+      )}
+    </span>
+  );
 }
 
 function pageHref(filters: CustomerBookingFilters, page: number) {
@@ -197,6 +292,12 @@ export function CustomerBookings({
                             Cancellation pending
                           </span>
                         )}
+                        <CustomerBookingDeleteButton
+                          bookingId={booking.id}
+                          bookingNumber={booking.bookingNumber}
+                          bookingDate={booking.bookingDate}
+                          status={booking.status}
+                        />
                       </div>
                     </td>
                   </tr>

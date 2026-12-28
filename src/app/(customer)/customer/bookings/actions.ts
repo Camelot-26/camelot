@@ -17,6 +17,10 @@ type CancellationActionResult =
   | { success: true }
   | { success: false; message: string };
 
+type DeleteCustomerBookingActionResult =
+  | { success: true }
+  | { success: false; message: string };
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -108,6 +112,93 @@ export async function createCustomerBooking(
       return {
         success: false,
         message: "Your customer profile is no longer available.",
+      };
+    }
+    throw error;
+  }
+}
+
+export async function deleteCustomerBooking(
+  bookingIdValue: unknown,
+): Promise<DeleteCustomerBookingActionResult> {
+  const customer = await getCustomerBookingUser();
+  if (!customer) {
+    return { success: false, message: "Your session expired. Sign in again." };
+  }
+  if (
+    typeof bookingIdValue !== "string" ||
+    !bookingIdValue ||
+    bookingIdValue.length > 128
+  ) {
+    return { success: false, message: "This booking could not be found." };
+  }
+
+  const prisma = getPrisma();
+  try {
+    const outcome = await prisma.$transaction(
+      async (transaction) => {
+        const booking = await transaction.booking.findFirst({
+          where: {
+            id: bookingIdValue,
+            customerId: customer.id,
+            deletedAt: null,
+          },
+          select: { bookingDate: true, status: true },
+        });
+        if (!booking) {
+          return "NOT_FOUND" as const;
+        }
+        if (
+          booking.status === BookingStatus.PENDING ||
+          booking.status === BookingStatus.CANCELLED
+        ) {
+          return "NOT_ALLOWED_STATUS" as const;
+        }
+
+        const now = new Date();
+        const todayStart = new Date(
+          Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+        );
+        if (booking.bookingDate.getTime() >= todayStart.getTime()) {
+          return "NOT_AFTER_DATE" as const;
+        }
+
+        await transaction.booking.update({
+          where: { id: bookingIdValue },
+          data: { deletedAt: new Date(), updatedAt: new Date() },
+        });
+        return "DELETED" as const;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+
+    if (outcome === "NOT_FOUND") {
+      return { success: false, message: "This booking could not be found." };
+    }
+    if (outcome === "NOT_ALLOWED_STATUS") {
+      return {
+        success: false,
+        message: "Pending or cancelled bookings cannot be deleted.",
+      };
+    }
+    if (outcome === "NOT_AFTER_DATE") {
+      return {
+        success: false,
+        message: "This booking can be deleted only after its booking date.",
+      };
+    }
+
+    revalidatePath("/customer/bookings");
+    revalidatePath(`/customer/bookings/${bookingIdValue}`);
+    revalidatePath("/admin/bookings");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/admin/reports/bookings");
+    return { success: true };
+  } catch (error) {
+    if (isRequestError(error, "P2034")) {
+      return {
+        success: false,
+        message: "The booking changed at the same time. Please try again.",
       };
     }
     throw error;
